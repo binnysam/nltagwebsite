@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ButtonLink, EntryList, SectionIntro, SpecialMeetingCard, VerseCard, gradientPresets, type Entry, type GradientPreset } from "@/design-system/components";
 import { Container, Heading, Section, Text } from "@/design-system/primitives";
 import { t, type Locale } from "@/content/ui-strings";
-import { formatWhen, schedule, venueLabel } from "@/content/schedule";
+import { formatWhen, formatWhere, schedule, venueLabel } from "@/content/schedule";
 import { placeholderVerse, translationLabels, type VerseRecord } from "@/content/bible";
 import { formatDateKey, formatKuwaitDate, formatKuwaitMeetingTime } from "@/lib/date";
 import { Markdown } from "@/lib/markdown";
@@ -192,14 +192,14 @@ export function VerseShowcase({ verse, locale, now }: { verse: PublicVerse | nul
   );
 }
 
-/* ── Visit facts (Gate 0 only: NECK, Friday main worship; no address) ── */
+/* ── Visit facts (Gate 0 schedule only: NECK hall and Friday main worship; no address) ── */
 export function VisitFacts({ locale }: { locale: L }) {
   const main = schedule.find((s) => s.id === "main-worship")!;
   return (
     <dl className={styles.facts}>
       <div>
         <dt className={styles.factLabel}>{t("visit.where", locale)}</dt>
-        <dd className={styles.factValue}>NECK</dd>
+        <dd className={styles.factValue}>{formatWhere(main, locale)}</dd>
       </div>
       <div>
         <dt className={styles.factLabel}>{t("visit.when", locale)}</dt>
