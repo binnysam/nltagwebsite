@@ -38,8 +38,8 @@ export const schedule: readonly ScheduleItem[] = [
     id: "main-worship",
     name: { en: "Main Worship Service", ta: "சபை ஆராதனை", taStatus: "confirmed" },
     recurrence: { kind: "weekly", weekday: 5 },
-    start: "07:30",
-    end: "09:30",
+    start: "07:15",
+    end: "09:15",
     venue: { kind: "neck" },
   },
   {

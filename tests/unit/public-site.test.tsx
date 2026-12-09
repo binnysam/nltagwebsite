@@ -109,10 +109,10 @@ describe("public sections", () => {
     expect(screen.getByText(t("testimony.anonymous", "en"))).toBeVisible();
   });
 
-  it("visit facts come only from the Gate 0 schedule: NECK and Friday 7:30–9:30 AM, no address", () => {
+  it("visit facts come only from the Gate 0 schedule: NECK and Friday 7:15–9:15 AM, no address", () => {
     const { container } = render(<VisitFacts locale="en" />);
     expect(screen.getByText("NECK")).toBeVisible();
-    expect(screen.getByText("Every Friday, 7:30 – 9:30 AM")).toBeVisible();
+    expect(screen.getByText("Every Friday, 7:15 – 9:15 AM")).toBeVisible();
     expect(container.textContent).not.toMatch(/street|block|road|avenue/i);
     expect(formatWhere(schedule[0]!, "en")).toBe("NECK");
   });

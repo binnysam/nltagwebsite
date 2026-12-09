@@ -9,7 +9,7 @@ const byId = (id: string) => schedule.find((s) => s.id === id)!;
 describe("schedule (Gate 0)", () => {
   it("matches the approved English schedule exactly", () => {
     expect(schedule.map((s) => [s.name.en, formatWhen(s, "en"), formatWhere(s, "en")])).toEqual([
-      ["Main Worship Service", "Every Friday, 7:30 – 9:30 AM", "NECK"],
+      ["Main Worship Service", "Every Friday, 7:15 – 9:15 AM", "NECK"],
       ["Sunday School", "Every Friday, 9:30 – 10:30 AM", "NECK"],
       ["Fasting Prayer", "Every Saturday, 7:30 – 8:30 PM", "NECK"],
       ["Cottage Meeting", "Every Tuesday, 7:30 – 8:30 PM", "Church members' homes"],
@@ -19,7 +19,7 @@ describe("schedule (Gate 0)", () => {
   });
 
   it("renders the approved Tamil schedule wording", () => {
-    expect(formatWhen(byId("main-worship"), "ta")).toBe("ஒவ்வொரு வெள்ளிக்கிழமை, காலை 7:30 – 9:30");
+    expect(formatWhen(byId("main-worship"), "ta")).toBe("ஒவ்வொரு வெள்ளிக்கிழமை, காலை 7:15 – 9:15");
     expect(formatWhen(byId("fasting-prayer"), "ta")).toBe("ஒவ்வொரு சனிக்கிழமை, மாலை 7:30 – 8:30");
     expect(formatWhen(byId("ladies-meeting"), "ta")).toBe("ஒவ்வொரு மாதத்தின் கடைசி வியாழக்கிழமை, மாலை 7:00 – 9:00");
     expect(formatWhere(byId("cottage-meeting"), "ta")).toBe("சபை அங்கத்தினர்களின் வீடுகளில்");
