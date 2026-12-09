@@ -111,10 +111,10 @@ describe("public sections", () => {
 
   it("visit facts come only from the Gate 0 schedule: NECK and Friday 7:15–9:15 AM, no address", () => {
     const { container } = render(<VisitFacts locale="en" />);
-    expect(screen.getByText("NECK")).toBeVisible();
+    expect(screen.getByText("Hall of Happiness, NECK compound, Kuwait")).toBeVisible();
     expect(screen.getByText("Every Friday, 7:15 – 9:15 AM")).toBeVisible();
     expect(container.textContent).not.toMatch(/street|block|road|avenue/i);
-    expect(formatWhere(schedule[0]!, "en")).toBe("NECK");
+    expect(formatWhere(schedule[0]!, "en")).toBe("Hall of Happiness, NECK compound, Kuwait");
   });
 });
 

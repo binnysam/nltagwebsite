@@ -21,7 +21,7 @@ export type Recurrence =
   | { kind: "monthly-last"; weekday: Weekday }
   | { kind: "individual" };
 
-export type Venue = { kind: "neck" } | { kind: "members-homes" } | { kind: "varies" };
+export type Venue = { kind: "neck"; hall?: "happiness" | "joy" } | { kind: "members-homes" } | { kind: "varies" };
 
 export interface ScheduleItem {
   id: string;
@@ -33,6 +33,18 @@ export interface ScheduleItem {
   venue: Venue;
 }
 
+/**
+ * Hall names for the two weekly services, supplied and approved by the owner on 9 December 2026
+ * (owner's launch sheet, "Our services"). Reproduced EXACTLY: do not rephrase or "correct".
+ * Friday main worship is in the Hall of Happiness, Saturday fasting prayer in the Hall of Joy.
+ * Sunday School's hall was not named by the owner, so it stays "NECK". Not yet in the generated
+ * review sheet (docs/content/tamil-content-review.md); add when this joins the staging branch.
+ */
+export const scheduleHallVenue = {
+  happiness: { en: "Hall of Happiness, NECK compound, Kuwait", ta: "ஹால் ஆஃப் ஹேப்பினஸ் (Hall of Happiness), NECK வளாகம், குவைத்" },
+  joy: { en: "Hall of Joy, NECK compound, Kuwait", ta: "ஹால் ஆஃப் ஜாய் (Hall of Joy), NECK வளாகம், குவைத்" },
+} as const;
+
 export const schedule: readonly ScheduleItem[] = [
   {
     id: "main-worship",
@@ -40,13 +52,13 @@ export const schedule: readonly ScheduleItem[] = [
     recurrence: { kind: "weekly", weekday: 5 },
     start: "07:15",
     end: "09:15",
-    venue: { kind: "neck" },
+    venue: { kind: "neck", hall: "happiness" },
   },
   {
     id: "sunday-school",
     name: { en: "Sunday School", ta: "ஞாயிறு பள்ளி", taStatus: "confirmed" },
     recurrence: { kind: "weekly", weekday: 5 },
-    start: "09:30",
+    start: "09:15",
     end: "10:30",
     venue: { kind: "neck" },
   },
@@ -56,7 +68,7 @@ export const schedule: readonly ScheduleItem[] = [
     recurrence: { kind: "weekly", weekday: 6 },
     start: "19:30",
     end: "20:30",
-    venue: { kind: "neck" },
+    venue: { kind: "neck", hall: "joy" },
   },
   {
     id: "cottage-meeting",
@@ -121,7 +133,9 @@ export function formatWhen(item: ScheduleItem, locale: Locale): string {
 }
 
 export function formatWhere(item: ScheduleItem, locale: Locale): string {
-  return venueLabel(item.venue.kind, locale);
+  const v = item.venue;
+  if (v.kind === "neck" && v.hall) return scheduleHallVenue[v.hall][locale];
+  return venueLabel(v.kind, locale);
 }
 
 /** Public venue wording. NECK exactly; members' homes never with an address. */
