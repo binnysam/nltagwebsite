@@ -25,9 +25,11 @@ describe("search-engine indexing (owner launch decision, 10 Dec 2026)", () => {
     expect(pageMetadata("en", "sermons").robots).toEqual({ index: false, follow: false });
   });
 
-  it("testimonies stay noindex even on production", () => {
+  it("testimonies are indexable on production (owner decision, 10 Dec 2026) and noindex on staging", () => {
     vi.stubEnv("NODE_ENV", "production");
+    expect(pageMetadata("en", "testimonies").robots).toEqual({ index: true, follow: true });
+    expect(pageMetadata("ta", "testimonies", { path: "/testimonies/x" }).robots).toEqual({ index: true, follow: true });
+    vi.stubEnv("NLTAG_DEPLOYMENT", "staging");
     expect(pageMetadata("en", "testimonies").robots).toEqual({ index: false, follow: false });
-    expect(pageMetadata("ta", "testimonies", { path: "/testimonies/x" }).robots).toEqual({ index: false, follow: false });
   });
 });
