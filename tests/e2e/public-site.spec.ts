@@ -164,6 +164,12 @@ test("list pages carry the approved description in both languages, with canonica
   }
 });
 
+test("the Google Search Console ownership file is served as supplied", async ({ request }) => {
+  const res = await request.get("/google1ca81fdced7b83d6.html");
+  expect(res.status()).toBe(200);
+  expect(await res.text()).toBe("google-site-verification: google1ca81fdced7b83d6.html");
+});
+
 test("robots.txt and sitemap.xml: production crawl rules, hreflang alternates, nothing private listed (launch 10 Dec 2026)", async ({ request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Allow: /");
