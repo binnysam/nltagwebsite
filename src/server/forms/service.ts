@@ -27,7 +27,7 @@ import { renderNotification } from "./notify";
  * Prayer requests also need NLTAG_DATA_KEY (encryption at rest). Without them the forms say "not
  * available yet" and the inboxes return 404: nothing is collected that nobody can read.
  */
-export const CONSENT_VERSION = { prayer: "p-2026-12", testimony: "t-2026-11" } as const;
+export const CONSENT_VERSION = { prayer: "p-2026-12", testimony: "t-2026-12" } as const;
 
 /**
  * The forms feature is set up (migration 0004 in use): the staff inboxes, the gallery admin and the

@@ -38,3 +38,10 @@ describe("consent wording matches the privacy page draft (12-month retention, D9
     expect(t("contactForm.privacy", "ta")).toMatch(/12/);
   });
 });
+
+describe("testimony publication consent", () => {
+  it("says the author can ask for removal, in both languages", () => {
+    expect(t("testimonyForm.consentPublish", "en")).toMatch(/ask for it to be removed at any time/);
+    expect(t("testimonyForm.consentPublish", "ta")).toMatch(/எப்போது வேண்டுமானாலும்/);
+  });
+});
