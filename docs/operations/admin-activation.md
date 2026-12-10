@@ -41,7 +41,7 @@ If a saved variable does not seem to apply (for example the account pages still 
 - [ ] The first admin has a phone with an authenticator app installed (free: **Google Authenticator** or **Microsoft Authenticator**), and the phone's clock is set automatically.
 - [ ] The Hostinger build for the current `main` commit **completed**: its log names that commit and says `No migration requested` and `No admin bootstrap requested`. (PR #10, Phase 6b, was merged on 2 Nov 2026; later security PRs are on `main` too.)
 - [ ] Tamil: the 38 Phase 4b and 45 Phase 6b strings are approved (2 Nov 2026, `docs/content/tamil-content-review.md`). Still `draft-review`:
-  - the **8 R4 D9** set-password strings (`email.setPassword.*`, `auth.accountRequest.*`, `auth.setPassword.*`). They must be approved before § 4 (gate G-D, below).
+  - (the 8 R4 D9 set-password strings were approved by the owner on 10 Dec 2026; gate G-D is met.)
   - the two `email.signInThrottled.*` alert strings. The alert is sent in English only until they are approved.
   - `auth.google` and `auth.or`. They appear only if Google sign-in is configured, and it is not.
 - [ ] You have a way to keep the first admin's recovery codes offline (printed and locked away, or in a password manager).
@@ -72,7 +72,7 @@ Add these two variables and save (the app restarts):
 
 Then change `NLTAG_ACCOUNTS_ENABLED` from `0` to `1` and save.
 
-Check (private window): `/ta/sign-in`, `/ta/sign-up` and `/ta/set-password` load; `/ta` still has `noindex` (page source contains `noindex, nofollow`); `/admin` sends you to the sign-in page.
+Check (private window): `/ta/sign-in`, `/ta/sign-up` and `/ta/set-password` load; `/ta` is indexable (page source contains `index, follow`, since the 10 Dec 2026 launch); `/admin` sends you to the sign-in page.
 
 ## 4. First admin requests the account (R4 mailbox-first)
 **Only after the owner has approved the D9 Tamil and English set-password strings (gate G-D).**
@@ -118,7 +118,7 @@ If the code is refused: check the phone clock is automatic, wait for a new code,
 - [ ] **Rate limit (per address, R4):** `CLIENT_IP_SOURCE` stays **unset**. R4 (owner decision D3) limits sign-in per address only, never per visitor or IP address; do not set it for this check. Choose one made-up address that is **not** on the allowlist (e.g. `ratecheck-YYYYMMDD@example.invalid`; never the admin's or any staff address). With it, sign in with a wrong password 6 times in a row within 30 seconds: the first 5 show "Email or password is incorrect." and the 6th shows "Too many attempts. Please try again later." (after 5 checks an address must wait 30 s, then 1, 2, 4 and 8 minutes, then 15 minutes between checks; addresses with and without an account get exactly the same answers). Then, straight away, one wrong attempt with a **different** made-up address still shows "Email or password is incorrect.": one address cannot lock out another. In `/admin/audit` → *Sign-in and accounts* there is one `auth.sign_in.throttled` row (DENIED) for the refused attempt. If the 6th attempt is *not* refused, or the second address is refused, stop and report; do not change `CLIENT_IP_SOURCE`.
 - [ ] **Two-factor enforced for the role:** the admin's *Account* page says two-factor sign-in is on, and `/admin/audit` → *Sign-in and accounts* shows `auth.2fa.enable` before `role.bootstrap`. (The bootstrap refuses an account without it; any later Church Admin without it is sent to the setup page and gets `auth.2fa.required` rows.)
 - [ ] **Membership data is not reachable:** there is no membership screen in the admin (Phase 4d is not built). `/admin/members`, `/admin/membership` and `/en/account/membership` return "Not Found"; nothing in the admin lists members, birthdays or exports.
-- [ ] `noindex, nofollow` still on `/ta` and `/en`. Public pages unchanged; CMS images still visible to staff only.
+- [ ] `/ta` and `/en` are still `index, follow` and `/robots.txt` still disallows `/admin`. Public pages unchanged; CMS images still visible to staff only.
 
 **Content Editor check — when the first editor is added** (see "Later" below; no extra production account is created only to test this):
 - [ ] The editor can open `/admin`, create and edit drafts, upload images and *submit for review*.

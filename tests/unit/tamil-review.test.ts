@@ -12,6 +12,7 @@ import {
   phaseAApprovedTamil,
   seoApprovedTamil,
   launchApprovedTamil,
+  d9ApprovedTamil,
 } from "@/content/tamil-approvals";
 
 /**
@@ -167,14 +168,6 @@ const PENDING = [
   "auth.or",
   "email.signInThrottled.subject",
   "email.signInThrottled.body",
-  "email.setPassword.subject",
-  "email.setPassword.body",
-  "auth.accountRequest.hint",
-  "auth.accountRequest.sent",
-  "auth.accountRequest.retry",
-  "auth.setPassword.title",
-  "auth.setPassword.submit",
-  "auth.setPassword.done",
 ];
 
 /**
@@ -260,6 +253,21 @@ const LAUNCH_APPROVED: Record<string, string> = {
   "error.retry": "மீண்டும் முயற்சிக்கவும்",
 };
 
+/**
+ * R4 D9 set-password strings approved on 10 Dec 2026 ("Approved all 8"). Written out again here,
+ * character for character, so a change in either place fails the test.
+ */
+const D9_APPROVED: Record<string, string> = {
+  "email.setPassword.subject": "உங்கள் கடவுச்சொல்லை அமைக்கவும்",
+  "email.setPassword.body": "இந்த மின்னஞ்சல் முகவரிக்கு ஒரு கணக்கு கோரப்பட்டுள்ளது. உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்க கீழே உள்ள இணைப்பைத் திறக்கவும். அது 1 மணி நேரம் செல்லுபடியாகும்.",
+  "auth.accountRequest.hint": "உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்க ஒரு இணைப்பை மின்னஞ்சலில் அனுப்புவோம்.",
+  "auth.accountRequest.sent": "உங்கள் மின்னஞ்சலைப் பாருங்கள். இந்த முகவரியைப் பதிவு செய்ய முடிந்தால், உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்க ஒரு இணைப்பை அனுப்பியுள்ளோம். அது 1 மணி நேரம் செல்லுபடியாகும்.",
+  "auth.accountRequest.retry": "மின்னஞ்சல் வர சில நிமிடங்கள் ஆகலாம். 10 நிமிடங்களுக்குள் எதுவும் வரவில்லை என்றால், மீண்டும் கோருங்கள்.",
+  "auth.setPassword.title": "உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்கவும்",
+  "auth.setPassword.submit": "கடவுச்சொல்லைச் சேமி",
+  "auth.setPassword.done": "உங்கள் கடவுச்சொல் அமைக்கப்பட்டது. உள்நுழையவும்.",
+};
+
 /** The 26 recommended drafts the owner approved unchanged ("rest all is fine"). */
 const APPROVED_AS_RECOMMENDED: [string, string][] = [
   ["time.evening", "மாலை"],
@@ -291,9 +299,9 @@ const APPROVED_AS_RECOMMENDED: [string, string][] = [
 ];
 
 describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
-  it("approves 219 items: 22 owner-supplied, 26 recommended (1 Nov), 15 Phase 5, 38 Phase 4b and 45 Phase 6b (2 Nov), 13 Phase A (9 Nov), 4 SEO descriptions (10 Nov), 56 website-completion strings (10 Dec)", () => {
+  it("approves 227 items: 22 owner-supplied, 26 recommended (1 Nov), 15 Phase 5, 38 Phase 4b and 45 Phase 6b (2 Nov), 13 Phase A (9 Nov), 4 SEO descriptions (10 Nov), 56 website-completion strings and 8 R4 D9 set-password strings (10 Dec)", () => {
     const items = reviewItems();
-    expect(items.filter((i) => i.status === "confirmed")).toHaveLength(219);
+    expect(items.filter((i) => i.status === "confirmed")).toHaveLength(227);
     // Only the two Google sign-in strings remain under review.
     expect(items.filter((i) => i.status !== "confirmed").map((i) => i.id).sort()).toEqual([...PENDING].sort());
     for (const i of items.filter((x) => x.status !== "confirmed")) expect(i.status, i.id).toBe("draft-review");
@@ -304,6 +312,7 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
     expect(items.filter((i) => i.source === "phase6b-approved")).toHaveLength(45);
     expect(items.filter((i) => i.source === "phaseA-approved")).toHaveLength(13);
     expect(items.filter((i) => i.source === "launch-approved")).toHaveLength(56);
+    expect(items.filter((i) => i.source === "d9-approved")).toHaveLength(8);
     expect(items.filter((i) => i.source === "seo-approved")).toHaveLength(4);
   });
 
@@ -391,6 +400,21 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
     }
   });
 
+  it("reproduces every R4 D9 set-password string exactly (owner approval, 10 Dec 2026)", () => {
+    expect(Object.keys(d9ApprovedTamil).sort()).toEqual(Object.keys(D9_APPROVED).sort());
+    expect(Object.keys(D9_APPROVED)).toHaveLength(8);
+    const byId = Object.fromEntries(reviewItems().map((i) => [i.id, i]));
+    for (const [id, ta] of Object.entries(D9_APPROVED)) {
+      expect(d9ApprovedTamil[id as keyof typeof d9ApprovedTamil], id).toBe(ta);
+      const v = uiStrings[id as keyof typeof uiStrings];
+      expect(v.ta, id).toBe(ta);
+      expect(v.taStatus, id).toBe("confirmed");
+      expect(byId[id]?.source, id).toBe("d9-approved");
+      expect(ta, id).toBe(ta.normalize("NFC"));
+      expect(ta, id).toBe(ta.trim());
+    }
+  });
+
   it("reproduces every owner-supplied string exactly", () => {
     expect(Object.keys(ownerSuppliedTamil).sort()).toEqual(Object.keys(OWNER_SUPPLIED).sort());
     const byId = Object.fromEntries(reviewItems().map((i) => [i.id, i]));
@@ -430,10 +454,10 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
     expect(readFileSync(REVIEW_SHEET, "utf8")).toBe(md);
     const pending = reviewItems().filter((i) => i.status !== "confirmed").length;
     expect(md).toContain(
-      "(22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings)",
+      "(22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings) **and on 2026-12-10** (8 R4 D9 set-password strings)",
     );
     expect(pending).toBe(PENDING.length);
-    expect(md).toContain(`219 of ${reviewItems().length} items approved; ${PENDING.length} still awaiting review`);
+    expect(md).toContain(`227 of ${reviewItems().length} items approved; ${PENDING.length} still awaiting review`);
     for (const line of md.split("\n").filter((l) => l.includes("draft-review") && l.startsWith("| "))) {
       expect(PENDING).toContain(line.split("|")[1]!.trim());
     }
