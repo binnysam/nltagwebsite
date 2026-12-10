@@ -47,12 +47,12 @@ async function checkQuality(page: Page) {
 for (const locale of LOCALES) {
   for (const route of ROUTES) {
     const path = `/${locale}${route}`;
-    test(`${path}: renders, accessible, indexable (testimonies noindex), hreflang`, async ({ page }) => {
+    test(`${path}: renders, accessible, indexable, hreflang`, async ({ page }) => {
       const res = await open(page, path);
       expect(res?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
-      // Production build: public pages are indexable from the launch (10 Dec 2026); testimonies stay noindex.
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", route === "/testimonies" ? /noindex/ : /^index, follow$/);
+      // Production build: public pages are indexable from the launch (10 Dec 2026); testimonies too (owner decision, 10 Dec 2026).
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index, follow$/);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://nltagkuwait.com${path}`);
       await expect(page.locator('link[rel="alternate"][hreflang="ta"]')).toHaveAttribute("href", `https://nltagkuwait.com/ta${route}`);
       await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", `https://nltagkuwait.com/en${route}`);
@@ -173,13 +173,13 @@ test("robots.txt and sitemap.xml: production crawl rules, hreflang alternates, n
   const res = await request.get("/sitemap.xml");
   expect(res.status()).toBe(200);
   const xml = await res.text();
-  for (const path of ["", "/about", "/worship-times", "/sermons", "/ministries", "/contact"]) {
+  for (const path of ["", "/about", "/worship-times", "/sermons", "/ministries", "/testimonies", "/contact"]) {
     expect(xml, path).toContain(`<loc>https://nltagkuwait.com/ta${path}</loc>`);
     expect(xml, path).toContain(`<loc>https://nltagkuwait.com/en${path}</loc>`);
   }
   expect(xml).toContain('hreflang="ta"');
   expect(xml).toContain('hreflang="en"');
-  for (const hidden of ["/admin", "/account", "/sign-in", "/prayer", "/gallery", "/testimonies", "/design-system"]) expect(xml, hidden).not.toContain(hidden);
+  for (const hidden of ["/admin", "/account", "/sign-in", "/prayer", "/gallery", "/design-system"]) expect(xml, hidden).not.toContain(hidden);
 });
 
 test.describe("content visibility", () => {

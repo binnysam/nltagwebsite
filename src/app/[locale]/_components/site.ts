@@ -68,14 +68,13 @@ export const shareImage = { url: "/og/nltag-share-1200x630.jpg", width: 1200, he
 /**
  * Page metadata: unique title per page and language, self canonical, hreflang ta/en and
  * x-default → /ta, Open Graph / Twitter preview tags (title, description, church name, URL, share
- * image with the church name as alt text). Indexable on production only; testimonies stay noindex.
+ * image with the church name as alt text). Indexable on production only.
  */
 export const noindexRobots = { index: false, follow: false } as const;
 
 /** Robots meta for public pages: indexable on production only (see `indexingAllowed`). */
 export const publicRobots = (): NonNullable<Metadata["robots"]> => (indexingAllowed() ? { index: true, follow: true } : noindexRobots);
 
-/** Testimonies stay out of search engines: consent covers publication on the church site only (owner to decide). */
 export function pageMetadata(locale: Locale, route: PublicRoute, opts: { title?: string; description?: string; path?: string } = {}): Metadata {
   const path = opts.path ?? publicRoutes[route];
   const title = opts.title ?? (route === "home" ? churchName[locale] : routeLabel(locale, route));
@@ -98,6 +97,6 @@ export function pageMetadata(locale: Locale, route: PublicRoute, opts: { title?:
       canonical: `/${locale}${path}`,
       languages: { ta: `/ta${path}`, en: `/en${path}`, "x-default": `/ta${path}` },
     },
-    robots: route === "testimonies" ? noindexRobots : publicRobots(),
+    robots: publicRobots(),
   };
 }
