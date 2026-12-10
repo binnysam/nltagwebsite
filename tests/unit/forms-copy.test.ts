@@ -29,3 +29,12 @@ describe("privacy link under the forms", () => {
     expect(formLabels("ta", "prayer.submit", "prayer.received").privacyLink.length).toBeGreaterThan(0);
   });
 });
+
+describe("consent wording matches the privacy page draft (12-month retention, D9 proposed)", () => {
+  it("prayer consent and contact notice state the retention in both languages", () => {
+    expect(t("prayer.consent", "en")).toMatch(/12 months/);
+    expect(t("prayer.consent", "ta")).toMatch(/12/);
+    expect(t("contactForm.privacy", "en")).toMatch(/12 months/);
+    expect(t("contactForm.privacy", "ta")).toMatch(/12/);
+  });
+});
