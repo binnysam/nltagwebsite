@@ -14,6 +14,7 @@ import { grantRole, revokeRole } from "../services/roles";
 import { canPerform, publishBlocker, STATUS_AFTER, type ContentAction } from "./rules";
 import type { ContentInput, DetailInput, TranslationInput } from "./schemas";
 import { invalidatePublicContent } from "./cache";
+import { auditActorLabel } from "./audit-label";
 import { discardMediaFile, readMediaFile, writeMediaFile } from "../storage/media-store";
 import { log } from "../security/log";
 
@@ -408,12 +409,13 @@ export async function dashboard(ctx: Ctx, now = new Date()): Promise<DashboardDa
 async function recentAudit(limit: number, actionPrefix?: string) {
   const db = getDb();
   return db
-    .select({ id: auditLog.id, action: auditLog.action, outcome: auditLog.outcome, entity: auditLog.entity, entityId: auditLog.entityId, reason: auditLog.reason, actorName: user.name, createdAt: auditLog.createdAt })
+    .select({ id: auditLog.id, action: auditLog.action, outcome: auditLog.outcome, entity: auditLog.entity, entityId: auditLog.entityId, reason: auditLog.reason, actorName: user.name, actorEmail: user.email, createdAt: auditLog.createdAt })
     .from(auditLog)
     .leftJoin(user, eq(user.id, auditLog.actorUserId))
     .where(actionPrefix ? like(auditLog.action, `${actionPrefix.replace(/[\\%_]/g, (c) => `\\${c}`)}%`) : undefined)
     .orderBy(desc(auditLog.id))
-    .limit(limit);
+    .limit(limit)
+    .then((rows) => rows.map(({ actorEmail, ...r }) => ({ ...r, actorName: auditActorLabel(r.actorName, actorEmail) })));
 }
 
 export async function listAudit(ctx: Ctx, opts: { actionPrefix?: string; limit?: number } = {}) {
