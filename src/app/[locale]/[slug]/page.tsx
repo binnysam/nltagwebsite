@@ -24,7 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const page = await load(locale, slug);
   if (!page) return { robots: { index: false, follow: false } };
-  return pageMetadata(locale, "home", { title: page.seoTitle || page.title, description: page.seoDescription || page.summary, path: `/${slug}` });
+  const m = pageMetadata(locale, "home", { title: page.seoTitle || page.title, description: page.seoDescription || page.summary, path: `/${slug}` });
+  // Unlisted pages stay out of menus and out of search engines.
+  return page.unlisted ? { ...m, robots: { index: false, follow: false } } : m;
 }
 
 /**

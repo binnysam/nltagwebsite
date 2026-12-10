@@ -127,7 +127,7 @@ describe("sermon search, speaker filter and pagination", () => {
 });
 
 describe("link previews", () => {
-  it("adds Open Graph and Twitter tags that match the page title, and keeps noindex", () => {
+  it("adds Open Graph and Twitter tags that match the page title, and are noindex outside production", () => {
     const m = pageMetadata("ta", "sermons", { title: "[Sermon]", description: "[Desc]", path: "/sermons/x" });
     expect(m.openGraph).toMatchObject({ type: "website", title: "[Sermon] · NLTAG", description: "[Desc]", url: "/ta/sermons/x" });
     expect(m.twitter).toMatchObject({ card: "summary_large_image", title: "[Sermon] · NLTAG" }); // share image approved 10 Nov 2026

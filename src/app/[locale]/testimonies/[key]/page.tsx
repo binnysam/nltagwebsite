@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, key } = await params;
   const x = await loadTestimony(locale, key);
   if (!x) return { robots: { index: false, follow: false } };
-  return pageMetadata(locale, "testimonies", { title: x.title, path: `/testimonies/${itemKey(x)}` });
+  return pageMetadata(locale, "testimonies", { title: x.title, path: `/testimonies/${itemKey(x)}` }); // testimonies route is always noindex
 }
 
 /**

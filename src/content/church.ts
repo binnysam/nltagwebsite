@@ -12,7 +12,7 @@ export const churchName = {
 
 /**
  * Public origin for canonical and hreflang URLs. nltagkuwait.com is the owner-approved sole
- * production site (2 Nov 2026). Indexing stays off (noindex) until the launch gate.
+ * production site (2 Nov 2026). Indexable on production from the launch (owner decision 10 Dec 2026); never on staging or local.
  */
 export const siteOrigin = "https://nltagkuwait.com";
 
