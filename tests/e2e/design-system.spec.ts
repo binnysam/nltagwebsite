@@ -160,16 +160,22 @@ test.describe("component specifications (Phase 1 §6–§8)", () => {
     await expect(btn).toHaveCSS("transition-duration", "0.14s, 0.14s, 0.14s, 0.08s");
   });
 
-  test("header: sticky, white, wordmark tracking +0.08em, shadow after scrolling", async ({ page }) => {
+  test("header: sticky, white, micro mark link (44px target), shadow after scrolling", async ({ page }) => {
     const header = page.locator("#site-header");
     await expect(header).toHaveCSS("position", "sticky");
     await expect(header).toHaveAttribute("data-stuck", "false");
     await page.mouse.wheel(0, 600);
     await expect(header).toHaveAttribute("data-stuck", "true");
     await expect(header).toHaveCSS("box-shadow", /rgba\(78, 50, 23, 0.04\)/);
+    // Owner decision 10 Dec 2026: the AG micro mark replaces the "NLTAG" text (tracking no longer applies).
     const mark = header.getByRole("link", { name: /NLTAG/ });
-    const ls = await mark.evaluate((el) => parseFloat(getComputedStyle(el).letterSpacing) / parseFloat(getComputedStyle(el).fontSize));
-    expect(ls).toBeCloseTo(0.08, 2);
+    const box = await mark.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    const img = mark.locator("img");
+    await expect(img).toHaveAttribute("src", /new-life-tamil-micro-mark-ag\.svg/);
+    await expect(img).toHaveAttribute("alt", "");
+    expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   });
 });
 

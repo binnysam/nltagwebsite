@@ -29,7 +29,7 @@ export function SiteFooter({ locale, name, navItems, note }: SiteFooterProps) {
         <div className={styles.identity}>
           <Link href={`/${locale}`} className={styles.wordmark} lang="en" aria-label="NLTAG — New Life Tamil AG Church">
             {/* Church-approved primary logo (shield), used as supplied; the link's name comes from aria-label. */}
-            <Image src="/brand/new-life-tamil-primary-full-color-logo.svg" alt="" width={500} height={500} unoptimized className={styles.logo} />
+            <Image src="/brand/new-life-tamil-primary-outlined-logo.svg" alt="" width={500} height={500} unoptimized className={styles.logo} />
           </Link>
           <p className={styles.name} lang={locale}>{name[locale]}</p>
           <p className={styles.alt} lang={other}>{name[other]}</p>

@@ -72,7 +72,7 @@ Built from existing tokens only; in the gallery ("Entry list", footer at the bot
 
 ### SiteFooter (`SiteFooter/`)
 - **When:** once per public page, after `<main>`.
-- **Anatomy:** `<footer>` on `surface-subtle` with a hairline top edge, padding 64 / 48 → church-approved primary logo (shield, `public/brand/new-life-tamil-primary-full-color-logo.svg`, as supplied, `--space-9` tall, same link and accessible name as the header mark; owner decision 10 Dec 2026) → church name in the page language (h3 size) with the other language beneath (14px secondary, own `lang`) → `<nav aria-label>` of links (14px/500 `text-strong-secondary`, 44px rows, wrap) → one secondary note. Two columns (5fr / 7fr) from 1024px.
+- **Anatomy:** `<footer>` on `surface-subtle` with a hairline top edge, padding 64 / 48 → church-approved primary logo (shield, `public/brand/new-life-tamil-primary-outlined-logo.svg` (text converted to paths from the approved primary logo), as supplied, `--space-9` tall, same link and accessible name as the header mark; owner decision 10 Dec 2026) → church name in the page language (h3 size) with the other language beneath (14px secondary, own `lang`) → `<nav aria-label>` of links (14px/500 `text-strong-secondary`, 44px rows, wrap) → one secondary note. Two columns (5fr / 7fr) from 1024px.
 - **API:** `locale`, `name` (confirmed name in both languages), `navItems`, `note?`.
 - **Rules:** confirmed information only — no address, phone, social accounts or copyright claims unless the church supplies them. Dialog (ConfirmButton), checkbox and select were added in Phase 4c (below).
 
