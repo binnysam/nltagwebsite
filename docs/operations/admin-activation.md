@@ -5,6 +5,17 @@ Do the steps in order. Stop and roll back (§ 12) if any check fails. Nothing he
 
 **Owner decisions recorded (2 Nov 2026):** Church Admin — authenticator-app (TOTP) two-factor mandatory; Content Editor — optional for now; Google sign-in stays unconfigured; no trusted devices; recovery codes single-use, regenerating them voids all old codes; turning two-factor off needs password **and** a current code; phone and recovery codes both lost → the database reset in § 11 D, only with explicit owner approval and an audit row, never an automatic bypass. All 38 needed Phase 4b account/email and 45 Phase 6b two-factor Tamil strings are approved.
 
+## Activation record (10 Dec 2026)
+
+First Church Admin activation done, owner present. No secrets or addresses are recorded here.
+- Accounts opened for one allowlisted address (`NLTAG_SIGNUP_ALLOWLIST`), `AUTH_RATE_LIMIT=on`, `NLTAG_ACCOUNTS_ENABLED=1`. Set by the owner in hPanel.
+- The admin requested the account, set the password from the emailed link and enrolled the authenticator app.
+- Bootstrap build `01a26004-8c96-7845-8f69-b568f7c837fe` (commit `a7960de`) reported `a Church Admin already exists`, so it changed nothing. The owner then signed in and confirmed `/admin` opens with Staff and Audit in the menu.
+- `NLTAG_BOOTSTRAP_ADMIN_EMAIL` removed by the owner (variable list re-checked). Cleanup build `01a26011-5069-7420-b03f-6965aba0c94b` logged `No admin bootstrap requested`.
+- Public pages, `robots.txt`, `sitemap.xml` and `/api/health` return 200; `/admin` and `/ta/account` redirect to sign-in when signed out; `/ta/prayer` and `/ta/gallery` stay 404.
+- Google Search Console: domain property verified by DNS TXT record on the root (added with owner approval, 10 Dec 2026; the mail SPF TXT kept unchanged). Keep the record. Sitemap submission is the owner's step.
+- Still open: Bible text (waiting on written permission, see `docs/content/`), privacy page, address and map, forms and gallery (off in production).
+
 ## Which steps need a Hostinger build, which do not
 
 Hostinger masks variable values and applies them when the app (re)starts. Saving a variable restarts the app; that is enough for runtime settings. Two things run **only during a build** (`scripts/hostinger-build.mjs`): the database migration and the first-admin bootstrap. Those need *Save → trigger a rebuild/redeploy*.
