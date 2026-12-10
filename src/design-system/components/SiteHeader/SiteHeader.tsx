@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/content/ui-strings";
 import { t } from "@/content/ui-strings";
@@ -34,7 +35,8 @@ export function SiteHeader({ locale, navItems = [], currentPath, cta }: SiteHead
       <a href="#main" className="ds-skip-link">{t("nav.skipToContent", locale)}</a>
       <Container className={styles.bar}>
         <Link href={`/${locale}`} className={styles.wordmark} lang="en" aria-label="NLTAG — New Life Tamil AG Church">
-          NLTAG
+          {/* Church-approved AG micro mark, used as supplied; the link's name comes from aria-label. */}
+          <Image src="/brand/new-life-tamil-micro-mark-ag.svg" alt="" width={360} height={305} unoptimized className={styles.mark} />
         </Link>
         {navItems.length > 0 ? (
           <nav aria-label={navLabel} className={styles.nav}>

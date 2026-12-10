@@ -1,4 +1,4 @@
-/* Header (§6): wordmark left (NLTAG, Inter Tight 500, +0.08em), Tamil-first links with 44px
+/* Header (§6): AG micro mark left (the home link; named "NLTAG — New Life Tamil AG Church"), Tamil-first links with 44px
    hit areas, language switch, one ink pill CTA. White surface, shadow-1 once the page scrolls. */
 
 .header {
@@ -22,13 +22,13 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--control-height);
-  font-family: var(--font-stack-en-display);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--text-body-l);
-  letter-spacing: var(--tracking-wordmark);
+  min-width: var(--control-height);
   color: var(--color-text-primary);
   text-decoration: none;
 }
+
+/* Church-approved AG micro mark (public/brand), shown as supplied; height from the spacing scale. */
+.mark { display: block; height: var(--space-6); width: auto; }
 
 .nav { display: none; }
 .navList { display: flex; align-items: center; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }

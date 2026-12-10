@@ -1,4 +1,4 @@
-/* Site footer: paper page surface, hairline top edge, wordmark + bilingual church name,
+/* Site footer: paper page surface, hairline top edge, church logo (shield) + bilingual church name,
    footer links (44px targets), one secondary note. Tokens only; static. */
 
 .footer {
@@ -20,13 +20,12 @@
   align-items: center;
   align-self: flex-start;
   min-height: var(--control-height);
-  font-family: var(--font-stack-en-display);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--text-body-l);
-  letter-spacing: var(--tracking-wordmark);
   color: var(--color-text-primary);
   text-decoration: none;
 }
+
+/* Church-approved primary logo (shield, public/brand), shown as supplied; height from the spacing scale. */
+.logo { display: block; height: var(--space-9); width: auto; }
 
 .name {
   margin: 0;

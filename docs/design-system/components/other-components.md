@@ -6,7 +6,7 @@ All implemented in Phase 2 under `src/design-system/components/`. Visual rules c
 
 ## SiteHeader
 **Use:** once per page, first element of `<body>`.
-**Anatomy:** skip link → wordmark (NLTAG, Inter Tight 500, +0.08em, links to `/{locale}`) → primary nav (≥1280px) → LanguageSwitch → one ink pill CTA (≥768px) → menu button (<1280px) → full-width disclosure panel (nav links 48px rows + full-width CTA).
+**Anatomy:** skip link → church-approved AG micro mark (`public/brand/new-life-tamil-micro-mark-ag.svg`, as supplied, `--space-6` tall, accessible name "NLTAG — New Life Tamil AG Church", links to `/{locale}`; owner decision 10 Dec 2026, replaces the text wordmark) → primary nav (≥1280px) → LanguageSwitch → one ink pill CTA (≥768px) → menu button (<1280px) → full-width disclosure panel (nav links 48px rows + full-width CTA).
 **API:** `locale`, `navItems?: {href,label}[]` (only routes that exist), `currentPath?` (sets `aria-current="page"`), `cta?: {href,label}`. With no nav items and no CTA the menu button is omitted.
 **States:** resting (white, no shadow) · scrolled (`data-stuck="true"`, shadow-1) · menu open/closed · nav link hover (paper-100 pill) and current.
 **Keyboard:** Tab order follows reading order. Menu button has `aria-expanded` and `aria-controls`; Escape closes the panel and returns focus to the button; following a link closes it. The panel is a disclosure, not a modal, so focus is not trapped.
@@ -72,7 +72,7 @@ Built from existing tokens only; in the gallery ("Entry list", footer at the bot
 
 ### SiteFooter (`SiteFooter/`)
 - **When:** once per public page, after `<main>`.
-- **Anatomy:** `<footer>` on `surface-subtle` with a hairline top edge, padding 64 / 48 → wordmark (as the header) → church name in the page language (h3 size) with the other language beneath (14px secondary, own `lang`) → `<nav aria-label>` of links (14px/500 `text-strong-secondary`, 44px rows, wrap) → one secondary note. Two columns (5fr / 7fr) from 1024px.
+- **Anatomy:** `<footer>` on `surface-subtle` with a hairline top edge, padding 64 / 48 → church-approved primary logo (shield, `public/brand/new-life-tamil-primary-full-color-logo.svg`, as supplied, `--space-9` tall, same link and accessible name as the header mark; owner decision 10 Dec 2026) → church name in the page language (h3 size) with the other language beneath (14px secondary, own `lang`) → `<nav aria-label>` of links (14px/500 `text-strong-secondary`, 44px rows, wrap) → one secondary note. Two columns (5fr / 7fr) from 1024px.
 - **API:** `locale`, `name` (confirmed name in both languages), `navItems`, `note?`.
 - **Rules:** confirmed information only — no address, phone, social accounts or copyright claims unless the church supplies them. Dialog (ConfirmButton), checkbox and select were added in Phase 4c (below).
 
