@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import type { Locale } from "@/content/ui-strings";
+import { launchPage } from "@/content/launch-content";
 import { log } from "../security/log";
 import {
   getDailyVerse, getPublishedPage, listPublished, listPublishedMinistries, listPublishedSermons, listPublishedTestimonies,
@@ -121,9 +122,9 @@ export async function loadHomeContent(locale: Locale): Promise<HomeContent> {
   await connection();
   const now = new Date();
   const [welcome, about, contact, announcements, meetings, ministries, sermons, testimonies, verse] = await Promise.all([
-    safely("page-welcome", () => getPublishedPage(RESERVED_PAGE_SLUGS.welcome, locale, now), null),
-    safely("page-about", () => getPublishedPage(RESERVED_PAGE_SLUGS.about, locale, now), null),
-    safely("page-contact", () => getPublishedPage(RESERVED_PAGE_SLUGS.contact, locale, now), null),
+    safely("page-welcome", () => getPublishedPage(RESERVED_PAGE_SLUGS.welcome, locale, now), null).then((p) => p ?? launchPage(RESERVED_PAGE_SLUGS.welcome, locale)),
+    safely("page-about", () => getPublishedPage(RESERVED_PAGE_SLUGS.about, locale, now), null).then((p) => p ?? launchPage(RESERVED_PAGE_SLUGS.about, locale)),
+    safely("page-contact", () => getPublishedPage(RESERVED_PAGE_SLUGS.contact, locale, now), null).then((p) => p ?? launchPage(RESERVED_PAGE_SLUGS.contact, locale)),
     safely("announcements", () => listPublished("ANNOUNCEMENT", locale, now), []),
     loadSpecialMeetings(now),
     safely("ministries", () => listPublishedMinistries(locale, now), []),
@@ -136,7 +137,9 @@ export async function loadHomeContent(locale: Locale): Promise<HomeContent> {
 
 export async function loadPage(slug: string, locale: Locale): Promise<PublicItem | null> {
   await connection();
-  return safely(`page-${slug}`, () => getPublishedPage(slug, locale), null);
+  const page = await safely(`page-${slug}`, () => getPublishedPage(slug, locale), null);
+  // The three reserved pages fall back to the church-approved launch text until the CMS has one.
+  return page ?? launchPage(slug, locale);
 }
 
 export async function loadAnnouncements(locale: Locale) {

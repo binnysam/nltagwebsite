@@ -187,8 +187,11 @@ test.describe("content visibility", () => {
 
   test("every CMS section shows its designed empty state when nothing is published", async ({ page }) => {
     await open(page, "/ta");
-    await expect(page.locator("[data-hero-lead]")).toHaveText("இந்த இணையதளம் தயாராகி வருகிறது.");
-    expect(await page.locator("[data-empty-state]").count()).toBeGreaterThanOrEqual(5);
+    // Church-approved launch text (src/content/launch-content.ts) replaces the "being prepared" notice.
+    await expect(page.locator("[data-hero-lead]")).toContainText("குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபைக்கு உங்களை அன்புடன் வரவேற்கிறோம்.");
+    await expect(page.locator("#about")).toContainText("2005 ஜூலை 10");
+    await expect(page.locator("#about [data-empty-state]")).toHaveCount(0);
+    expect(await page.locator("[data-empty-state]").count()).toBeGreaterThanOrEqual(4);
     await expect(page.locator("#schedule li")).toHaveCount(6); // Gate 0 schedule never depends on the CMS
     await expect(page.locator("#verse figure")).toContainText("இன்றைய வசனம் விரைவில் வெளியிடப்படும்.");
     await expect(page.locator("#visit")).toContainText("NECK");
