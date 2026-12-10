@@ -71,6 +71,28 @@ for (const locale of LOCALES) {
     await expect(page).toHaveURL(new RegExp(`/${other}/sermons$`));
   });
 
+  test(`/${locale}: the desktop header stays inside the page container (1280 and 1440px)`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop-1280", "one project takes both widths");
+    // Staging QA (Nov 2026): with the approved Tamil labels the header row ran 34px past the
+    // 1200px container, 6px from the window edge at 1280px.
+    for (const width of [1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, `/${locale}/sermons`);
+      const { right, containerRight, navLinks } = await page.evaluate(() => {
+        const header = document.querySelector("header")!;
+        const items = [...header.querySelectorAll("a, button")].filter((e) => (e as HTMLElement).offsetParent !== null);
+        const h1 = document.querySelector("main h1")!.getBoundingClientRect();
+        return {
+          right: Math.max(...items.map((e) => e.getBoundingClientRect().right)),
+          containerRight: window.innerWidth - h1.left, // the container is centred: its right edge mirrors the content's left edge
+          navLinks: header.querySelectorAll("nav a").length,
+        };
+      });
+      expect(navLinks).toBeGreaterThanOrEqual(4);
+      expect(right).toBeLessThanOrEqual(containerRight + 0.5);
+    }
+  });
+
   test(`/${locale}: only the homepage hero animates`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(`/${locale}`, { waitUntil: "networkidle" });
@@ -81,6 +103,65 @@ for (const locale of LOCALES) {
     expect(outside).toBe(0);
   });
 }
+
+test("list pages carry the approved description in both languages, with canonical and share image (10 Nov 2026)", async ({ page, request, baseURL }) => {
+  // Exactly the owner-approved wording (English and Tamil approved 10 Nov 2026, QA report §12.5).
+  const text: Record<string, { en: string; ta: string }> = {
+    "": {
+      en: "New Life Tamil AG Church in Kuwait. Worship schedule, sermons, testimonies and upcoming special meetings, in Tamil and English.",
+      ta: "புது வாழ்வு தமிழ் AG சபை, குவைத். ஆராதனை அட்டவணை, தேவ செய்திகள், சாட்சிகள் மற்றும் வரவிருக்கும் விசேஷ ஆராதனைகள்.",
+    },
+    "/sermons": {
+      en: "Sermons from New Life Tamil AG Church, Kuwait. Search by title or speaker.",
+      ta: "புது வாழ்வு தமிழ் AG சபையின் தேவ செய்திகள். தலைப்பு அல்லது பிரசங்கியார் பெயரால் தேடிப் பாருங்கள்.",
+    },
+    "/worship-times": {
+      en: "Worship schedule and upcoming special meetings of New Life Tamil AG Church. All times are Kuwait time.",
+      ta: "புது வாழ்வு தமிழ் AG சபையின் ஆராதனை அட்டவணை மற்றும் வரவிருக்கும் விசேஷ ஆராதனைகள். அனைத்து நேரங்களும் குவைத் நேரம்.",
+    },
+    "/testimonies": {
+      en: "Testimonies from New Life Tamil AG Church, Kuwait. Each testimony is published with the author's permission after the church has read it.",
+      ta: "புது வாழ்வு தமிழ் AG சபையின் சாட்சிகள். ஒவ்வொரு சாட்சியும் சபை வாசித்த பின், எழுதியவரின் அனுமதியுடன் வெளியிடப்படுகிறது.",
+    },
+  };
+  const name = { en: "New Life Tamil AG Church", ta: "புது வாழ்வு தமிழ் AG சபை" };
+  const origin = new URL(baseURL!).origin;
+  for (const [path, byLocale] of Object.entries(text)) {
+    for (const locale of ["en", "ta"] as const) {
+      const where = `/${locale}${path}`;
+      await page.goto(where);
+      for (const sel of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+        await expect(page.locator(sel), `${where} ${sel}`).toHaveAttribute("content", byLocale[locale]);
+      }
+      // Self canonical and og:url on the page's own origin (staging never points at production).
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+      expect(new URL(canonical!, origin).pathname, where).toBe(where);
+      await expect(page.locator('meta[property="og:url"]'), where).toHaveAttribute("content", canonical!);
+      // Share image (owner approval 10 Nov 2026).
+      const img = await page.locator('meta[property="og:image"]').getAttribute("content");
+      expect(new URL(img!).pathname, where).toBe("/og/nltag-share-1200x630.jpg");
+      expect(new URL(img!).origin, where).toBe(new URL(canonical!).origin);
+      await expect(page.locator('meta[property="og:image:width"]'), where).toHaveAttribute("content", "1200");
+      await expect(page.locator('meta[property="og:image:height"]'), where).toHaveAttribute("content", "630");
+      await expect(page.locator('meta[property="og:image:alt"]'), where).toHaveAttribute("content", name[locale]);
+      await expect(page.locator('meta[name="twitter:card"]'), where).toHaveAttribute("content", "summary_large_image");
+      expect(new URL((await page.locator('meta[name="twitter:image"]').getAttribute("content"))!).pathname, where).toBe("/og/nltag-share-1200x630.jpg");
+      await expect(page.locator('meta[name="twitter:image:alt"]'), where).toHaveAttribute("content", name[locale]);
+    }
+  }
+  // The image itself is served.
+  const res = await request.get("/og/nltag-share-1200x630.jpg");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toBe("image/jpeg");
+  // Other pages never borrow a list page's description.
+  const all = Object.values(text).flatMap((t) => [t.en, t.ta]);
+  for (const path of ["/en/about", "/en/contact", "/en/ministries", "/ta/about", "/ta/contact", "/ta/ministries"]) {
+    await page.goto(path);
+    const meta = page.locator('meta[name="description"]');
+    const own = (await meta.count()) ? await meta.first().getAttribute("content") : null;
+    expect(all, path).not.toContain(own ?? "");
+  }
+});
 
 test.describe("content visibility", () => {
   test.skip(SEEDED, "empty-state checks run without a database");
@@ -106,8 +187,11 @@ test.describe("content visibility", () => {
 
   test("every CMS section shows its designed empty state when nothing is published", async ({ page }) => {
     await open(page, "/ta");
-    await expect(page.locator("[data-hero-lead]")).toHaveText("இந்த இணையதளம் தயாராகி வருகிறது.");
-    expect(await page.locator("[data-empty-state]").count()).toBeGreaterThanOrEqual(5);
+    // Church-approved launch text (src/content/launch-content.ts) replaces the "being prepared" notice.
+    await expect(page.locator("[data-hero-lead]")).toContainText("குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபைக்கு உங்களை அன்புடன் வரவேற்கிறோம்.");
+    await expect(page.locator("#about")).toContainText("2005 ஜூலை 10");
+    await expect(page.locator("#about [data-empty-state]")).toHaveCount(0);
+    expect(await page.locator("[data-empty-state]").count()).toBeGreaterThanOrEqual(4);
     await expect(page.locator("#schedule li")).toHaveCount(6); // Gate 0 schedule never depends on the CMS
     await expect(page.locator("#verse figure")).toContainText("இன்றைய வசனம் விரைவில் வெளியிடப்படும்.");
     await expect(page.locator("#visit")).toContainText("NECK");

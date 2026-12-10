@@ -184,7 +184,7 @@ test("module lists, filters, empty states and admin-only pages are accessible", 
   await shot(page, "verses", info.project.name);
   await page.goto("/admin/events");
   await expect(page.getByRole("table", { name: "Regular schedule" })).toContainText("Sunday School");
-  await expect(page.getByRole("table", { name: "Regular schedule" })).toContainText("Every Friday, 9:30 – 10:30 AM");
+  await expect(page.getByRole("table", { name: "Regular schedule" })).toContainText("Every Friday, 9:15 – 10:30 AM");
   await shot(page, "events", info.project.name);
   await page.goto("/admin/pages?q=zzz-no-match");
   await expect(page.getByText("Nothing matches these filters.")).toBeVisible();

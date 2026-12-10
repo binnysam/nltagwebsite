@@ -25,13 +25,18 @@
     "db:seed:public": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/db/seed-public-fixtures.ts",
     "admin:bootstrap": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/db/create-first-admin.ts",
     "admin:bootstrap:env": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/db/bootstrap-admin-from-env.ts",
-    "test:integration": "vitest run --config vitest.integration.config.ts && vitest run --config vitest.integration.production.config.ts"
+    "test:integration": "vitest run --config vitest.integration.config.ts && vitest run --config vitest.integration.production.config.ts",
+    "staging:verify": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/staging/staging.ts verify",
+    "staging:init": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/staging/staging.ts init && tsx --conditions=react-server --env-file-if-exists=.env.local scripts/db/migrate.ts --staging",
+    "staging:migrate": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/db/migrate.ts --staging",
+    "staging:seed": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/staging/staging.ts seed",
+    "staging:bootstrap": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/staging/staging.ts bootstrap"
   },
   "dependencies": {
     "better-auth": "1.7.15",
     "drizzle-orm": "0.45.4",
     "mysql2": "3.24.6",
-    "next": "16.4.3",
+    "next": "16.5.1",
     "nodemailer": "10.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -53,11 +58,16 @@
     "axe-core": "4.14.0",
     "drizzle-kit": "0.31.11",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.5.1",
     "jsdom": "30.1.3",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vitest": "5.0.5"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
+  }
 }

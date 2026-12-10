@@ -5,12 +5,19 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { uiStrings, type ReviewStatus } from "../src/content/ui-strings.ts";
 import { schedule } from "../src/content/schedule.ts";
+import { listDescriptions } from "../src/content/seo.ts";
 import {
   gate0ConfirmedTamil,
   ownerSuppliedTamil,
   phase4bApprovedTamil,
   phase5ApprovedTamil,
   phase6bApprovedTamil,
+  phaseAApprovedTamil,
+  PHASEA_APPROVAL_DATE,
+  seoApprovedTamil,
+  SEO_APPROVAL_DATE,
+  launchApprovedTamil,
+  LAUNCH_APPROVAL_DATE,
   PHASE5_APPROVAL_DATE,
   PHASE6_APPROVAL_DATE,
   TAMIL_APPROVAL_DATE,
@@ -19,7 +26,7 @@ import {
 
 export const REVIEW_SHEET = fileURLToPath(new URL("../docs/content/tamil-content-review.md", import.meta.url));
 
-export type ApprovalSource = "owner-supplied" | "recommended" | "phase5-approved" | "phase4b-approved" | "phase6b-approved";
+export type ApprovalSource = "owner-supplied" | "recommended" | "phase5-approved" | "phase4b-approved" | "phase6b-approved" | "phaseA-approved" | "seo-approved" | "launch-approved";
 
 export interface ReviewItem {
   id: string;
@@ -45,7 +52,13 @@ const sourceOf = (id: string, status: ReviewStatus): ApprovalSource | undefined 
           ? "phase4b-approved"
           : id in phase6bApprovedTamil
             ? "phase6b-approved"
-            : "recommended";
+            : id in phaseAApprovedTamil
+              ? "phaseA-approved"
+              : id in seoApprovedTamil
+                ? "seo-approved"
+                : id in launchApprovedTamil
+                  ? "launch-approved"
+                  : "recommended";
 const previousOf = (id: string, ta: string) => {
   const p = owner[id]?.previousDraft;
   return p && p !== ta ? p : undefined;
@@ -75,6 +88,10 @@ export function reviewItems(): ReviewItem[] {
     const vv = v as { en: string; ta: string; note?: string; taStatus: ReviewStatus };
     add(id, vv.en, vv.ta, vv.note ?? "", vv.taStatus);
   }
+  // Meta descriptions (src/content/seo.ts).
+  for (const [page, d] of Object.entries(listDescriptions)) {
+    add(`seo.${page}`, d.en, d.ta, "Meta description (search results and link previews).", "confirmed");
+  }
   return items;
 }
 
@@ -102,7 +119,13 @@ const sourceLabel = (s?: ApprovalSource) =>
           ? `Approved ${PHASE6_APPROVAL_DATE} (Phase 4b accounts and emails)`
           : s === "phase6b-approved"
             ? `Approved ${PHASE6_APPROVAL_DATE} (Phase 6b two-factor)`
-            : "—";
+            : s === "phaseA-approved"
+              ? `Approved ${PHASEA_APPROVAL_DATE} (website Phase A)`
+              : s === "seo-approved"
+                ? `Approved ${SEO_APPROVAL_DATE} (SEO descriptions)`
+                : s === "launch-approved"
+                  ? `Approved ${LAUNCH_APPROVAL_DATE} (forms, gallery, video, map, error page)`
+                  : "—";
 
 export function buildTamilReview(): { md: string; count: number } {
   const items = reviewItems();
@@ -112,14 +135,17 @@ export function buildTamilReview(): { md: string; count: number } {
   const phase5Count = items.filter((i) => i.source === "phase5-approved").length;
   const phase4bCount = items.filter((i) => i.source === "phase4b-approved").length;
   const phase6bCount = items.filter((i) => i.source === "phase6b-approved").length;
+  const phaseACount = items.filter((i) => i.source === "phaseA-approved").length;
+  const seoCount = items.filter((i) => i.source === "seo-approved").length;
+  const launchCount = items.filter((i) => i.source === "launch-approved").length;
   const pending = items.length - confirmed.length;
   const rows = items.map(
     (i) => `| ${i.id} | ${esc(i.en)} | ${esc(i.ta)} | ${sourceLabel(i.source)} | ${i.previousDraft ? esc(i.previousDraft) : "—"} | ${esc(i.note)} | ${statusLabel(i.status)} |`,
   );
   const md = `# Tamil content approval record
 
-**Generated from** \`src/content/ui-strings.ts\`, \`src/content/schedule.ts\` and \`src/content/tamil-approvals.ts\` by \`node scripts/tamil-review.ts\`. Do not edit by hand; \`npm run verify\` fails if this file is out of date.
-**Approved by the owner on ${TAMIL_APPROVAL_DATE}** (${ownerCount} owner-supplied, ${recommendedCount} recommended drafts approved) **and on ${PHASE5_APPROVAL_DATE}** (${phase5Count} Phase 5 public-site strings; ${phase4bCount} Phase 4b account and email strings and ${phase6bCount} Phase 6b two-factor strings, ${PHASE6_APPROVAL_DATE}). ${confirmed.length} of ${items.length} items approved${pending ? `; ${pending} still awaiting review` : "; none awaiting review"}. Times, days and NECK were confirmed at Gate 0.
+**Generated from** \`src/content/ui-strings.ts\`, \`src/content/schedule.ts\`, \`src/content/seo.ts\` and \`src/content/tamil-approvals.ts\` by \`node scripts/tamil-review.ts\`. Do not edit by hand; \`npm run verify\` fails if this file is out of date.
+**Approved by the owner on ${TAMIL_APPROVAL_DATE}** (${ownerCount} owner-supplied, ${recommendedCount} recommended drafts approved) **and on ${PHASE5_APPROVAL_DATE}** (${phase5Count} Phase 5 public-site strings; ${phase4bCount} Phase 4b account and email strings and ${phase6bCount} Phase 6b two-factor strings, ${PHASE6_APPROVAL_DATE}) **and on ${PHASEA_APPROVAL_DATE}** (${phaseACount} website Phase A strings) **and on ${SEO_APPROVAL_DATE}** (${seoCount} SEO descriptions) **and on ${LAUNCH_APPROVAL_DATE}** (${launchCount} website-completion strings). ${confirmed.length} of ${items.length} items approved${pending ? `; ${pending} still awaiting review` : "; none awaiting review"}. Times, days and NECK were confirmed at Gate 0.
 
 Owner-supplied Tamil is approved content and is reproduced exactly as supplied. Do not rephrase, re-spell or "correct" it; a unit test compares every character. Any change needs new owner approval. The language names தமிழ் and English were confirmed at Gate 0 and are not listed.
 

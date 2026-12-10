@@ -10,6 +10,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { assertStagingVerified } from "../deployment/verify";
 import { resolveMediaDir } from "./media-dir";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -22,6 +23,8 @@ export class MediaStorageUnavailable extends Error {
 }
 
 function mediaDir(): string {
+  // Staging: never read or write a folder the live check has not confirmed as staging's own.
+  assertStagingVerified("media storage");
   const r = resolveMediaDir();
   if (!r.ok) throw new MediaStorageUnavailable(r.reason);
   return r.dir;
@@ -68,4 +71,44 @@ export async function readMediaFile(key: string, sha256: string): Promise<Buffer
 /** Removes a file written for an upload whose database row was never committed. */
 export async function discardMediaFile(key: string): Promise<void> {
   await fs.rm(/* turbopackIgnore: true */ filePath(key), { force: true }).catch(() => undefined);
+}
+
+// ── Derived files (gallery variants) ────────────────────────────────────────────────────────────
+// Resized public copies of an original, next to it: <shard>/<id>.w<width> (no extension, 0600).
+// Written only from verified original bytes; read back only against the hash stored with the row.
+
+export const VARIANT_WIDTHS = [480, 960, 1600] as const;
+export type VariantWidth = (typeof VARIANT_WIDTHS)[number];
+
+function variantPath(id: string, width: VariantWidth): string {
+  if (!(VARIANT_WIDTHS as readonly number[]).includes(width)) throw new Error("Invalid variant width");
+  return `${filePath(storageKey(id))}.w${width}`;
+}
+
+export async function writeVariantFile(id: string, width: VariantWidth, bytes: Uint8Array): Promise<string> {
+  const target = variantPath(id, width);
+  await fs.mkdir(/* turbopackIgnore: true */ path.dirname(target), { recursive: true, mode: 0o700 });
+  const tmp = `${target}.${randomBytes(6).toString("hex")}.tmp`;
+  try {
+    await fs.writeFile(/* turbopackIgnore: true */ tmp, bytes, { flag: "wx", mode: 0o600 });
+    await fs.rename(/* turbopackIgnore: true */ tmp, target);
+  } catch (e) {
+    await fs.rm(/* turbopackIgnore: true */ tmp, { force: true }).catch(() => undefined);
+    throw e;
+  }
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+export async function readVariantFile(id: string, width: VariantWidth, sha256: string): Promise<Buffer | null> {
+  try {
+    const data = await fs.readFile(/* turbopackIgnore: true */ variantPath(id, width));
+    return createHash("sha256").update(data).digest("hex") === sha256 ? data : null;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw e;
+  }
+}
+
+export async function discardVariantFiles(id: string): Promise<void> {
+  for (const w of VARIANT_WIDTHS) await fs.rm(/* turbopackIgnore: true */ variantPath(id, w), { force: true }).catch(() => undefined);
 }

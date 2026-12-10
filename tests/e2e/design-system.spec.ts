@@ -160,16 +160,22 @@ test.describe("component specifications (Phase 1 §6–§8)", () => {
     await expect(btn).toHaveCSS("transition-duration", "0.14s, 0.14s, 0.14s, 0.08s");
   });
 
-  test("header: sticky, white, wordmark tracking +0.08em, shadow after scrolling", async ({ page }) => {
+  test("header: sticky, white, micro mark link (44px target), shadow after scrolling", async ({ page }) => {
     const header = page.locator("#site-header");
     await expect(header).toHaveCSS("position", "sticky");
     await expect(header).toHaveAttribute("data-stuck", "false");
     await page.mouse.wheel(0, 600);
     await expect(header).toHaveAttribute("data-stuck", "true");
     await expect(header).toHaveCSS("box-shadow", /rgba\(78, 50, 23, 0.04\)/);
+    // Owner decision 10 Dec 2026: the AG micro mark replaces the "NLTAG" text (tracking no longer applies).
     const mark = header.getByRole("link", { name: /NLTAG/ });
-    const ls = await mark.evaluate((el) => parseFloat(getComputedStyle(el).letterSpacing) / parseFloat(getComputedStyle(el).fontSize));
-    expect(ls).toBeCloseTo(0.08, 2);
+    const box = await mark.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    const img = mark.locator("img");
+    await expect(img).toHaveAttribute("src", /new-life-tamil-micro-mark-ag\.svg/);
+    await expect(img).toHaveAttribute("alt", "");
+    expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   });
 });
 
@@ -230,6 +236,44 @@ test.describe("pages", () => {
     const res = await page.goto("/fr");
     expect(res?.status()).toBe(404);
   });
+});
+
+test.describe("schedule list dividers (owner-approved fix, 10 Nov 2026)", () => {
+  for (const locale of ["ta", "en"] as const) {
+    test(`/${locale}: row dividers run exactly along the list's top border; the hover tint still bleeds`, async ({ page }) => {
+      await open(page, `/${locale}`);
+      const m = await page.evaluate(() => {
+        const ul = document.querySelector("#schedule ul")!;
+        const list = ul.getBoundingClientRect();
+        return [...ul.children].map((li) => {
+          const r = li.getBoundingClientRect();
+          const after = getComputedStyle(li, "::after");
+          const lineLeft = r.left + parseFloat(after.left);
+          const lineRight = r.right - parseFloat(after.right);
+          return {
+            listLeft: list.left, listRight: list.right, lineLeft, lineRight,
+            lineBottom: r.bottom - parseFloat(after.bottom), rowBottom: r.bottom,
+            lineWidth: parseFloat(after.borderBottomWidth), rowBorder: parseFloat(getComputedStyle(li).borderBottomWidth),
+            rowLeft: r.left, rowRight: r.right,
+            // Rows keep their former height: the hairline the border used to take is now padding.
+            padExtra: parseFloat(getComputedStyle(li).paddingBottom) - parseFloat(getComputedStyle(li).paddingTop),
+          };
+        });
+      });
+      expect(m.length).toBeGreaterThan(0);
+      for (const row of m) {
+        expect(row.lineLeft).toBeCloseTo(row.listLeft, 1);
+        expect(row.lineRight).toBeCloseTo(row.listRight, 1);
+        expect(row.lineBottom).toBeCloseTo(row.rowBottom, 1);
+        expect(row.lineWidth).toBeGreaterThan(0);
+        expect(row.rowBorder).toBe(0);
+        expect(row.padExtra).toBeCloseTo(row.lineWidth, 2);
+        // The row (and its hover tint) still bleeds by --space-3 (12px) on both sides.
+        expect(row.listLeft - row.rowLeft).toBeCloseTo(12, 1);
+        expect(row.rowRight - row.listRight).toBeCloseTo(12, 1);
+      }
+    });
+  }
 });
 
 test.describe("visual baselines", () => {

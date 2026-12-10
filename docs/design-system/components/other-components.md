@@ -6,12 +6,12 @@ All implemented in Phase 2 under `src/design-system/components/`. Visual rules c
 
 ## SiteHeader
 **Use:** once per page, first element of `<body>`.
-**Anatomy:** skip link → wordmark (NLTAG, Inter Tight 500, +0.08em, links to `/{locale}`) → primary nav (≥1280px) → LanguageSwitch → one ink pill CTA (≥768px) → menu button (<1280px) → full-width disclosure panel (nav links 48px rows + full-width CTA).
+**Anatomy:** skip link → church-approved AG micro mark (`public/brand/new-life-tamil-micro-mark-ag.svg`, as supplied, `--space-6` tall, accessible name "NLTAG — New Life Tamil AG Church", links to `/{locale}`; owner decision 10 Dec 2026, replaces the text wordmark) → primary nav (≥1280px) → LanguageSwitch → one ink pill CTA (≥768px) → menu button (<1280px) → full-width disclosure panel (nav links 48px rows + full-width CTA).
 **API:** `locale`, `navItems?: {href,label}[]` (only routes that exist), `currentPath?` (sets `aria-current="page"`), `cta?: {href,label}`. With no nav items and no CTA the menu button is omitted.
 **States:** resting (white, no shadow) · scrolled (`data-stuck="true"`, shadow-1) · menu open/closed · nav link hover (paper-100 pill) and current.
 **Keyboard:** Tab order follows reading order. Menu button has `aria-expanded` and `aria-controls`; Escape closes the panel and returns focus to the button; following a link closes it. The panel is a disclosure, not a modal, so focus is not trapped.
 **Public site (Phase 5):** four links — About, Worship times, Sermons, Contact; the wordmark is the home link and "Home" is in the footer. Measured: five Tamil links + switch + the Tamil CTA overflowed by 72px at 1280px; four fit.
-**Responsive:** the inline nav appears from **1280px** (not 1024): with the Phase 2 draft Tamil labels the four links, switch and CTA wrapped at 1024–1279px. Tamil wording was approved on 1 Nov 2026; re-measure the breakpoint with the approved labels in Phase 3.
+**Responsive:** the inline nav appears from **1280px** (not 1024): with the Phase 2 draft Tamil labels the four links, switch and CTA wrapped at 1024–1279px. Tamil wording was approved on 1 Nov 2026; re-measure the breakpoint with the approved labels in Phase 3. Re-measured in staging QA (Nov 2026): with the approved Tamil labels the row was 34px wider than the 1200px container at every desktop width, so from 1280px the Tamil header uses `--space-2` link padding and a `--space-3` bar gap (English unchanged); `tests/e2e/public-site.spec.ts` checks the row stays inside the container at 1280 and 1440px.
 **Tokens:** `--header-height`, `--z-header`, `--tracking-wordmark`, `--shadow-1`, `--color-surface-card`, `--color-border-subtle`.
 
 ## LanguageSwitch
@@ -41,6 +41,7 @@ All implemented in Phase 2 under `src/design-system/components/`. Visual rules c
 **Anatomy:** `<ul role="list">` of rows: name (page language, Anek Tamil 400 / Inter Tight 400) with the other language beneath (14px ink-500, own `lang`) → when (tabular numerals) → where. Screen readers get "When:" / "Where:" prefixes.
 **Responsive:** one column below a 680px container width; three columns (5fr / 5fr / 3fr) above.
 **States:** row tint paper-100 on hover.
+**Dividers (owner-approved 10 Nov 2026):** rows bleed by `--space-3` on each side so the hover tint has room, but the hairline divider (`::after`) runs exactly along the list's top border and the text; the bottom padding takes the hairline, so row heights are unchanged. Test: `design-system.spec.ts` "schedule list dividers".
 **Rules:** NECK exactly; no address; Cottage Meeting hosts never published; Sunday School shown on Friday.
 
 ## SectionIntro (section micro-hero)
@@ -71,7 +72,7 @@ Built from existing tokens only; in the gallery ("Entry list", footer at the bot
 
 ### SiteFooter (`SiteFooter/`)
 - **When:** once per public page, after `<main>`.
-- **Anatomy:** `<footer>` on `surface-subtle` with a hairline top edge, padding 64 / 48 → wordmark (as the header) → church name in the page language (h3 size) with the other language beneath (14px secondary, own `lang`) → `<nav aria-label>` of links (14px/500 `text-strong-secondary`, 44px rows, wrap) → one secondary note. Two columns (5fr / 7fr) from 1024px.
+- **Anatomy:** `<footer>` on `surface-subtle` with a hairline top edge, padding 64 / 48 → church-approved primary logo (shield, `public/brand/new-life-tamil-primary-outlined-logo.svg` (text converted to paths from the approved primary logo), as supplied, `--space-9` tall, same link and accessible name as the header mark; owner decision 10 Dec 2026) → church name in the page language (h3 size) with the other language beneath (14px secondary, own `lang`) → `<nav aria-label>` of links (14px/500 `text-strong-secondary`, 44px rows, wrap) → one secondary note. Two columns (5fr / 7fr) from 1024px.
 - **API:** `locale`, `name` (confirmed name in both languages), `navItems`, `note?`.
 - **Rules:** confirmed information only — no address, phone, social accounts or copyright claims unless the church supplies them. Dialog (ConfirmButton), checkbox and select were added in Phase 4c (below).
 
@@ -82,6 +83,14 @@ Built for the CMS admin from existing tokens only; listed in the gallery (`/[loc
 - **When:** choosing one option from a short fixed list; a single yes/no setting.
 - **Anatomy:** SelectField = TextField anatomy (label 14/500 above, hint, 48px control, radius 12, `border-control`, error in words). CheckboxField = native checkbox (20px, `accent-color: --color-action-primary`) inside its label; the label row is the 44px target.
 - **A11y:** visible label is the accessible name; hint and error via `aria-describedby`; `aria-invalid` on error.
+- **CheckboxField `error` / `required` (Nov 2026):** optional, for required consents on the public forms; the error is a sentence under the box, linked by `aria-describedby`, and the box gets `aria-invalid`. Existing uses are unchanged.
+
+### PublicForm (`src/app/[locale]/_components/forms/PublicForm.client.tsx`, Nov 2026)
+- **What:** the prayer, contact and testimony forms. A composition of TextField, SelectField, CheckboxField, Button (`loading`) and Notice; no new visual values (`public-form.module.css`: tokens only, single column at `--measure-en`).
+- **Behaviour:** works without JavaScript (server action POST); with it, typed text is kept on errors and focus moves to the result Notice. Errors in words in the page language. Honeypot field is `ds-visually-hidden` inside `aria-hidden`.
+
+### VideoEmbed (`src/app/[locale]/_components/VideoEmbed.client.tsx`, Nov 2026)
+- **What:** click-to-load YouTube (privacy-enhanced `youtube-nocookie.com`) on sermon pages. Before "Play video" nothing is requested from YouTube or Google (no thumbnail, script or iframe). 16:9, `--radius-lg`, `--color-surface-sunken`, hairline border; static. The page's "Watch the sermon" link stays as the fallback and the no-JS path.
 
 ### Notice (`Notice/`)
 - **When:** result of an action, page-level warnings, error summaries.

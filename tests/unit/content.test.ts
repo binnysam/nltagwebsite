@@ -9,9 +9,9 @@ const byId = (id: string) => schedule.find((s) => s.id === id)!;
 describe("schedule (Gate 0)", () => {
   it("matches the approved English schedule exactly", () => {
     expect(schedule.map((s) => [s.name.en, formatWhen(s, "en"), formatWhere(s, "en")])).toEqual([
-      ["Main Worship Service", "Every Friday, 7:30 – 9:30 AM", "NECK"],
-      ["Sunday School", "Every Friday, 9:30 – 10:30 AM", "NECK"],
-      ["Fasting Prayer", "Every Saturday, 7:30 – 8:30 PM", "NECK"],
+      ["Main Worship Service", "Every Friday, 7:15 – 9:15 AM", "Hall of Happiness, NECK compound, Kuwait"],
+      ["Sunday School", "Every Friday, 9:15 – 10:30 AM", "NECK"],
+      ["Fasting Prayer", "Every Saturday, 7:30 – 8:30 PM", "Hall of Joy, NECK compound, Kuwait"],
       ["Cottage Meeting", "Every Tuesday, 7:30 – 8:30 PM", "Church members' homes"],
       ["Ladies Meeting", "Last Thursday of every month, 7:00 – 9:00 PM", "NECK"],
       ["Special Meetings", "Announced individually", "Depends on the event"],
@@ -19,7 +19,7 @@ describe("schedule (Gate 0)", () => {
   });
 
   it("renders the approved Tamil schedule wording", () => {
-    expect(formatWhen(byId("main-worship"), "ta")).toBe("ஒவ்வொரு வெள்ளிக்கிழமை, காலை 7:30 – 9:30");
+    expect(formatWhen(byId("main-worship"), "ta")).toBe("ஒவ்வொரு வெள்ளிக்கிழமை, காலை 7:15 – 9:15");
     expect(formatWhen(byId("fasting-prayer"), "ta")).toBe("ஒவ்வொரு சனிக்கிழமை, மாலை 7:30 – 8:30");
     expect(formatWhen(byId("ladies-meeting"), "ta")).toBe("ஒவ்வொரு மாதத்தின் கடைசி வியாழக்கிழமை, மாலை 7:00 – 9:00");
     expect(formatWhere(byId("cottage-meeting"), "ta")).toBe("சபை அங்கத்தினர்களின் வீடுகளில்");
@@ -30,7 +30,7 @@ describe("schedule (Gate 0)", () => {
     expect(s.recurrence).toEqual({ kind: "weekly", weekday: 5 });
     // Owner-approved Tamil name (1 Nov 2026). "ஞாயிறு" here is part of the name; the day is Friday.
     expect(s.name.ta).toBe("ஞாயிறு பள்ளி");
-    expect(formatWhen(s, "ta")).toBe("ஒவ்வொரு வெள்ளிக்கிழமை, காலை 9:30 – 10:30");
+    expect(formatWhen(s, "ta")).toBe("ஒவ்வொரு வெள்ளிக்கிழமை, காலை 9:15 – 10:30");
     expect(formatWhen(s, "ta")).not.toContain("ஞாயிற்றுக்கிழமை");
   });
 
@@ -39,7 +39,11 @@ describe("schedule (Gate 0)", () => {
       const where = formatWhere(s, "en") + formatWhere(s, "ta");
       expect(where).not.toMatch(/street|block|avenue|road|kuwait city/i);
     }
-    expect(formatWhere(byId("main-worship"), "ta")).toBe("NECK");
+    expect(formatWhere(byId("sunday-school"), "ta")).toBe("NECK");
+    // Owner-approved hall names (9 Dec 2026), reproduced exactly.
+    expect(formatWhere(byId("main-worship"), "ta")).toBe("ஹால் ஆஃப் ஹேப்பினஸ் (Hall of Happiness), NECK வளாகம், குவைத்");
+    expect(formatWhere(byId("fasting-prayer"), "ta")).toBe("ஹால் ஆஃப் ஜாய் (Hall of Joy), NECK வளாகம், குவைத்");
+    expect(formatWhere(byId("main-worship"), "en")).toContain("NECK");
   });
 });
 

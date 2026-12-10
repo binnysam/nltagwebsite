@@ -174,5 +174,110 @@ export const phase6bApprovedTamil = {
   "account.back": "உங்கள் கணக்குக்குத் திரும்பு",
 } as const satisfies Record<string, string>;
 
+/**
+ * Website completion Phase A (PR #25): the 13 strings for the 404 page, sharing, sermon search and
+ * pagination, approved by the owner on 9 Nov 2026 exactly as proposed in PR #25 ("All 13 previously
+ * reviewed Tamil strings have been approved"). Reproduce EXACTLY; any change needs new owner approval.
+ */
+export const PHASEA_APPROVAL_DATE = "2026-11-09";
+
+export const phaseAApprovedTamil = {
+  "notFound.title": "பக்கம் கிடைக்கவில்லை",
+  "notFound.body": "இந்தப் பக்கம் இல்லை, அல்லது இன்னும் வெளியிடப்படவில்லை.",
+  "share.copied": "இணைப்பு நகலெடுக்கப்பட்டது",
+  "sermon.search": "தேவ செய்திகளைத் தேடுக",
+  "sermon.speaker": "பிரசங்கியார்",
+  "filter.allSpeakers": "அனைத்து பிரசங்கியார்களும்",
+  "filter.submit": "தேடு",
+  "filter.clear": "தேடலை நீக்கு",
+  "filter.noResults": "உங்கள் தேடலுக்குப் பொருந்தும் எதுவும் இல்லை.",
+  "pagination.label": "பக்கங்கள்",
+  "pagination.previous": "முந்தைய பக்கம்",
+  "pagination.next": "அடுத்த பக்கம்",
+  "pagination.status": "பக்கம் {page} / {total}",
+} as const satisfies Record<string, string>;
+
+/**
+ * Tamil meta descriptions for the home page and the three public list pages (search results and
+ * link previews), approved by the owner on 10 Nov 2026 exactly as proposed in
+ * docs/reports/staging-acceptance-qa-2026-11.md §12.5. Used by src/content/seo.ts. Reproduce
+ * EXACTLY; any change needs new owner approval.
+ */
+export const SEO_APPROVAL_DATE = "2026-11-10";
+
+export const seoApprovedTamil = {
+  "seo.home": "புது வாழ்வு தமிழ் AG சபை, குவைத். ஆராதனை அட்டவணை, தேவ செய்திகள், சாட்சிகள் மற்றும் வரவிருக்கும் விசேஷ ஆராதனைகள்.",
+  "seo.sermons": "புது வாழ்வு தமிழ் AG சபையின் தேவ செய்திகள். தலைப்பு அல்லது பிரசங்கியார் பெயரால் தேடிப் பாருங்கள்.",
+  "seo.worshipTimes": "புது வாழ்வு தமிழ் AG சபையின் ஆராதனை அட்டவணை மற்றும் வரவிருக்கும் விசேஷ ஆராதனைகள். அனைத்து நேரங்களும் குவைத் நேரம்.",
+  "seo.testimonies": "புது வாழ்வு தமிழ் AG சபையின் சாட்சிகள். ஒவ்வொரு சாட்சியும் சபை வாசித்த பின், எழுதியவரின் அனுமதியுடன் வெளியிடப்படுகிறது.",
+} as const satisfies Record<string, string>;
+
+/**
+ * Website completion (forms, gallery, video, map placeholder, error page, privacy link): the 56
+ * strings that were `draft-review` in PR #26, approved by the church through the owner on
+ * 10 Dec 2026 ("Approved by church") exactly as written in the branch. Reproduce EXACTLY; any
+ * change needs new owner approval.
+ */
+export const LAUNCH_APPROVAL_DATE = "2026-12-10";
+
+export const launchApprovedTamil = {
+  "nav.prayer": "ஜெப விண்ணப்பங்கள்",
+  "nav.gallery": "படத்தொகுப்பு",
+  "form.field.yourName": "உங்கள் பெயர்",
+  "form.field.nameHint": "பெயர் குறிப்பிட விரும்பவில்லை என்றால் காலியாக விடவும்.",
+  "form.field.contact": "மின்னஞ்சல் அல்லது தொலைபேசி எண்",
+  "form.field.phone": "தொலைபேசி எண்",
+  "form.field.subject": "பொருள்",
+  "form.field.message": "செய்தி",
+  "form.error.tooLong": "இது மிக நீளமாக உள்ளது.",
+  "form.error.tooShort": "இன்னும் சற்று விரிவாக எழுதவும்.",
+  "form.error.email": "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+  "form.error.contact": "சரியான மின்னஞ்சல் முகவரி அல்லது தொலைபேசி எண்ணை உள்ளிடவும்.",
+  "form.error.phone": "சரியான தொலைபேசி எண்ணை உள்ளிடவும்.",
+  "form.error.links": "இரண்டுக்கு மேற்பட்ட இணைப்புகளைச் சேர்க்க வேண்டாம்.",
+  "form.error.html": "< மற்றும் > குறிகளை நீக்கவும்.",
+  "form.error.consent": "தொடர இந்தப் பெட்டியைத் தேர்வு செய்யவும்.",
+  "form.error.summary": "கீழே குறிக்கப்பட்ட புலங்களைச் சரிசெய்யவும். எதுவும் அனுப்பப்படவில்லை.",
+  "form.busy": "தற்போது அதிகமான செய்திகள் வருகின்றன. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+  "form.expired": "இந்தப் படிவம் நீண்ட நேரம் திறந்திருந்தது. மீண்டும் அனுப்பவும்.",
+  "form.unavailable": "இந்தப் படிவம் இன்னும் கிடைக்கவில்லை.",
+  "form.failed": "உங்கள் செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+  "form.honeypot": "இந்தப் புலத்தை காலியாக விடவும்",
+  "form.privacyLink": "உங்கள் விவரங்களை நாங்கள் எவ்வாறு பயன்படுத்துகிறோம்",
+  "prayer.title": "ஜெப விண்ணப்பம்",
+  "prayer.lead": "நாங்கள் எதற்காக ஜெபிக்க வேண்டும் என்பதைப் பகிருங்கள். உங்கள் விண்ணப்பத்தை சபை நிர்வாகியும் சபையின் ஜெபக் குழுவும் மட்டுமே வாசிப்பார்கள்; அது ஒருபோதும் வெளியிடப்படாது.",
+  "prayer.field.body": "உங்கள் ஜெப விண்ணப்பம்",
+  "prayer.field.contactRequested": "என்னைத் தொடர்பு கொள்ளவும்",
+  "prayer.field.contactHint": "சபையிலிருந்து யாராவது உங்களைத் தொடர்பு கொள்ள விரும்பினால் மட்டும்.",
+  "prayer.consent": "சபை நிர்வாகியும் ஜெபக் குழுவும் இந்த விண்ணப்பத்தை வாசிக்கவும், நான் முன்கூட்டியே நீக்கக் கேட்காதவரை அதிகபட்சம் 12 மாதங்கள் வைத்திருக்கவும் சம்மதிக்கிறேன்.",
+  "prayer.submit": "ஜெப விண்ணப்பத்தை அனுப்பு",
+  "prayer.received": "நன்றி. உங்கள் ஜெப விண்ணப்பம் பெறப்பட்டது.",
+  "contactForm.title": "எங்களுக்குச் செய்தி அனுப்புங்கள்",
+  "contactForm.privacy": "உங்களுக்குப் பதிலளிக்க மட்டுமே இந்த விவரங்களைப் பயன்படுத்துகிறோம். விஷயம் முடிந்த பிறகு அதிகபட்சம் 12 மாதங்கள் சபை அவற்றை வைத்திருக்கும்; ஒருபோதும் வெளியிடாது.",
+  "contactForm.submit": "செய்தியை அனுப்பு",
+  "contactForm.received": "நன்றி. உங்கள் செய்தி சபைக்கு அனுப்பப்பட்டது.",
+  "testimonyForm.title": "உங்கள் சாட்சியைப் பகிருங்கள்",
+  "testimonyForm.lead": "தேவன் செய்ததைப் பகிருங்கள். எதுவும் வெளியிடப்படுவதற்கு முன் ஒவ்வொரு சாட்சியையும் சபை வாசிக்கும்.",
+  "testimonyForm.field.title": "தலைப்பு",
+  "testimonyForm.field.body": "உங்கள் சாட்சி",
+  "testimonyForm.field.display": "என் பெயரை இப்படிக் காட்டவும்",
+  "testimonyForm.display.full": "முழுப் பெயர்",
+  "testimonyForm.display.first": "முதல் பெயர் மட்டும்",
+  "testimonyForm.display.anonymous": "பெயர் இல்லாமல்",
+  "testimonyForm.field.contactHint": "தனிப்பட்டது. சபை உங்களிடம் ஏதாவது கேட்க வேண்டியிருந்தால் மட்டும்; ஒருபோதும் வெளியிடப்படாது.",
+  "testimonyForm.consentPublish": "நான் தேர்ந்தெடுத்த பெயருடன், நீளம் மற்றும் தெளிவுக்காகத் திருத்தப்பட்டு, இந்தச் சாட்சியைச் சபை வெளியிடச் சம்மதிக்கிறேன். இதை வெளியீட்டிலிருந்து நீக்கும்படி நான் எப்போது வேண்டுமானாலும் கேட்கலாம்.",
+  "testimonyForm.consentOthers": "மற்றவர்களின் அனுமதி இல்லாமல் அவர்களைப் பற்றிய தனிப்பட்ட விவரங்களை நான் சேர்க்கவில்லை.",
+  "testimonyForm.submit": "சாட்சியை அனுப்பு",
+  "testimonyForm.received": "நன்றி. எதுவும் வெளியிடப்படுவதற்கு முன் சபை உங்கள் சாட்சியை வாசிக்கும்.",
+  "gallery.lead": "அனுமதியுடன் வெளியிடப்பட்ட சபை வாழ்க்கையின் படங்கள்.",
+  "gallery.empty": "படங்கள் விரைவில் இங்கே இடம்பெறும்.",
+  "video.play": "காணொளியை இயக்கு",
+  "video.notice": "YouTube-இலிருந்து இயங்கும். நீங்கள் இயக்கும் வரை YouTube-இலிருந்து எதுவும் ஏற்றப்படாது.",
+  "map.placeholder": "சபையின் இடம் உறுதிசெய்யப்பட்டதும் வரைபடமும் வழிகாட்டுதலும் சேர்க்கப்படும்.",
+  "error.title": "ஏதோ தவறு நடந்தது",
+  "error.body": "இந்தப் பக்கத்தைக் காட்ட முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+  "error.retry": "மீண்டும் முயற்சிக்கவும்",
+} as const satisfies Record<string, string>;
+
 /** Interface strings confirmed at Gate 0, before the Tamil review. Not part of the 48. */
 export const gate0ConfirmedTamil = ["lang.ta", "lang.en"] as const;

@@ -9,6 +9,9 @@ import {
   phase5ApprovedTamil,
   phase4bApprovedTamil,
   phase6bApprovedTamil,
+  phaseAApprovedTamil,
+  seoApprovedTamil,
+  launchApprovedTamil,
 } from "@/content/tamil-approvals";
 
 /**
@@ -164,7 +167,6 @@ const PENDING = [
   "auth.or",
   "email.signInThrottled.subject",
   "email.signInThrottled.body",
-  // R4 D9 (Nov 2026): mailbox-first registration and set-password wording, awaiting owner review (gate G-D).
   "email.setPassword.subject",
   "email.setPassword.body",
   "auth.accountRequest.hint",
@@ -173,22 +175,90 @@ const PENDING = [
   "auth.setPassword.title",
   "auth.setPassword.submit",
   "auth.setPassword.done",
-  // Website completion Phase A (Nov 2026): 404, share, sermon search and pagination. Awaiting owner
-  // review; the Phase A PR is not merged (merge = deploy) until these are approved.
-  "notFound.title",
-  "notFound.body",
-  "share.copied",
-  "sermon.search",
-  "sermon.speaker",
-  "filter.allSpeakers",
-  "filter.submit",
-  "filter.clear",
-  "filter.noResults",
-  "pagination.label",
-  "pagination.previous",
-  "pagination.next",
-  "pagination.status",
 ];
+
+/**
+ * Website completion Phase A (PR #25), approved by the owner on 9 Nov 2026 exactly as proposed.
+ * Written out again here, character for character, so a change in either place fails the test.
+ */
+const PHASEA_APPROVED: Record<string, string> = {
+  "notFound.title": "பக்கம் கிடைக்கவில்லை",
+  "notFound.body": "இந்தப் பக்கம் இல்லை, அல்லது இன்னும் வெளியிடப்படவில்லை.",
+  "share.copied": "இணைப்பு நகலெடுக்கப்பட்டது",
+  "sermon.search": "தேவ செய்திகளைத் தேடுக",
+  "sermon.speaker": "பிரசங்கியார்",
+  "filter.allSpeakers": "அனைத்து பிரசங்கியார்களும்",
+  "filter.submit": "தேடு",
+  "filter.clear": "தேடலை நீக்கு",
+  "filter.noResults": "உங்கள் தேடலுக்குப் பொருந்தும் எதுவும் இல்லை.",
+  "pagination.label": "பக்கங்கள்",
+  "pagination.previous": "முந்தைய பக்கம்",
+  "pagination.next": "அடுத்த பக்கம்",
+  "pagination.status": "பக்கம் {page} / {total}",
+};
+
+/**
+ * Website completion strings approved on 10 Dec 2026 ("Approved by church"). Written out again
+ * here, character for character, so a change in either place fails the test.
+ */
+const LAUNCH_APPROVED: Record<string, string> = {
+  "nav.prayer": "ஜெப விண்ணப்பங்கள்",
+  "nav.gallery": "படத்தொகுப்பு",
+  "form.field.yourName": "உங்கள் பெயர்",
+  "form.field.nameHint": "பெயர் குறிப்பிட விரும்பவில்லை என்றால் காலியாக விடவும்.",
+  "form.field.contact": "மின்னஞ்சல் அல்லது தொலைபேசி எண்",
+  "form.field.phone": "தொலைபேசி எண்",
+  "form.field.subject": "பொருள்",
+  "form.field.message": "செய்தி",
+  "form.error.tooLong": "இது மிக நீளமாக உள்ளது.",
+  "form.error.tooShort": "இன்னும் சற்று விரிவாக எழுதவும்.",
+  "form.error.email": "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+  "form.error.contact": "சரியான மின்னஞ்சல் முகவரி அல்லது தொலைபேசி எண்ணை உள்ளிடவும்.",
+  "form.error.phone": "சரியான தொலைபேசி எண்ணை உள்ளிடவும்.",
+  "form.error.links": "இரண்டுக்கு மேற்பட்ட இணைப்புகளைச் சேர்க்க வேண்டாம்.",
+  "form.error.html": "< மற்றும் > குறிகளை நீக்கவும்.",
+  "form.error.consent": "தொடர இந்தப் பெட்டியைத் தேர்வு செய்யவும்.",
+  "form.error.summary": "கீழே குறிக்கப்பட்ட புலங்களைச் சரிசெய்யவும். எதுவும் அனுப்பப்படவில்லை.",
+  "form.busy": "தற்போது அதிகமான செய்திகள் வருகின்றன. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+  "form.expired": "இந்தப் படிவம் நீண்ட நேரம் திறந்திருந்தது. மீண்டும் அனுப்பவும்.",
+  "form.unavailable": "இந்தப் படிவம் இன்னும் கிடைக்கவில்லை.",
+  "form.failed": "உங்கள் செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+  "form.honeypot": "இந்தப் புலத்தை காலியாக விடவும்",
+  "form.privacyLink": "உங்கள் விவரங்களை நாங்கள் எவ்வாறு பயன்படுத்துகிறோம்",
+  "prayer.title": "ஜெப விண்ணப்பம்",
+  "prayer.lead": "நாங்கள் எதற்காக ஜெபிக்க வேண்டும் என்பதைப் பகிருங்கள். உங்கள் விண்ணப்பத்தை சபை நிர்வாகியும் சபையின் ஜெபக் குழுவும் மட்டுமே வாசிப்பார்கள்; அது ஒருபோதும் வெளியிடப்படாது.",
+  "prayer.field.body": "உங்கள் ஜெப விண்ணப்பம்",
+  "prayer.field.contactRequested": "என்னைத் தொடர்பு கொள்ளவும்",
+  "prayer.field.contactHint": "சபையிலிருந்து யாராவது உங்களைத் தொடர்பு கொள்ள விரும்பினால் மட்டும்.",
+  "prayer.consent": "சபை நிர்வாகியும் ஜெபக் குழுவும் இந்த விண்ணப்பத்தை வாசிக்கவும், நான் முன்கூட்டியே நீக்கக் கேட்காதவரை அதிகபட்சம் 12 மாதங்கள் வைத்திருக்கவும் சம்மதிக்கிறேன்.",
+  "prayer.submit": "ஜெப விண்ணப்பத்தை அனுப்பு",
+  "prayer.received": "நன்றி. உங்கள் ஜெப விண்ணப்பம் பெறப்பட்டது.",
+  "contactForm.title": "எங்களுக்குச் செய்தி அனுப்புங்கள்",
+  "contactForm.privacy": "உங்களுக்குப் பதிலளிக்க மட்டுமே இந்த விவரங்களைப் பயன்படுத்துகிறோம். விஷயம் முடிந்த பிறகு அதிகபட்சம் 12 மாதங்கள் சபை அவற்றை வைத்திருக்கும்; ஒருபோதும் வெளியிடாது.",
+  "contactForm.submit": "செய்தியை அனுப்பு",
+  "contactForm.received": "நன்றி. உங்கள் செய்தி சபைக்கு அனுப்பப்பட்டது.",
+  "testimonyForm.title": "உங்கள் சாட்சியைப் பகிருங்கள்",
+  "testimonyForm.lead": "தேவன் செய்ததைப் பகிருங்கள். எதுவும் வெளியிடப்படுவதற்கு முன் ஒவ்வொரு சாட்சியையும் சபை வாசிக்கும்.",
+  "testimonyForm.field.title": "தலைப்பு",
+  "testimonyForm.field.body": "உங்கள் சாட்சி",
+  "testimonyForm.field.display": "என் பெயரை இப்படிக் காட்டவும்",
+  "testimonyForm.display.full": "முழுப் பெயர்",
+  "testimonyForm.display.first": "முதல் பெயர் மட்டும்",
+  "testimonyForm.display.anonymous": "பெயர் இல்லாமல்",
+  "testimonyForm.field.contactHint": "தனிப்பட்டது. சபை உங்களிடம் ஏதாவது கேட்க வேண்டியிருந்தால் மட்டும்; ஒருபோதும் வெளியிடப்படாது.",
+  "testimonyForm.consentPublish": "நான் தேர்ந்தெடுத்த பெயருடன், நீளம் மற்றும் தெளிவுக்காகத் திருத்தப்பட்டு, இந்தச் சாட்சியைச் சபை வெளியிடச் சம்மதிக்கிறேன். இதை வெளியீட்டிலிருந்து நீக்கும்படி நான் எப்போது வேண்டுமானாலும் கேட்கலாம்.",
+  "testimonyForm.consentOthers": "மற்றவர்களின் அனுமதி இல்லாமல் அவர்களைப் பற்றிய தனிப்பட்ட விவரங்களை நான் சேர்க்கவில்லை.",
+  "testimonyForm.submit": "சாட்சியை அனுப்பு",
+  "testimonyForm.received": "நன்றி. எதுவும் வெளியிடப்படுவதற்கு முன் சபை உங்கள் சாட்சியை வாசிக்கும்.",
+  "gallery.lead": "அனுமதியுடன் வெளியிடப்பட்ட சபை வாழ்க்கையின் படங்கள்.",
+  "gallery.empty": "படங்கள் விரைவில் இங்கே இடம்பெறும்.",
+  "video.play": "காணொளியை இயக்கு",
+  "video.notice": "YouTube-இலிருந்து இயங்கும். நீங்கள் இயக்கும் வரை YouTube-இலிருந்து எதுவும் ஏற்றப்படாது.",
+  "map.placeholder": "சபையின் இடம் உறுதிசெய்யப்பட்டதும் வரைபடமும் வழிகாட்டுதலும் சேர்க்கப்படும்.",
+  "error.title": "ஏதோ தவறு நடந்தது",
+  "error.body": "இந்தப் பக்கத்தைக் காட்ட முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+  "error.retry": "மீண்டும் முயற்சிக்கவும்",
+};
 
 /** The 26 recommended drafts the owner approved unchanged ("rest all is fine"). */
 const APPROVED_AS_RECOMMENDED: [string, string][] = [
@@ -221,9 +291,9 @@ const APPROVED_AS_RECOMMENDED: [string, string][] = [
 ];
 
 describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
-  it("approves 146 items: 22 owner-supplied, 26 recommended (1 Nov), 15 Phase 5, 38 Phase 4b and 45 Phase 6b (2 Nov)", () => {
+  it("approves 219 items: 22 owner-supplied, 26 recommended (1 Nov), 15 Phase 5, 38 Phase 4b and 45 Phase 6b (2 Nov), 13 Phase A (9 Nov), 4 SEO descriptions (10 Nov), 56 website-completion strings (10 Dec)", () => {
     const items = reviewItems();
-    expect(items.filter((i) => i.status === "confirmed")).toHaveLength(146);
+    expect(items.filter((i) => i.status === "confirmed")).toHaveLength(219);
     // Only the two Google sign-in strings remain under review.
     expect(items.filter((i) => i.status !== "confirmed").map((i) => i.id).sort()).toEqual([...PENDING].sort());
     for (const i of items.filter((x) => x.status !== "confirmed")) expect(i.status, i.id).toBe("draft-review");
@@ -232,6 +302,40 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
     expect(items.filter((i) => i.source === "phase5-approved")).toHaveLength(15);
     expect(items.filter((i) => i.source === "phase4b-approved")).toHaveLength(38);
     expect(items.filter((i) => i.source === "phase6b-approved")).toHaveLength(45);
+    expect(items.filter((i) => i.source === "phaseA-approved")).toHaveLength(13);
+    expect(items.filter((i) => i.source === "launch-approved")).toHaveLength(56);
+    expect(items.filter((i) => i.source === "seo-approved")).toHaveLength(4);
+  });
+
+  it("reproduces the four approved Tamil SEO descriptions exactly (owner sign-off, 10 Nov 2026)", () => {
+    const SEO_APPROVED: Record<string, string> = {
+      "seo.home": "புது வாழ்வு தமிழ் AG சபை, குவைத். ஆராதனை அட்டவணை, தேவ செய்திகள், சாட்சிகள் மற்றும் வரவிருக்கும் விசேஷ ஆராதனைகள்.",
+      "seo.sermons": "புது வாழ்வு தமிழ் AG சபையின் தேவ செய்திகள். தலைப்பு அல்லது பிரசங்கியார் பெயரால் தேடிப் பாருங்கள்.",
+      "seo.worshipTimes": "புது வாழ்வு தமிழ் AG சபையின் ஆராதனை அட்டவணை மற்றும் வரவிருக்கும் விசேஷ ஆராதனைகள். அனைத்து நேரங்களும் குவைத் நேரம்.",
+      "seo.testimonies": "புது வாழ்வு தமிழ் AG சபையின் சாட்சிகள். ஒவ்வொரு சாட்சியும் சபை வாசித்த பின், எழுதியவரின் அனுமதியுடன் வெளியிடப்படுகிறது.",
+    };
+    expect(seoApprovedTamil).toEqual(SEO_APPROVED);
+    const byId = Object.fromEntries(reviewItems().map((i) => [i.id, i]));
+    for (const [id, ta] of Object.entries(SEO_APPROVED)) {
+      expect(byId[id]?.ta, id).toBe(ta);
+      expect(byId[id]?.source, id).toBe("seo-approved");
+      expect(ta, id).toBe(ta.normalize("NFC"));
+    }
+  });
+
+  it("reproduces every Phase A approved string exactly (owner sign-off, 9 Nov 2026)", () => {
+    expect(Object.keys(PHASEA_APPROVED)).toHaveLength(13);
+    expect(Object.keys(phaseAApprovedTamil).sort()).toEqual(Object.keys(PHASEA_APPROVED).sort());
+    const byId = Object.fromEntries(reviewItems().map((i) => [i.id, i]));
+    for (const [id, ta] of Object.entries(PHASEA_APPROVED)) {
+      expect(phaseAApprovedTamil[id as keyof typeof phaseAApprovedTamil], id).toBe(ta);
+      const v = uiStrings[id as keyof typeof uiStrings];
+      expect(v.ta, id).toBe(ta);
+      expect(v.taStatus, id).toBe("confirmed");
+      expect(byId[id]?.source, id).toBe("phaseA-approved");
+      expect(ta, id).toBe(ta.normalize("NFC"));
+      expect(ta, id).toBe(ta.trim());
+    }
   });
 
   it("reproduces every Phase 4b and Phase 6b approved string exactly (owner sign-off, 2 Nov 2026)", () => {
@@ -272,6 +376,21 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
     }
   });
 
+  it("reproduces every website-completion string exactly (church approval, 10 Dec 2026)", () => {
+    expect(Object.keys(launchApprovedTamil).sort()).toEqual(Object.keys(LAUNCH_APPROVED).sort());
+    expect(Object.keys(LAUNCH_APPROVED)).toHaveLength(56);
+    const byId = Object.fromEntries(reviewItems().map((i) => [i.id, i]));
+    for (const [id, ta] of Object.entries(LAUNCH_APPROVED)) {
+      expect(launchApprovedTamil[id as keyof typeof launchApprovedTamil], id).toBe(ta);
+      const v = uiStrings[id as keyof typeof uiStrings];
+      expect(v.ta, id).toBe(ta);
+      expect(v.taStatus, id).toBe("confirmed");
+      expect(byId[id]?.source, id).toBe("launch-approved");
+      expect(ta, id).toBe(ta.normalize("NFC"));
+      expect(ta, id).toBe(ta.trim());
+    }
+  });
+
   it("reproduces every owner-supplied string exactly", () => {
     expect(Object.keys(ownerSuppliedTamil).sort()).toEqual(Object.keys(OWNER_SUPPLIED).sort());
     const byId = Object.fromEntries(reviewItems().map((i) => [i.id, i]));
@@ -293,7 +412,7 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
     }
   });
 
-  it("leaves no draft-review Tamil outside the Google sign-in, throttle-alert, R4 D9 and Phase A strings, and no open alternatives", () => {
+  it("leaves no draft-review Tamil outside the Google sign-in, throttle-alert, R4 D9 and Nov 2026 website-completion strings, and no open alternatives", () => {
     for (const [key, v] of Object.entries(uiStrings)) {
       if (v.taStatus !== "confirmed") expect(PENDING, key).toContain(key);
       expect((v as { taAlternatives?: unknown }).taAlternatives, key).toBeUndefined();
@@ -311,10 +430,10 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
     expect(readFileSync(REVIEW_SHEET, "utf8")).toBe(md);
     const pending = reviewItems().filter((i) => i.status !== "confirmed").length;
     expect(md).toContain(
-      "(22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02)",
+      "(22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings)",
     );
     expect(pending).toBe(PENDING.length);
-    expect(md).toContain("146 of 171 items approved; 25 still awaiting review");
+    expect(md).toContain(`219 of ${reviewItems().length} items approved; ${PENDING.length} still awaiting review`);
     for (const line of md.split("\n").filter((l) => l.includes("draft-review") && l.startsWith("| "))) {
       expect(PENDING).toContain(line.split("|")[1]!.trim());
     }
