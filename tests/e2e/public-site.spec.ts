@@ -47,11 +47,12 @@ async function checkQuality(page: Page) {
 for (const locale of LOCALES) {
   for (const route of ROUTES) {
     const path = `/${locale}${route}`;
-    test(`${path}: renders, accessible, noindex, hreflang`, async ({ page }) => {
+    test(`${path}: renders, accessible, indexable (testimonies noindex), hreflang`, async ({ page }) => {
       const res = await open(page, path);
       expect(res?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      // Production build: public pages are indexable from the launch (10 Dec 2026); testimonies stay noindex.
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", route === "/testimonies" ? /noindex/ : /^index, follow$/);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://nltagkuwait.com${path}`);
       await expect(page.locator('link[rel="alternate"][hreflang="ta"]')).toHaveAttribute("href", `https://nltagkuwait.com/ta${route}`);
       await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", `https://nltagkuwait.com/en${route}`);
@@ -161,6 +162,24 @@ test("list pages carry the approved description in both languages, with canonica
     const own = (await meta.count()) ? await meta.first().getAttribute("content") : null;
     expect(all, path).not.toContain(own ?? "");
   }
+});
+
+test("robots.txt and sitemap.xml: production crawl rules, hreflang alternates, nothing private listed (launch 10 Dec 2026)", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Allow: /");
+  expect(robots).toContain("Disallow: /admin");
+  expect(robots).toContain("Disallow: /api/");
+  expect(robots).toContain("Sitemap: https://nltagkuwait.com/sitemap.xml");
+  const res = await request.get("/sitemap.xml");
+  expect(res.status()).toBe(200);
+  const xml = await res.text();
+  for (const path of ["", "/about", "/worship-times", "/sermons", "/ministries", "/contact"]) {
+    expect(xml, path).toContain(`<loc>https://nltagkuwait.com/ta${path}</loc>`);
+    expect(xml, path).toContain(`<loc>https://nltagkuwait.com/en${path}</loc>`);
+  }
+  expect(xml).toContain('hreflang="ta"');
+  expect(xml).toContain('hreflang="en"');
+  for (const hidden of ["/admin", "/account", "/sign-in", "/prayer", "/gallery", "/testimonies", "/design-system"]) expect(xml, hidden).not.toContain(hidden);
 });
 
 test.describe("content visibility", () => {
@@ -274,7 +293,7 @@ test.describe("Phase A: menu, detail pages, sermon search, 404 (seeded fixtures)
     await expect(page.getByRole("link", { name: "Watch the sermon" })).toHaveAttribute("rel", "noopener noreferrer");
     await expect(page.locator("[data-share]")).toBeVisible();
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "[E2E sermon] · NLTAG");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index, follow$/);
     await checkQuality(page);
     await page.getByRole("main").getByRole("link", { name: "Sermons" }).click();
     await expect(page).toHaveURL(/\/en\/sermons$/);

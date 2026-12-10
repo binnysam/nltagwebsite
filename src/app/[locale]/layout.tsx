@@ -6,6 +6,7 @@ import { isLocale, locales } from "@/lib/i18n";
 import { siteOrigin } from "@/content/church";
 import { EnvironmentBanner, titlePrefix } from "@/app/_components/EnvironmentBanner";
 import { publicOrigin } from "@/server/deployment/public-origin";
+import { indexingAllowed } from "@/server/deployment/environment";
 import "@/design-system/tokens/tokens.css";
 import "@/design-system/tokens/component-tokens.css";
 import "@/design-system/styles/base.css";
@@ -21,8 +22,8 @@ export const metadata: Metadata = {
   // preview on staging ever points at the live site (or the other way round).
   metadataBase: new URL(publicOrigin(siteOrigin)),
   title: { default: `${titlePrefix()}NLTAG`, template: `${titlePrefix()}%s · NLTAG` },
-  // Pre-launch: nothing is indexed until Gate 7 authorises the public launch.
-  robots: { index: false, follow: false },
+  // Production is indexable (owner launch decision, 10 Dec 2026); staging and local are not.
+  robots: indexingAllowed() ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
