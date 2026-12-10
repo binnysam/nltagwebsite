@@ -23,6 +23,8 @@ if (approved !== TAMIL_NAME) {
 }
 const [line1, line2] = [TAMIL_NAME.slice(0, TAMIL_NAME.indexOf(" தமிழ்")), TAMIL_NAME.slice(TAMIL_NAME.indexOf("தமிழ்"))];
 
+// Church-approved outlined shield (owner decision 10 Dec 2026), embedded as a data URI, used as supplied.
+const logo = readFileSync(`${root}public/brand/new-life-tamil-primary-outlined-logo.svg`).toString("base64");
 const css = ["tokens/tokens.css", "tokens/component-tokens.css"].map((f) => readFileSync(`${root}src/design-system/${f}`, "utf8")).join("\n");
 const font = (family, file, weight) =>
   `@font-face{font-family:"${family}";src:url(data:font/woff2;base64,${readFileSync(`${root}src/design-system/fonts/files/${file}`).toString("base64")}) format("woff2");font-weight:${weight};}`;
@@ -43,18 +45,18 @@ html,body{margin:0}
   gap:var(--space-5);background:var(--gradient-vaigarai);color:var(--color-text-on-gradient)}
 .card::after{content:"";position:absolute;inset:0;z-index:var(--z-behind);background-image:var(--texture-grain);
   background-size:var(--grain-tile-size) var(--grain-tile-size);opacity:var(--texture-grain-opacity);mix-blend-mode:var(--texture-grain-blend)}
-.abbr{font-family:var(--font-en-body);font-weight:var(--font-weight-medium);font-size:var(--text-body-l)}
+.logo{display:block;height:calc(var(--space-10) + var(--space-9));width:auto}
 .ta{margin:0;font-family:var(--font-ta-display);font-weight:var(--font-weight-display-ta-large);font-size:var(--text-display-xl-ta);line-height:var(--leading-display-ta)}
 .en{font-family:var(--font-en-display);font-weight:var(--font-weight-display-en);font-size:var(--text-h1)}
 .site{font-family:var(--font-en-body);font-weight:var(--font-weight-body);font-size:var(--text-body)}
 </style></head><body><div class="card">
-<div class="abbr" lang="en">NLTAG</div>
+<img class="logo" alt="" src="data:image/svg+xml;base64,${logo}">
 <h1 class="ta">${line1}<br>${line2}</h1>
 <div class="en" lang="en">${ENGLISH_NAME}</div>
 <div class="site" lang="en">${SITE}</div>
 </div></body></html>`;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 await page.setContent(html, { waitUntil: "load" });
 await page.evaluate(() => document.fonts.ready);
