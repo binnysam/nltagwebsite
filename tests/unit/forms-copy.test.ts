@@ -22,3 +22,10 @@ describe("form confirmation text", () => {
     }
   });
 });
+
+describe("privacy link under the forms", () => {
+  it("has a label in both languages (Tamil is draft-review until the owner approves it)", () => {
+    expect(formLabels("en", "prayer.submit", "prayer.received").privacyLink).toBe("How we use your details");
+    expect(formLabels("ta", "prayer.submit", "prayer.received").privacyLink.length).toBeGreaterThan(0);
+  });
+});

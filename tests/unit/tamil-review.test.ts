@@ -199,6 +199,7 @@ const PENDING = [
   "form.unavailable",
   "form.failed",
   "form.honeypot",
+  "form.privacyLink",
   "prayer.title",
   "prayer.lead",
   "prayer.field.body",

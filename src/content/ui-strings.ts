@@ -205,6 +205,8 @@ export const uiStrings = {
   "form.unavailable": s("This form is not available yet.", "இந்தப் படிவம் இன்னும் கிடைக்கவில்லை."),
   "form.failed": s("Your message could not be sent. Please try again.", "உங்கள் செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்."),
   "form.honeypot": s("Leave this field empty", "இந்தப் புலத்தை காலியாக விடவும்", { note: "Hidden from people and screen readers; catches automated spam." }),
+  // Nov/Dec 2026: link to the privacy page under the form consents (Tamil draft-review; privacy page itself is an unpublished draft).
+  "form.privacyLink": s("How we use your details", "உங்கள் விவரங்களை நாங்கள் எவ்வாறு பயன்படுத்துகிறோம்"),
   "prayer.title": s("Prayer request", "ஜெப விண்ணப்பம்"),
   "prayer.lead": s("Share what you would like us to pray for. Your request is read only by the Church Admin and the church's prayer team, and is never published.", "நாங்கள் எதற்காக ஜெபிக்க வேண்டும் என்பதைப் பகிருங்கள். உங்கள் விண்ணப்பத்தை சபை நிர்வாகியும் சபையின் ஜெபக் குழுவும் மட்டுமே வாசிப்பார்கள்; அது ஒருபோதும் வெளியிடப்படாது."),
   "prayer.field.body": s("Your prayer request", "உங்கள் ஜெப விண்ணப்பம்"),

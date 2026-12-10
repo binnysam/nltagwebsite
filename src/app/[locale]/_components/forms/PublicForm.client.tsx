@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { Button, CheckboxField, Notice, SelectField, TextField } from "@/design-system/components";
 import { initialFormState, type PublicFormState } from "./form-state";
@@ -32,6 +33,7 @@ export interface FormLabels {
   optional: string;
   honeypot: string;
   pending: string;
+  privacyLink: string;
 }
 
 export function PublicForm({
@@ -93,6 +95,7 @@ export function PublicForm({
           if (f.kind === "textarea") return <TextField key={f.name} {...common} multiline rows={f.rows ?? 6} />;
           return <TextField key={f.name} {...common} type={f.kind} autoComplete={f.autoComplete} lang={f.lang} />;
         })}
+        <p className={styles.privacy}><Link href={`/${locale}/privacy`}>{labels.privacyLink}</Link></p>
         <div className={styles.actions}>
           <Button type="submit" loading={pending} loadingLabel={labels.pending}>{labels.submit}</Button>
         </div>

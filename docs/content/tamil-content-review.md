@@ -1,7 +1,7 @@
 # Tamil content approval record
 
 **Generated from** `src/content/ui-strings.ts`, `src/content/schedule.ts`, `src/content/seo.ts` and `src/content/tamil-approvals.ts` by `node scripts/tamil-review.ts`. Do not edit by hand; `npm run verify` fails if this file is out of date.
-**Approved by the owner on 2026-11-01** (22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions). 163 of 230 items approved; 67 still awaiting review. Times, days and NECK were confirmed at Gate 0.
+**Approved by the owner on 2026-11-01** (22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions). 163 of 231 items approved; 68 still awaiting review. Times, days and NECK were confirmed at Gate 0.
 
 Owner-supplied Tamil is approved content and is reproduced exactly as supplied. Do not rephrase, re-spell or "correct" it; a unit test compares every character. Any change needs new owner approval. The language names தமிழ் and English were confirmed at Gate 0 and are not listed.
 
@@ -107,6 +107,7 @@ Owner-supplied Tamil is approved content and is reproduced exactly as supplied. 
 | form.unavailable | This form is not available yet. | இந்தப் படிவம் இன்னும் கிடைக்கவில்லை. | — | — |  | Awaiting church review (`draft-review`) |
 | form.failed | Your message could not be sent. Please try again. | உங்கள் செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும். | — | — |  | Awaiting church review (`draft-review`) |
 | form.honeypot | Leave this field empty | இந்தப் புலத்தை காலியாக விடவும் | — | — | Hidden from people and screen readers; catches automated spam. | Awaiting church review (`draft-review`) |
+| form.privacyLink | How we use your details | உங்கள் விவரங்களை நாங்கள் எவ்வாறு பயன்படுத்துகிறோம் | — | — |  | Awaiting church review (`draft-review`) |
 | prayer.title | Prayer request | ஜெப விண்ணப்பம் | — | — |  | Awaiting church review (`draft-review`) |
 | prayer.lead | Share what you would like us to pray for. Your request is read only by the Church Admin and the church's prayer team, and is never published. | நாங்கள் எதற்காக ஜெபிக்க வேண்டும் என்பதைப் பகிருங்கள். உங்கள் விண்ணப்பத்தை சபை நிர்வாகியும் சபையின் ஜெபக் குழுவும் மட்டுமே வாசிப்பார்கள்; அது ஒருபோதும் வெளியிடப்படாது. | — | — |  | Awaiting church review (`draft-review`) |
 | prayer.field.body | Your prayer request | உங்கள் ஜெப விண்ணப்பம் | — | — |  | Awaiting church review (`draft-review`) |

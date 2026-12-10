@@ -27,6 +27,7 @@ export function formLabels(locale: Locale, submit: UiStringKey, received: UiStri
     optional: t("form.optional", locale),
     honeypot: t("form.honeypot", locale),
     pending: t("form.loading", locale),
+    privacyLink: t("form.privacyLink", locale),
   };
 }
 
