@@ -1,8 +1,8 @@
 /**
  * Bible verse records for the Verse Showcase Card.
  *
- * Gate 0: Tamil = BSI Tamil Bible (edition to confirm: O.V. or re-edited), English = NKJV.
- * Reproduction permission is NOT yet confirmed, so only clearly labelled placeholders exist.
+ * Gate 0: Tamil = BSI Tamil O.V. (New Ortho), English = NKJV.
+ * Permission is documented (docs/content/bible-permissions.md), but verse text is entered only through the CMS, so only clearly labelled placeholders exist here.
  * Never add verse wording here or anywhere in the codebase; real verses come from
  * church-approved CMS records (Phase 4/5) once permission is documented.
  */
@@ -22,7 +22,7 @@ export interface VerseRecord {
 }
 
 export const translationLabels: Record<Locale, string> = {
-  ta: "BSI Tamil (edition to confirm)",
+  ta: "BSI Tamil O.V. (New Ortho)",
   en: "NKJV",
 };
 
