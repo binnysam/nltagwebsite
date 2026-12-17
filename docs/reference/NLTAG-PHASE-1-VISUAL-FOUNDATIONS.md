@@ -143,7 +143,7 @@ Rules: Tamil never takes negative tracking, uppercase transforms or eyebrow lett
 
 ### 7.2 Anatomy and rules
 - Tamil first, English beneath; serif scripture faces only here.
-- Reference, translation labels (BSI Tamil — edition to confirm; NKJV) and publisher credit line always visible.
+- Reference, translation labels (BSI Tamil O.V. (New Ortho); NKJV) and publisher credit line always visible.
 - Placeholder chip and clearly labelled placeholder text until reproduction permission is confirmed. No Scripture is fabricated.
 - All text ink-900 on every preset (≥ 6.55:1 worst case).
 - Static preset gradient, radius 28, shadow-2, grain as §3.4.
@@ -202,10 +202,12 @@ Still required: a check on a real low-end Android phone once a preview build exi
 ## 9. Bilingual church schedule preview (terminology for church review)
 Times and places exactly as Gate 0. Tamil names are proposals; nothing is published until approved.
 
+**Updated 17 Dec 2026 (owner decisions).** The 9 Dec schedule changes were accepted: Main Worship Friday 7:15 – 9:15 AM (Hall of Happiness), Sunday School Friday 9:15 – 10:30 AM, Fasting Prayer Saturday 7:30 – 8:30 PM (Hall of Joy; the owner confirmed 7:30 PM, so a "7:15 PM" on the church's launch sheet is a typo). The table below shows the two Friday rows with these times; the live source of truth is `src/content/schedule.ts`. The church's venue is **NECK, Kuwait**; no street address is published. Owner-supplied map link (not opened or verified here, not yet on the site): https://share.google/0U3wRWGEk0N0h1KHs
+
 | English | Recommended Tamil | Alternatives | Schedule (Tamil draft) |
 |---|---|---|---|
-| Main Worship Service | பிரதான ஆராதனை | சபை ஆராதனை · ஆராதனை | ஒவ்வொரு வெள்ளிக்கிழமை, காலை 7:30 – 9:30 · NECK |
-| Sunday School | சண்டே ஸ்கூல் | வேதபாட வகுப்பு · ஞாயிறு பள்ளி | ஒவ்வொரு வெள்ளிக்கிழமை, காலை 9:30 – 10:30 · NECK |
+| Main Worship Service | பிரதான ஆராதனை | சபை ஆராதனை · ஆராதனை | ஒவ்வொரு வெள்ளிக்கிழமை, காலை 7:15 – 9:15 · NECK |
+| Sunday School | சண்டே ஸ்கூல் | வேதபாட வகுப்பு · ஞாயிறு பள்ளி | ஒவ்வொரு வெள்ளிக்கிழமை, காலை 9:15 – 10:30 · NECK |
 | Fasting Prayer | உபவாச ஜெபம் | உபவாச ஜெபக்கூட்டம் | ஒவ்வொரு சனிக்கிழமை, மாலை 7:30 – 8:30 · NECK |
 | Cottage Meeting | வீட்டு ஜெபக்கூட்டம் | குடும்ப ஜெபக்கூட்டம் · காட்டேஜ் மீட்டிங் | ஒவ்வொரு செவ்வாய்க்கிழமை, மாலை 7:30 – 8:30 · சபை அங்கத்தினர்களின் வீடுகளில் |
 | Ladies Meeting | சகோதரிகள் கூட்டம் | பெண்கள் ஜெபக்கூட்டம் · மகளிர் கூட்டம் | ஒவ்வொரு மாதத்தின் கடைசி வியாழக்கிழமை, மாலை 7:00 – 9:00 · NECK |
