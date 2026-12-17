@@ -178,7 +178,10 @@ async function holdUntil(started: number, floorMs: number, res: Response, label:
       lastFloorLog = now;
       floorLogged = gateCounters.floorExceeded;
     }
-  } else await sleep(floorMs - elapsed);
+  } else {
+    // setTimeout can fire a fraction of a millisecond early. Wait out any shortfall so the floor is a true minimum.
+    for (let left = floorMs - elapsed; left > 0; left = floorMs - (performance.now() - started)) await sleep(left);
+  }
   return res;
 }
 
