@@ -174,7 +174,7 @@ describe("VerseCard", () => {
     expect(within(card).getByText("மாதிரி")).toBeInTheDocument();
     expect(within(card).getByText(verse.text.ta!)).toBeInTheDocument();
     expect(within(card).getByText(verse.text.en!)).toBeInTheDocument();
-    expect(card).toHaveTextContent("BSI Tamil (edition to confirm) · NKJV");
+    expect(card).toHaveTextContent("BSI Tamil O.V. (New Ortho) · NKJV");
     expect(card).toHaveTextContent(verse.publisherCredit);
     // Tamil comes first
     const quotes = card.querySelectorAll("blockquote");
