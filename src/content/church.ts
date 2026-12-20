@@ -22,3 +22,11 @@ export const siteOrigin = "https://nltagkuwait.com";
  * Never fill this from a guess or a web search. Cottage Meeting hosts are never published.
  */
 export const churchLocation: null | { lat: number; lng: number; addressTa: string; addressEn: string } = null;
+
+/**
+ * Owner-supplied Google Maps link for the church (20 Dec 2026). It opens the Google Maps listing
+ * "The Lighthouse Church, Kuwait"; the owner confirmed that church and ours share the same compound
+ * (NECK). Shown on Contact as a plain link labelled "Google Maps"; nothing loads from Google until a
+ * visitor follows it.
+ */
+export const churchMapLink: string | null = "https://maps.app.goo.gl/Ls9pf7UbKQm3FZA38";
