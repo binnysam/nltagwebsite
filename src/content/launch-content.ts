@@ -70,6 +70,7 @@ const contact: Record<Locale, Page> = {
     title: "Contact us",
     summary: "",
     bodyMd: [
+      "- **Address:** NECK, Kuwait",
       "- **Phone:** +965 66543900, +965 99285205",
       "- **Email:** [newlifetamilassembly@gmail.com](mailto:newlifetamilassembly@gmail.com)",
       "- **Facebook:** [https://www.facebook.com/nltagkwt/](https://www.facebook.com/nltagkwt/)",
@@ -80,6 +81,7 @@ const contact: Record<Locale, Page> = {
     title: "தொடர்புக்கு",
     summary: "",
     bodyMd: [
+      "- **முகவரி:** NECK, குவைத்",
       "- **தொலைபேசி:** +965 66543900, +965 99285205",
       "- **மின்னஞ்சல்:** [newlifetamilassembly@gmail.com](mailto:newlifetamilassembly@gmail.com)",
       "- **முகநூல் (Facebook):** [https://www.facebook.com/nltagkwt/](https://www.facebook.com/nltagkwt/)",
