@@ -1,6 +1,6 @@
 # Privacy page, short version for today's site (DRAFT, unpublished)
 
-Status: draft by Claude, 20 Dec 2026. English only. Covers **only what the live site does today** (forms and gallery are off in production; when they open, use the longer `privacy-page-DRAFT.md` instead). Facts checked against the code on 20 Dec 2026: no analytics or tracking scripts, fonts are self-hosted, public pages set no cookies (`Set-Cookie` count 0 on the live homepage), YouTube loads only after "Play video", and the map is still a placeholder.
+Status: draft by Claude, 20 Dec 2026. English only. Covers **only what the live site does today** (forms and gallery are off in production; when they open, use the longer `privacy-page-DRAFT.md` instead). Facts checked against the code on 20 Dec 2026: no analytics or tracking scripts, fonts are self-hosted, public pages set no cookies (`Set-Cookie` count 0 on the live homepage), YouTube loads only after "Play video", and the map is a plain link (live since PR #40, 20 Dec 2026).
 
 **Gaps for the church before publishing** (square brackets below):
 1. ~~The church's exact legal or registered name.~~ Done: "New Life Tamil AG Church" (owner, 20 Dec 2026).
@@ -19,8 +19,8 @@ New Life Tamil AG Church, in Kuwait, runs this website. This page says what the 
 ## When you visit
 We do not use analytics, advertising or tracking tools. The public pages do not set cookies. Our fonts are served from this website, not from another company. Like most websites, our hosting provider may keep standard technical logs (for example, the address a request came from) to keep the site running and secure.
 
-## Videos
-Some sermon pages link to a video on YouTube. Nothing is loaded from YouTube until you press "Play video". YouTube has its own privacy policy.
+## Videos and maps
+Some sermon pages link to a video on YouTube. Nothing is loaded from YouTube until you press "Play video". The map on the Contact page is a plain link to Google Maps; nothing loads from Google until you follow it. YouTube and Google have their own privacy policies.
 
 ## Church staff sign-in
 Only church staff who have been given an account can sign in. For them we keep an email address, a password (stored in a protected form, never as plain text), the details needed for two-factor sign-in, and a record of what each account did on the website. Signing in sets cookies that the sign-in needs; visitors never receive them.
