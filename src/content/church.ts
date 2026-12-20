@@ -22,3 +22,11 @@ export const siteOrigin = "https://nltagkuwait.com";
  * Never fill this from a guess or a web search. Cottage Meeting hosts are never published.
  */
 export const churchLocation: null | { lat: number; lng: number; addressTa: string; addressEn: string } = null;
+
+/**
+ * Owner-supplied Google Maps link for the church (17 Dec 2026, "NECK, Kuwait"). Shown on Contact as a
+ * plain link labelled "Google Maps"; nothing loads from Google until a visitor follows it. Not
+ * verified by us (the short link could not be opened from the build environment); the owner
+ * confirmed it is the church's place.
+ */
+export const churchMapLink: string | null = "https://share.google/0U3wRWGEk0N0h1KHs";

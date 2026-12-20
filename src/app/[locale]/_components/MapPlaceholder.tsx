@@ -1,6 +1,6 @@
-import { Notice } from "@/design-system/components";
+import { ButtonLink, Notice } from "@/design-system/components";
 import { t, type Locale } from "@/content/ui-strings";
-import { churchLocation } from "@/content/church";
+import { churchLocation, churchMapLink } from "@/content/church";
 import styles from "../public.module.css";
 
 /**
@@ -14,6 +14,11 @@ export function MapPlaceholder({ locale }: { locale: Locale }) {
     return (
       <div className={styles.note} data-map="placeholder">
         <Notice tone="info" title={t("map.placeholder", locale)} />
+        {churchMapLink ? (
+          <p>
+            <ButtonLink href={churchMapLink} variant="secondary" rel="noopener noreferrer" data-map-link>Google Maps</ButtonLink>
+          </p>
+        ) : null}
       </div>
     );
   }
