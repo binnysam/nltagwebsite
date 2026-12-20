@@ -1,6 +1,6 @@
-# Privacy page, Tamil version of the short draft (`draft-review`, NOT approved, unpublished)
+# Privacy page, Tamil version of the short draft (APPROVED by the owner 20 Dec 2026, not yet published)
 
-Status: Tamil written by Claude on 20 Dec 2026 as a translation of `privacy-page-SHORT-DRAFT.md`. **It is `draft-review`.** It needs the owner's (or a Tamil-speaking church member's) review and approval before it is pasted into the CMS or published. Per project rules, once approved, reproduce the owner's wording exactly; do not rephrase.
+Status: Tamil written by Claude on 20 Dec 2026 as a translation of `privacy-page-SHORT-DRAFT.md`. **Approved by the owner in chat on 20 Dec 2026** (the bracketed hosting-logs sentence is still to be confirmed and removed before publishing). Reproduce this wording exactly in the CMS; do not rephrase.
 
 Church name uses the wording already approved on the site: "குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபை" (`src/content/launch-content.ts`). "NECK" is not used here.
 
@@ -9,7 +9,7 @@ Points for the reviewer:
 - The bracketed hosting-logs sentence is still unconfirmed by the church (same as the English).
 
 ## CMS entry
-Admin → Pages → the `privacy` page → Tamil title and Tamil body (only after approval), then Save and Publish.
+Admin → Pages → the `privacy` page → Tamil title and Tamil body then Save and Publish (after the hosting-logs sentence is confirmed).
 
 ## Tamil title
 தனியுரிமை
