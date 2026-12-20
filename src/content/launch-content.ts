@@ -11,6 +11,9 @@ import type { Locale } from "./ui-strings";
  * in the CMS at any time without a code change. Services are NOT repeated here; worship times
  * come only from src/content/schedule.ts (Gate 0). Scripture is never added here.
  *
+ * Added after the sheet, by the owner: the contact page's address line "NECK, Kuwait" (17 Dec 2026), with its
+ * Tamil (முகவரி / குவைத்) approved by the owner on 20 Dec 2026. No street address.
+ *
  * Still to confirm with the church (not in the sheet): the history is given as a short summary,
  * the founder's role and dates beyond 10 July 2005 are not stated, and leadership names are not
  * supplied. Nothing has been added to fill those gaps.
