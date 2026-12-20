@@ -61,8 +61,29 @@ input.control:read-only:not(:disabled), textarea.control:read-only:not(:disabled
 }
 .error:lang(ta) { line-height: var(--leading-small-ta); }
 
-/* Select (Phase 4c): same edge, radius and height as the input; native arrow kept for clarity. */
-select.control { height: var(--control-height-input); padding-block: 0; cursor: pointer; }
+/* Select (Phase 4c): same edge, radius and height as the input. The native arrow is replaced by a thick
+   (2px) chevron, drawn from two borders so it uses the text token; 24px clear space on the right. */
+.selectWrap { position: relative; display: block; }
+.selectWrap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: var(--space-5);
+  width: var(--space-2);
+  height: var(--space-2);
+  border-right: var(--border-width-strong) solid var(--color-text-primary);
+  border-bottom: var(--border-width-strong) solid var(--color-text-primary);
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
+.selectWrap:has(select:disabled)::after { border-color: var(--color-text-disabled); }
+select.control {
+  height: var(--control-height-input);
+  padding-block: 0;
+  padding-inline-end: calc(var(--space-5) + var(--space-2) + var(--space-4));
+  appearance: none;
+  cursor: pointer;
+}
 
 /* Checkbox (Phase 4c): the whole label row is the 44px target. */
 .checkField { display: flex; flex-direction: column; gap: var(--space-1); }
