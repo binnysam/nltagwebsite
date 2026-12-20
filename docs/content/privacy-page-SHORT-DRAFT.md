@@ -5,7 +5,7 @@ Status: draft by Claude, 20 Dec 2026. English only. Covers **only what the live 
 **Gaps for the church before publishing** (square brackets below):
 1. ~~The church's exact legal or registered name.~~ Done: "New Life Tamil AG Church" (owner, 20 Dec 2026).
 2. ~~Confirm no analytics or advertising will be added without updating this page first.~~ Done: no analytics (owner, 20 Dec 2026); update this page first if that ever changes.
-3. **Still open:** confirm the hosting-logs sentence (the church's host is Hostinger; it keeps technical logs).
+3. ~~Confirm the hosting-logs sentence.~~ Done: confirmed by the owner, 20 Dec 2026.
 4. **Still open:** Tamil needs to be written and approved by the owner. Leave the Tamil title and body **empty** in the CMS; the page then appears in English only (see `privacy-page-cms-entry-DRAFT.md`).
 
 ## CMS entry
@@ -17,7 +17,7 @@ Admin → Pages → New page (Church Admin, signed in with two-factor): address 
 New Life Tamil AG Church, in Kuwait, runs this website. This page says what the website does with information about you.
 
 ## When you visit
-We do not use analytics, advertising or tracking tools. The public pages do not set cookies. Our fonts are served from this website, not from another company. Like most websites, our hosting provider may keep standard technical logs (for example, the address a request came from) to keep the site running and secure. [Church to confirm.]
+We do not use analytics, advertising or tracking tools. The public pages do not set cookies. Our fonts are served from this website, not from another company. Like most websites, our hosting provider may keep standard technical logs (for example, the address a request came from) to keep the site running and secure.
 
 ## Videos
 Some sermon pages link to a video on YouTube. Nothing is loaded from YouTube until you press "Play video". YouTube has its own privacy policy.
