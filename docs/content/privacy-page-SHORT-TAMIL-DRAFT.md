@@ -1,15 +1,15 @@
 # Privacy page, Tamil version of the short draft (APPROVED by the owner 20 Dec 2026, not yet published)
 
-Status: Tamil written by Claude on 20 Dec 2026 as a translation of `privacy-page-SHORT-DRAFT.md`. **Approved by the owner in chat on 20 Dec 2026** (the bracketed hosting-logs sentence is still to be confirmed and removed before publishing). Reproduce this wording exactly in the CMS; do not rephrase.
+Status: Tamil written by Claude on 20 Dec 2026 as a translation of `privacy-page-SHORT-DRAFT.md`. **Approved by the owner in chat on 20 Dec 2026** (the hosting-logs sentence was confirmed by the owner on 20 Dec 2026 and its bracket removed). Reproduce this wording exactly in the CMS; do not rephrase.
 
 Church name uses the wording already approved on the site: "குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபை" (`src/content/launch-content.ts`). "NECK" is not used here.
 
 Points for the reviewer:
 - "குக்கீகள்" (cookies), "பகுப்பாய்வு" (analytics), "இரண்டு-படி சரிபார்ப்பு" (two-factor) are the terms chosen; replace with the church's preferred words if different.
-- The bracketed hosting-logs sentence is still unconfirmed by the church (same as the English).
+- The hosting-logs sentence was confirmed by the owner on 20 Dec 2026.
 
 ## CMS entry
-Admin → Pages → the `privacy` page → Tamil title and Tamil body then Save and Publish (after the hosting-logs sentence is confirmed).
+Admin → Pages → the `privacy` page → Tamil title and Tamil body then Save and Publish.
 
 ## Tamil title
 தனியுரிமை
@@ -20,7 +20,7 @@ Admin → Pages → the `privacy` page → Tamil title and Tamil body then Save 
 குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபை இந்த இணையதளத்தை நடத்துகிறது. இந்த இணையதளம் உங்களைப் பற்றிய தகவலை என்ன செய்கிறது என்பதை இந்தப் பக்கம் கூறுகிறது.
 
 ## நீங்கள் பார்வையிடும்போது
-நாங்கள் பகுப்பாய்வு (analytics), விளம்பரம் அல்லது கண்காணிப்புக் கருவிகளைப் பயன்படுத்துவதில்லை. பொதுப் பக்கங்கள் குக்கீகளை (cookies) அமைப்பதில்லை. எங்கள் எழுத்துருக்கள் வேறொரு நிறுவனத்திலிருந்து அல்ல, இந்த இணையதளத்திலிருந்தே வழங்கப்படுகின்றன. பெரும்பாலான இணையதளங்களைப் போலவே, இணையதளம் தொடர்ந்து இயங்கவும் பாதுகாப்பாக இருக்கவும் எங்கள் ஹோஸ்டிங் நிறுவனம் வழக்கமான தொழில்நுட்பப் பதிவுகளை (எடுத்துக்காட்டாக, கோரிக்கை வந்த முகவரி) வைத்திருக்கலாம். [சபை உறுதிசெய்ய வேண்டும்.]
+நாங்கள் பகுப்பாய்வு (analytics), விளம்பரம் அல்லது கண்காணிப்புக் கருவிகளைப் பயன்படுத்துவதில்லை. பொதுப் பக்கங்கள் குக்கீகளை (cookies) அமைப்பதில்லை. எங்கள் எழுத்துருக்கள் வேறொரு நிறுவனத்திலிருந்து அல்ல, இந்த இணையதளத்திலிருந்தே வழங்கப்படுகின்றன. பெரும்பாலான இணையதளங்களைப் போலவே, இணையதளம் தொடர்ந்து இயங்கவும் பாதுகாப்பாக இருக்கவும் எங்கள் ஹோஸ்டிங் நிறுவனம் வழக்கமான தொழில்நுட்பப் பதிவுகளை (எடுத்துக்காட்டாக, கோரிக்கை வந்த முகவரி) வைத்திருக்கலாம்.
 
 ## வீடியோக்கள்
 சில பிரசங்கப் பக்கங்கள் YouTube வீடியோவுக்கு இணைப்பு கொடுக்கின்றன. நீங்கள் "Play video" என்பதை அழுத்தும் வரை YouTube-இலிருந்து எதுவும் ஏற்றப்படாது. YouTube-க்கு அதன் சொந்த தனியுரிமைக் கொள்கை உள்ளது.
