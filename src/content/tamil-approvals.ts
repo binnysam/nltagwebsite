@@ -298,5 +298,61 @@ export const d9ApprovedTamil = {
   "auth.setPassword.done": "உங்கள் கடவுச்சொல் அமைக்கப்பட்டது. உள்நுழையவும்.",
 } as const satisfies Record<string, string>;
 
+/**
+ * Membership application form (form page, admin screens, date picker, add/remove children): the 46
+ * strings that were `draft-review`, approved by the owner in chat on 21 Dec 2026 ("Approve all as
+ * is") exactly as written. Reproduce EXACTLY; any change needs new owner approval.
+ */
+export const MEMBERSHIP_APPROVAL_DATE = "2026-12-21";
+
+export const membershipApprovedTamil = {
+  "nav.membership": "உறுப்பினர் விண்ணப்பம்",
+  "membership.title": "சபை உறுப்பினர் விண்ணப்பம்",
+  "membership.lead": "குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபையின் உறுப்பினராக, உங்களுக்கும் உங்கள் குடும்பத்தினருக்கும் விண்ணப்பிக்க இந்தப் படிவத்தைப் பயன்படுத்துங்கள். எங்கள் சபைக் குழு இதை வாசித்து உங்களைத் தொடர்புகொள்ளும்.",
+  "membership.dateHint": "தேதியை எழுதுங்கள் (சாய்கோடுகள் தாமாகவே வரும்) அல்லது நாள்காட்டியிலிருந்து தேர்ந்தெடுங்கள்.",
+  "membership.eventDateHint": "தேதியை எழுதுங்கள் அல்லது நாள்காட்டியிலிருந்து தேர்ந்தெடுங்கள். நாள் நினைவில் இல்லையெனில் நாள்காட்டியில் \"மாதம், ஆண்டு மட்டும்\" அல்லது \"ஆண்டு மட்டும்\" என்பதைத் தேர்ந்தெடுங்கள்.",
+  "membership.child.addFirst": "பிள்ளையைச் சேர்க்கவும்",
+  "membership.child.addMore": "மேலும் சேர்க்கவும்",
+  "membership.child.remove": "நீக்கு",
+  "membership.date.open": "தேதியைத் தேர்ந்தெடுக்கவும்",
+  "membership.date.dialog": "நாள்காட்டி",
+  "membership.date.previous": "முந்தைய மாதம்",
+  "membership.date.next": "அடுத்த மாதம்",
+  "membership.date.month": "மாதம்",
+  "membership.date.year": "ஆண்டு",
+  "membership.date.close": "நாள்காட்டியை மூடு",
+  "membership.date.monthOnly": "மாதம், ஆண்டு மட்டும்",
+  "membership.date.yearOnly": "ஆண்டு மட்டும்",
+  "membership.section.you": "உங்களைப் பற்றி",
+  "membership.section.spouse": "மனைவி / கணவர்",
+  "membership.section.children": "பிள்ளைகள் (அதிகபட்சம் 6)",
+  "membership.section.declaration": "உறுதிமொழி",
+  "membership.child": "பிள்ளை {n}",
+  "membership.choose": "தேர்ந்தெடுக்கவும்",
+  "membership.field.name": "பெயர்",
+  "membership.field.gender": "பாலினம்",
+  "membership.gender.male": "ஆண்",
+  "membership.gender.female": "பெண்",
+  "membership.field.marital": "திருமண நிலை",
+  "membership.marital.married": "திருமணமானவர்",
+  "membership.marital.single": "திருமணமாகாதவர்",
+  "membership.field.homeAddress": "வீட்டு முகவரி (உங்கள் சொந்த நாட்டில்)",
+  "membership.field.homeAddressHint": "உங்கள் சொந்த நாட்டிலுள்ள நிரந்தர முகவரி.",
+  "membership.field.kuwaitResidence": "குவைத்தில் நீங்கள் வசிக்கும் இடம்",
+  "membership.field.kuwaitResidenceHint": "பகுதி அல்லது நகரம்.",
+  "membership.field.phoneHome": "வீட்டுத் தொலைபேசி",
+  "membership.field.phoneMobile": "கைப்பேசி எண்",
+  "membership.field.email": "மின்னஞ்சல் முகவரி",
+  "membership.field.birth": "பிறந்த தேதி",
+  "membership.field.salvation": "இரட்சிப்பு பெற்ற தேதி",
+  "membership.field.baptized": "ஞானஸ்நானம் பெற்ற தேதி",
+  "membership.field.holySpirit": "பரிசுத்த ஆவியைப் பெற்ற தேதி",
+  "membership.field.marriage": "திருமண தேதி",
+  "membership.consent": "இந்த விவரங்கள் உண்மையானவை என்று உறுதிப்படுத்துகிறேன். எனக்காகவும் இங்கு குறிப்பிட்டுள்ள என் குடும்ப உறுப்பினர்களுக்காகவும் குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபையின் உறுப்பினராக விண்ணப்பிக்கிறேன். சபைக் குடும்பத்தைக் கவனித்துக்கொள்ளவும் பிறந்தநாட்களை நினைவில் கொள்ளவும், பிறந்த தேதிகள் உட்பட இந்த விவரங்களை சபை நிர்வாகியும் உறுப்பினர் குழுவும் வாசிக்கவும் வைத்திருக்கவும் சம்மதிக்கிறேன்.",
+  "membership.submit": "விண்ணப்பத்தை அனுப்பு",
+  "membership.received": "நன்றி. உங்கள் விண்ணப்பம் கிடைத்தது. எங்கள் சபைக் குழு உங்களைத் தொடர்புகொள்ளும்.",
+  "form.error.date": "சரியான தேதியை உள்ளிடவும், எடுத்துக்காட்டு: 21/12/2026.",
+} as const satisfies Record<string, string>;
+
 /** Interface strings confirmed at Gate 0, before the Tamil review. Not part of the 48. */
 export const gate0ConfirmedTamil = ["lang.ta", "lang.en"] as const;
