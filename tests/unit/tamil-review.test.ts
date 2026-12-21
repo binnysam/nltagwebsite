@@ -13,6 +13,7 @@ import {
   seoApprovedTamil,
   launchApprovedTamil,
   d9ApprovedTamil,
+  membershipApprovedTamil,
 } from "@/content/tamil-approvals";
 
 /**
@@ -163,58 +164,65 @@ const PHASE6B_APPROVED: Record<string, string> = {
 /** Still awaiting owner review: shown only when Google sign-in is configured (it is not). */
 // Awaiting owner review: Google sign-in (shown only if configured) and the sign-in throttle alert
 // email (PR #11 follow-up, Nov 2026; sent in English only until its Tamil is confirmed).
+/**
+ * Membership application strings approved on 21 Dec 2026 ("Approve all as is"). Written out again
+ * here, character for character, so a change in either place fails the test.
+ */
+const MEMBERSHIP_APPROVED: Record<string, string> = {
+  "nav.membership": "உறுப்பினர் விண்ணப்பம்",
+  "membership.title": "சபை உறுப்பினர் விண்ணப்பம்",
+  "membership.lead": "குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபையின் உறுப்பினராக, உங்களுக்கும் உங்கள் குடும்பத்தினருக்கும் விண்ணப்பிக்க இந்தப் படிவத்தைப் பயன்படுத்துங்கள். எங்கள் சபைக் குழு இதை வாசித்து உங்களைத் தொடர்புகொள்ளும்.",
+  "membership.dateHint": "தேதியை எழுதுங்கள் (சாய்கோடுகள் தாமாகவே வரும்) அல்லது நாள்காட்டியிலிருந்து தேர்ந்தெடுங்கள்.",
+  "membership.eventDateHint": "தேதியை எழுதுங்கள் அல்லது நாள்காட்டியிலிருந்து தேர்ந்தெடுங்கள். நாள் நினைவில் இல்லையெனில் நாள்காட்டியில் \"மாதம், ஆண்டு மட்டும்\" அல்லது \"ஆண்டு மட்டும்\" என்பதைத் தேர்ந்தெடுங்கள்.",
+  "membership.child.addFirst": "பிள்ளையைச் சேர்க்கவும்",
+  "membership.child.addMore": "மேலும் சேர்க்கவும்",
+  "membership.child.remove": "நீக்கு",
+  "membership.date.open": "தேதியைத் தேர்ந்தெடுக்கவும்",
+  "membership.date.dialog": "நாள்காட்டி",
+  "membership.date.previous": "முந்தைய மாதம்",
+  "membership.date.next": "அடுத்த மாதம்",
+  "membership.date.month": "மாதம்",
+  "membership.date.year": "ஆண்டு",
+  "membership.date.close": "நாள்காட்டியை மூடு",
+  "membership.date.monthOnly": "மாதம், ஆண்டு மட்டும்",
+  "membership.date.yearOnly": "ஆண்டு மட்டும்",
+  "membership.section.you": "உங்களைப் பற்றி",
+  "membership.section.spouse": "மனைவி / கணவர்",
+  "membership.section.children": "பிள்ளைகள் (அதிகபட்சம் 6)",
+  "membership.section.declaration": "உறுதிமொழி",
+  "membership.child": "பிள்ளை {n}",
+  "membership.choose": "தேர்ந்தெடுக்கவும்",
+  "membership.field.name": "பெயர்",
+  "membership.field.gender": "பாலினம்",
+  "membership.gender.male": "ஆண்",
+  "membership.gender.female": "பெண்",
+  "membership.field.marital": "திருமண நிலை",
+  "membership.marital.married": "திருமணமானவர்",
+  "membership.marital.single": "திருமணமாகாதவர்",
+  "membership.field.homeAddress": "வீட்டு முகவரி (உங்கள் சொந்த நாட்டில்)",
+  "membership.field.homeAddressHint": "உங்கள் சொந்த நாட்டிலுள்ள நிரந்தர முகவரி.",
+  "membership.field.kuwaitResidence": "குவைத்தில் நீங்கள் வசிக்கும் இடம்",
+  "membership.field.kuwaitResidenceHint": "பகுதி அல்லது நகரம்.",
+  "membership.field.phoneHome": "வீட்டுத் தொலைபேசி",
+  "membership.field.phoneMobile": "கைப்பேசி எண்",
+  "membership.field.email": "மின்னஞ்சல் முகவரி",
+  "membership.field.birth": "பிறந்த தேதி",
+  "membership.field.salvation": "இரட்சிப்பு பெற்ற தேதி",
+  "membership.field.baptized": "ஞானஸ்நானம் பெற்ற தேதி",
+  "membership.field.holySpirit": "பரிசுத்த ஆவியைப் பெற்ற தேதி",
+  "membership.field.marriage": "திருமண தேதி",
+  "membership.consent": "இந்த விவரங்கள் உண்மையானவை என்று உறுதிப்படுத்துகிறேன். எனக்காகவும் இங்கு குறிப்பிட்டுள்ள என் குடும்ப உறுப்பினர்களுக்காகவும் குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபையின் உறுப்பினராக விண்ணப்பிக்கிறேன். சபைக் குடும்பத்தைக் கவனித்துக்கொள்ளவும் பிறந்தநாட்களை நினைவில் கொள்ளவும், பிறந்த தேதிகள் உட்பட இந்த விவரங்களை சபை நிர்வாகியும் உறுப்பினர் குழுவும் வாசிக்கவும் வைத்திருக்கவும் சம்மதிக்கிறேன்.",
+  "membership.submit": "விண்ணப்பத்தை அனுப்பு",
+  "membership.received": "நன்றி. உங்கள் விண்ணப்பம் கிடைத்தது. எங்கள் சபைக் குழு உங்களைத் தொடர்புகொள்ளும்.",
+  "form.error.date": "சரியான தேதியை உள்ளிடவும், எடுத்துக்காட்டு: 21/12/2026.",
+};
+
 const PENDING = [
   "auth.google",
   "auth.or",
   "email.signInThrottled.subject",
   "email.signInThrottled.body",
   // Membership application form (21 Dec 2026): Tamil written by Claude, awaiting the owner.
-  "nav.membership",
-  "membership.title",
-  "membership.lead",
-  "membership.dateHint",
-  "membership.eventDateHint",
-  "membership.section.you",
-  "membership.section.spouse",
-  "membership.section.children",
-  "membership.section.declaration",
-  "membership.child",
-  "membership.child.addFirst",
-  "membership.child.addMore",
-  "membership.child.remove",
-  "membership.date.open",
-  "membership.date.dialog",
-  "membership.date.previous",
-  "membership.date.next",
-  "membership.date.month",
-  "membership.date.year",
-  "membership.date.close",
-  "membership.date.monthOnly",
-  "membership.date.yearOnly",
-  "membership.choose",
-  "membership.field.name",
-  "membership.field.gender",
-  "membership.gender.male",
-  "membership.gender.female",
-  "membership.field.marital",
-  "membership.marital.married",
-  "membership.marital.single",
-  "membership.field.homeAddress",
-  "membership.field.homeAddressHint",
-  "membership.field.kuwaitResidence",
-  "membership.field.kuwaitResidenceHint",
-  "membership.field.phoneHome",
-  "membership.field.phoneMobile",
-  "membership.field.email",
-  "membership.field.birth",
-  "membership.field.salvation",
-  "membership.field.baptized",
-  "membership.field.holySpirit",
-  "membership.field.marriage",
-  "membership.consent",
-  "membership.submit",
-  "membership.received",
-  "form.error.date",
 ];
 
 /**
@@ -346,9 +354,9 @@ const APPROVED_AS_RECOMMENDED: [string, string][] = [
 ];
 
 describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
-  it("approves 227 items: 22 owner-supplied, 26 recommended (1 Nov), 15 Phase 5, 38 Phase 4b and 45 Phase 6b (2 Nov), 13 Phase A (9 Nov), 4 SEO descriptions (10 Nov), 56 website-completion strings and 8 R4 D9 set-password strings (10 Dec)", () => {
+  it("approves 273 items: 22 owner-supplied, 26 recommended (1 Nov), 15 Phase 5, 38 Phase 4b and 45 Phase 6b (2 Nov), 13 Phase A (9 Nov), 4 SEO descriptions (10 Nov), 56 website-completion strings 8 R4 D9 set-password strings (10 Dec) and 46 membership application strings (21 Dec)", () => {
     const items = reviewItems();
-    expect(items.filter((i) => i.status === "confirmed")).toHaveLength(227);
+    expect(items.filter((i) => i.status === "confirmed")).toHaveLength(273);
     // Only the two Google sign-in strings remain under review.
     expect(items.filter((i) => i.status !== "confirmed").map((i) => i.id).sort()).toEqual([...PENDING].sort());
     for (const i of items.filter((x) => x.status !== "confirmed")) expect(i.status, i.id).toBe("draft-review");
@@ -360,6 +368,7 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
     expect(items.filter((i) => i.source === "phaseA-approved")).toHaveLength(13);
     expect(items.filter((i) => i.source === "launch-approved")).toHaveLength(56);
     expect(items.filter((i) => i.source === "d9-approved")).toHaveLength(8);
+    expect(items.filter((i) => i.source === "membership-approved")).toHaveLength(46);
     expect(items.filter((i) => i.source === "seo-approved")).toHaveLength(4);
   });
 
@@ -447,6 +456,21 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
     }
   });
 
+  it("reproduces every membership application string exactly (owner approval, 21 Dec 2026)", () => {
+    expect(Object.keys(membershipApprovedTamil).sort()).toEqual(Object.keys(MEMBERSHIP_APPROVED).sort());
+    expect(Object.keys(MEMBERSHIP_APPROVED)).toHaveLength(46);
+    const byId = Object.fromEntries(reviewItems().map((i) => [i.id, i]));
+    for (const [id, ta] of Object.entries(MEMBERSHIP_APPROVED)) {
+      expect(membershipApprovedTamil[id as keyof typeof membershipApprovedTamil], id).toBe(ta);
+      const v = uiStrings[id as keyof typeof uiStrings];
+      expect(v.ta, id).toBe(ta);
+      expect(v.taStatus, id).toBe("confirmed");
+      expect(byId[id]?.source, id).toBe("membership-approved");
+      expect(ta, id).toBe(ta.normalize("NFC"));
+      expect(ta, id).toBe(ta.trim());
+    }
+  });
+
   it("reproduces every R4 D9 set-password string exactly (owner approval, 10 Dec 2026)", () => {
     expect(Object.keys(d9ApprovedTamil).sort()).toEqual(Object.keys(D9_APPROVED).sort());
     expect(Object.keys(D9_APPROVED)).toHaveLength(8);
@@ -501,10 +525,10 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
     expect(readFileSync(REVIEW_SHEET, "utf8")).toBe(md);
     const pending = reviewItems().filter((i) => i.status !== "confirmed").length;
     expect(md).toContain(
-      "(22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings) **and on 2026-12-10** (8 R4 D9 set-password strings)",
+      "(22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings) **and on 2026-12-10** (8 R4 D9 set-password strings) **and on 2026-12-21** (46 membership application strings)",
     );
     expect(pending).toBe(PENDING.length);
-    expect(md).toContain(`227 of ${reviewItems().length} items approved; ${PENDING.length} still awaiting review`);
+    expect(md).toContain(`273 of ${reviewItems().length} items approved; ${PENDING.length} still awaiting review`);
     for (const line of md.split("\n").filter((l) => l.includes("draft-review") && l.startsWith("| "))) {
       expect(PENDING).toContain(line.split("|")[1]!.trim());
     }
