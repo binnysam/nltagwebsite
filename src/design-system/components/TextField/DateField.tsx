@@ -189,21 +189,28 @@ export function DateField({ id, name, label, hint, error, requirementText, requi
       </div>
       {open ? (
         <div id={popId} role="dialog" aria-label={labels.dialog} className={styles.popover}>
+          <div className={styles.pickers}>
+            <div className={fieldStyles.selectWrap}>
+              <select className={cx(fieldStyles.control, styles.pick)} aria-label={labels.month} value={view.m} onChange={(e) => setView({ ...view, m: +e.target.value })}>
+                {monthOptions.map((o) => <option key={o.v} value={o.v} disabled={o.off}>{o.n}</option>)}
+              </select>
+            </div>
+            <div className={fieldStyles.selectWrap}>
+              <select
+                className={cx(fieldStyles.control, styles.pick)}
+                aria-label={labels.year}
+                value={view.y}
+                onChange={(e) => { const y = +e.target.value; setView({ y, m: y === ty && view.m > tm ? tm : view.m }); }}
+              >
+                {years.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+            </div>
+          </div>
           <div className={styles.head}>
             <button type="button" className={styles.nav} aria-label={labels.previousMonth} disabled={atStart} onClick={() => shift(-1)}>
               <span aria-hidden="true" className={cx(styles.arrow, styles.arrowPrev)} />
             </button>
-            <select className={cx(fieldStyles.control, styles.pick)} aria-label={labels.month} value={view.m} onChange={(e) => setView({ ...view, m: +e.target.value })}>
-              {monthOptions.map((o) => <option key={o.v} value={o.v} disabled={o.off}>{o.n}</option>)}
-            </select>
-            <select
-              className={cx(fieldStyles.control, styles.pick)}
-              aria-label={labels.year}
-              value={view.y}
-              onChange={(e) => { const y = +e.target.value; setView({ y, m: y === ty && view.m > tm ? tm : view.m }); }}
-            >
-              {years.map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
+            <span className={styles.current} aria-hidden="true">{monthNames[view.m - 1]} {view.y}</span>
             <button type="button" className={styles.nav} aria-label={labels.nextMonth} disabled={atEnd} onClick={() => shift(1)}>
               <span aria-hidden="true" className={cx(styles.arrow, styles.arrowNext)} />
             </button>
