@@ -1,7 +1,7 @@
 # Tamil content approval record
 
 **Generated from** `src/content/ui-strings.ts`, `src/content/schedule.ts`, `src/content/seo.ts` and `src/content/tamil-approvals.ts` by `node scripts/tamil-review.ts`. Do not edit by hand; `npm run verify` fails if this file is out of date.
-**Approved by the owner on 2026-11-01** (22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings) **and on 2026-12-10** (8 R4 D9 set-password strings). 227 of 265 items approved; 38 still awaiting review. Times, days and NECK were confirmed at Gate 0.
+**Approved by the owner on 2026-11-01** (22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings) **and on 2026-12-10** (8 R4 D9 set-password strings). 227 of 277 items approved; 50 still awaiting review. Times, days and NECK were confirmed at Gate 0.
 
 Owner-supplied Tamil is approved content and is reproduced exactly as supplied. Do not rephrase, re-spell or "correct" it; a unit test compares every character. Any change needs new owner approval. The language names தமிழ் and English were confirmed at Gate 0 and are not listed.
 
@@ -111,10 +111,22 @@ Owner-supplied Tamil is approved content and is reproduced exactly as supplied. 
 | nav.membership | Membership | உறுப்பினர் விண்ணப்பம் | — | — |  | Awaiting church review (`draft-review`) |
 | membership.title | Membership application | சபை உறுப்பினர் விண்ணப்பம் | — | — |  | Awaiting church review (`draft-review`) |
 | membership.lead | Use this form to apply for membership of New Life Tamil AG Church, Kuwait, for yourself and your family. Our church team will read it and contact you. | குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபையின் உறுப்பினராக, உங்களுக்கும் உங்கள் குடும்பத்தினருக்கும் விண்ணப்பிக்க இந்தப் படிவத்தைப் பயன்படுத்துங்கள். எங்கள் சபைக் குழு இதை வாசித்து உங்களைத் தொடர்புகொள்ளும். | — | — |  | Awaiting church review (`draft-review`) |
-| membership.dateHint | Write the date as DD/MM/YYYY. | தேதியை நாள்/மாதம்/ஆண்டு (DD/MM/YYYY) என்று எழுதுங்கள். | — | — |  | Awaiting church review (`draft-review`) |
-| membership.eventDateHint | Write DD/MM/YYYY. If you do not remember the day, write the month and year (MM/YYYY) or only the year. | நாள்/மாதம்/ஆண்டு (DD/MM/YYYY) என்று எழுதுங்கள். நாள் நினைவில் இல்லையெனில் மாதம்/ஆண்டு (MM/YYYY) அல்லது ஆண்டு மட்டும் எழுதலாம். | — | — |  | Awaiting church review (`draft-review`) |
+| membership.dateHint | Type the date (the slashes appear by themselves) or pick it from the calendar. | தேதியை எழுதுங்கள் (சாய்கோடுகள் தாமாகவே வரும்) அல்லது நாள்காட்டியிலிருந்து தேர்ந்தெடுங்கள். | — | — |  | Awaiting church review (`draft-review`) |
+| membership.eventDateHint | Type the date or pick it from the calendar. If you do not remember the day, choose "Month and year only" or "Year only" in the calendar. | தேதியை எழுதுங்கள் அல்லது நாள்காட்டியிலிருந்து தேர்ந்தெடுங்கள். நாள் நினைவில் இல்லையெனில் நாள்காட்டியில் "மாதம், ஆண்டு மட்டும்" அல்லது "ஆண்டு மட்டும்" என்பதைத் தேர்ந்தெடுங்கள். | — | — |  | Awaiting church review (`draft-review`) |
+| membership.child.addFirst | Add a child | பிள்ளையைச் சேர்க்கவும் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.child.addMore | Add more | மேலும் சேர்க்கவும் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.child.remove | Remove | நீக்கு | — | — |  | Awaiting church review (`draft-review`) |
+| membership.date.open | Choose a date | தேதியைத் தேர்ந்தெடுக்கவும் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.date.dialog | Calendar | நாள்காட்டி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.date.previous | Previous month | முந்தைய மாதம் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.date.next | Next month | அடுத்த மாதம் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.date.month | Month | மாதம் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.date.year | Year | ஆண்டு | — | — |  | Awaiting church review (`draft-review`) |
+| membership.date.close | Close calendar | நாள்காட்டியை மூடு | — | — |  | Awaiting church review (`draft-review`) |
+| membership.date.monthOnly | Month and year only | மாதம், ஆண்டு மட்டும் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.date.yearOnly | Year only | ஆண்டு மட்டும் | — | — |  | Awaiting church review (`draft-review`) |
 | membership.section.you | About you | உங்களைப் பற்றி | — | — |  | Awaiting church review (`draft-review`) |
-| membership.section.spouse | Wife or husband (only if married) | மனைவி / கணவர் (திருமணமானவர் எனில் மட்டும்) | — | — |  | Awaiting church review (`draft-review`) |
+| membership.section.spouse | Wife or husband | மனைவி / கணவர் | — | — |  | Awaiting church review (`draft-review`) |
 | membership.section.children | Children (up to 6) | பிள்ளைகள் (அதிகபட்சம் 6) | — | — |  | Awaiting church review (`draft-review`) |
 | membership.section.declaration | Declaration | உறுதிமொழி | — | — |  | Awaiting church review (`draft-review`) |
 | membership.child | Child {n} | பிள்ளை {n} | — | — |  | Awaiting church review (`draft-review`) |

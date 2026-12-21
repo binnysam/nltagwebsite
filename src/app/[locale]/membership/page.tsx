@@ -12,7 +12,8 @@ import { MAX_CHILDREN } from "@/server/membership/validation";
 import { membershipAction } from "../form-actions";
 import { PublicShell } from "../_components/PublicShell";
 import { PageHead } from "../_components/sections";
-import { PublicForm, type FieldSpec } from "../_components/forms/PublicForm.client";
+import type { DateFieldLabels } from "@/design-system/components";
+import { PublicForm, type FieldSpec, type ShowWhen } from "../_components/forms/PublicForm.client";
 import { formErrorText, formLabels } from "../_components/forms/copy";
 import { pageMetadata } from "../_components/site";
 
@@ -39,6 +40,15 @@ export default async function MembershipPage({ params }: Props) {
     kind: "select", name, label, defaultValue: "",
     options: [{ value: "", label: T("membership.choose") }, { value: "MALE", label: T("membership.gender.male") }, { value: "FEMALE", label: T("membership.gender.female") }],
   });
+  const dl = (partial: boolean): DateFieldLabels => ({
+    open: T("membership.date.open"), dialog: T("membership.date.dialog"), previousMonth: T("membership.date.previous"), nextMonth: T("membership.date.next"),
+    month: T("membership.date.month"), year: T("membership.date.year"), close: T("membership.date.close"),
+    ...(partial ? { monthOnly: T("membership.date.monthOnly"), yearOnly: T("membership.date.yearOnly") } : {}),
+  });
+  const date = (name: string, label: string, opts: { required?: boolean; partial?: boolean; autoComplete?: string; showWhen?: ShowWhen } = {}): FieldSpec => ({
+    kind: "date", name, label, hint: T(opts.partial ? "membership.eventDateHint" : "membership.dateHint"), labels: dl(Boolean(opts.partial)), ...opts,
+  });
+  const married: ShowWhen = { field: "marital", equals: "MARRIED" };
   const fields: FieldSpec[] = [
     { kind: "heading", label: T("membership.section.you") },
     { kind: "text", name: "name", label: T("membership.field.name"), required: true, maxLength: 120, autoComplete: "name" },
@@ -49,21 +59,24 @@ export default async function MembershipPage({ params }: Props) {
     { kind: "tel", name: "phoneMobile", label: T("membership.field.phoneMobile"), required: true, maxLength: 20, autoComplete: "tel" },
     { kind: "tel", name: "phoneHome", label: T("membership.field.phoneHome"), maxLength: 20 },
     { kind: "email", name: "email", label: T("membership.field.email"), required: true, maxLength: 254, autoComplete: "email" },
-    { kind: "text", name: "birth", label: T("membership.field.birth"), hint: T("membership.dateHint"), required: true, maxLength: 10, autoComplete: "bday" },
-    { kind: "text", name: "salvation", label: T("membership.field.salvation"), hint: T("membership.eventDateHint"), maxLength: 10 },
-    { kind: "text", name: "baptized", label: T("membership.field.baptized"), hint: T("membership.eventDateHint"), maxLength: 10 },
-    { kind: "text", name: "holySpirit", label: T("membership.field.holySpirit"), hint: T("membership.eventDateHint"), maxLength: 10 },
-    { kind: "heading", label: T("membership.section.spouse") },
-    { kind: "text", name: "spouseName", label: T("membership.field.name"), maxLength: 120 },
-    { kind: "text", name: "spouseMarriage", label: T("membership.field.marriage"), hint: T("membership.eventDateHint"), maxLength: 10 },
-    { kind: "text", name: "spouseBirth", label: T("membership.field.birth"), hint: T("membership.dateHint"), maxLength: 10 },
-    { kind: "heading", label: T("membership.section.children") },
-    ...Array.from({ length: MAX_CHILDREN }, (_, i) => i + 1).flatMap((n): FieldSpec[] => [
-      { kind: "heading", label: T("membership.child").replace("{n}", String(n)) },
-      { kind: "text", name: `childName${n}`, label: T("membership.field.name"), maxLength: 120 },
-      { kind: "text", name: `childBirth${n}`, label: T("membership.field.birth"), hint: T("membership.dateHint"), maxLength: 10 },
-      gender(`childGender${n}`, T("membership.field.gender")),
-    ]),
+    date("birth", T("membership.field.birth"), { required: true, autoComplete: "bday" }),
+    date("salvation", T("membership.field.salvation"), { partial: true }),
+    date("baptized", T("membership.field.baptized"), { partial: true }),
+    date("holySpirit", T("membership.field.holySpirit"), { partial: true }),
+    { kind: "heading", label: T("membership.section.spouse"), showWhen: married },
+    { kind: "text", name: "spouseName", label: T("membership.field.name"), maxLength: 120, showWhen: married },
+    date("spouseMarriage", T("membership.field.marriage"), { partial: true, showWhen: married }),
+    date("spouseBirth", T("membership.field.birth"), { showWhen: married }),
+    { kind: "heading", label: T("membership.section.children"), showWhen: married },
+    {
+      kind: "repeat", max: MAX_CHILDREN, showWhen: married, itemLabel: T("membership.child"),
+      addFirst: T("membership.child.addFirst"), addMore: T("membership.child.addMore"), remove: T("membership.child.remove"),
+      fields: [
+        { kind: "text", name: "childName", label: T("membership.field.name"), maxLength: 120 },
+        { kind: "date", name: "childBirth", label: T("membership.field.birth"), hint: T("membership.dateHint"), labels: dl(false) },
+        { kind: "select", name: "childGender", label: T("membership.field.gender"), defaultValue: "", options: [{ value: "", label: T("membership.choose") }, { value: "MALE", label: T("membership.gender.male") }, { value: "FEMALE", label: T("membership.gender.female") }] },
+      ],
+    },
     { kind: "heading", label: T("membership.section.declaration") },
     { kind: "checkbox", name: "consent", label: T("membership.consent"), required: true },
   ];

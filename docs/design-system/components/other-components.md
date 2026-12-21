@@ -107,3 +107,6 @@ Built for the CMS admin from existing tokens only; listed in the gallery (`/[loc
 - **Anatomy:** trigger Button; native modal `<dialog>`: card surface, radius 20, shadow-3, title (h3 style), message saying what happens and whether it can be undone, Cancel (secondary, focused) + confirm (primary).
 - **A11y:** `showModal()` traps focus; Escape/Cancel close and return focus to the trigger; named by its title, described by its message.
 - **Backdrop:** `--color-scrim` (ink at 40%; approved by owner 2 Nov 2026). Use it for every modal backdrop; never a new overlay colour.
+
+## DateField (membership form, Dec 2026)
+Text input with the TextField anatomy plus a calendar popover. Typing is masked to `DD/MM/YYYY` (slashes appear as each group completes; Backspace always deletes). Focus or the 44px calendar button opens a dialog: month and year selects (1900 to today), previous/next month, a 7-column day grid (44px cells, arrow keys move between days), Escape or a press outside closes it. Future days are disabled. `partial` fields (event dates) add "Month and year only" and "Year only" buttons that write `MM/YYYY` or `YYYY`. Tokens only (`--shadow-3`, `--z-menu`, `--color-action-primary`); the submitted value is the plain text, validated on the server (`parseDate`). Without JavaScript it is a plain text input. Tests: `tests/unit/date-field.test.tsx`.
