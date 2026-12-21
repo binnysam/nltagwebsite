@@ -17,7 +17,7 @@ export { MAX_LINKS, countLinks } from "./protection-pure";
  *     ceiling the form says "try again later"; nothing more is stored or mailed.
  * Bots that fail 1 or 2 get the normal "received" answer and nothing is stored (no feedback loop).
  */
-export const FORMS = ["prayer", "contact", "testimony"] as const;
+export const FORMS = ["prayer", "contact", "testimony", "membership"] as const;
 export type FormName = (typeof FORMS)[number];
 
 export const HONEYPOT_FIELD = "website";
@@ -31,6 +31,7 @@ export const FORM_CEILINGS: Record<FormName, { burst: RateRule; day: RateRule }>
   prayer: { burst: { window: 600, max: 20 }, day: { window: 86_400, max: 200 } },
   contact: { burst: { window: 600, max: 20 }, day: { window: 86_400, max: 200 } },
   testimony: { burst: { window: 600, max: 10 }, day: { window: 86_400, max: 60 } },
+  membership: { burst: { window: 600, max: 10 }, day: { window: 86_400, max: 40 } },
 };
 
 const mac = (purpose: string, value: string) => createHmac("sha256", serverEnv().BETTER_AUTH_SECRET).update(`${purpose}:${value}`).digest("base64url");

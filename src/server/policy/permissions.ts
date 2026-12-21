@@ -18,12 +18,14 @@ export const PERMISSIONS = [
   // Own account and own membership (Phase 4d)
   "account.manage_own",
   "membership.own",
-  // Membership administration (Phase 4d) — Church Admin only
+  // Membership applications (21 Dec 2026): Church Admin and Membership Team (read, decide, birthdays)
   "membership.read_any",
   "membership.decide",
   "membership.birthdays",
   "membership.reports",
   "membership.export",
+  /** Delete a membership application (Church Admin only; the Membership Team may not). */
+  "membership.delete",
   // System
   "staff.manage",
   "audit.read",
@@ -64,6 +66,7 @@ const MEMBER: readonly Permission[] = [...VISITOR, "account.manage_own", "member
 const ROLE_GRANTS: Record<StaffRole, readonly Permission[]> = {
   CONTENT_EDITOR: ["admin.access", "staff.portal", "content.draft.edit", "content.submit_for_review", "media.upload", "submission.read", "submission.decide"],
   PRAYER_TEAM: ["staff.portal", "prayer.read", "prayer.manage"],
+  MEMBERSHIP_TEAM: ["staff.portal", "membership.read_any", "membership.decide", "membership.birthdays"],
   CHURCH_ADMIN: [
     "admin.access",
     "staff.portal",
@@ -84,6 +87,7 @@ const ROLE_GRANTS: Record<StaffRole, readonly Permission[]> = {
     "membership.birthdays",
     "membership.reports",
     "membership.export",
+    "membership.delete",
     "staff.manage",
     "audit.read",
   ],

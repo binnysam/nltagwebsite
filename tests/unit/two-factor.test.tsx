@@ -27,8 +27,10 @@ const editorNo2fa: Principal = { kind: "user", userId: "e", emailVerified: true,
 const bothNo2fa: Principal = { ...adminNo2fa, roles: ["CHURCH_ADMIN", "CONTENT_EDITOR"] };
 
 describe("two-factor policy", () => {
-  it("is required for Church Admins (owner decision) and the Prayer Team (Nov 2026), not Content Editors", () => {
-    expect(TWO_FACTOR_REQUIRED_ROLES).toEqual(["CHURCH_ADMIN", "PRAYER_TEAM"]);
+  it("is required for Church Admins (owner decision) the Prayer Team (Nov 2026) and the Membership Team (21 Dec 2026), not Content Editors", () => {
+    expect(TWO_FACTOR_REQUIRED_ROLES).toEqual(["CHURCH_ADMIN", "PRAYER_TEAM", "MEMBERSHIP_TEAM"]);
+    expect(needsTwoFactorEnrollment(["MEMBERSHIP_TEAM"], false)).toBe(true);
+    expect(needsTwoFactorEnrollment(["MEMBERSHIP_TEAM"], true)).toBe(false);
     expect(needsTwoFactorEnrollment(["PRAYER_TEAM"], false)).toBe(true);
     expect(needsTwoFactorEnrollment(["PRAYER_TEAM"], true)).toBe(false);
     expect(needsTwoFactorEnrollment(["CHURCH_ADMIN"], false)).toBe(true);
