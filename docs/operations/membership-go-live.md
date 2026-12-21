@@ -4,7 +4,8 @@ Status: prepared 21 Dec 2026. The form is merged but **off** in production (`/ta
 
 ## A. Before anything (owner decisions, no hPanel)
 - [x] **Tamil approved** (owner, 21 Dec 2026, "Approve all as is"): the 46 membership strings are now `membershipApprovedTamil`. The Tamil privacy section below is a separate text and still needs approval.
-- [ ] **Privacy wording.** English approved 21 Dec. Tamil in `docs/content/privacy-membership-addition-DRAFT.md` needs approval. Paste the section into the `privacy` page (Admin → Pages), English first; Tamil only once approved. The page must say it **before** real applications arrive.
+- [x] Privacy wording approved in English and Tamil (owner, 21 Dec 2026).
+- [ ] **Paste it into the `privacy` page** (Admin → Pages → `privacy`, both languages, placement in `docs/content/privacy-membership-addition-DRAFT.md`), Save and Publish. The page must say it **before** real applications arrive.
 - [ ] **Who gets the Membership Team role** (names and the email each will sign in with). They need an account and must set up two-factor.
 
 ## B. Backup (nothing is migrated without it)
