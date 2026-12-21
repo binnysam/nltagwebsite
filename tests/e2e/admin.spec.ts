@@ -46,6 +46,8 @@ async function signIn(page: Page, email: string) {
 }
 
 async function checkPage(page: Page) {
+  // Next streams the <title> in after the first HTML; wait for it so axe's document-title rule never races it.
+  await expect(page).toHaveTitle(/.+/);
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`)).toEqual([]);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
