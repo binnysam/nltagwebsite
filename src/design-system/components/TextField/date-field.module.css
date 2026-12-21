@@ -1,0 +1,86 @@
+/* Date field (membership form, Dec 2026): TextField anatomy plus a calendar popover. Tokens only.
+   Input 48px; calendar button and every day cell are 44px targets; selected day = primary action colour. */
+.wrap { position: relative; }
+.inputRow { position: relative; display: block; }
+.inputRow input { padding-inline-end: calc(var(--control-height) + var(--space-2)); }
+.toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--control-height);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.toggle:hover { background: var(--color-surface-subtle); }
+
+.popover {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 100%;
+  z-index: var(--z-menu);
+  margin-top: var(--space-2);
+  width: min(100%, calc(var(--space-9) * 3.5));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface-card);
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+}
+.head { display: grid; grid-template-columns: var(--control-height) minmax(0, 1fr) minmax(0, 0.8fr) var(--control-height); gap: var(--space-2); align-items: center; }
+.pick { height: var(--control-height); padding: 0 var(--space-3); font-size: var(--text-small); cursor: pointer; }
+.nav {
+  width: var(--control-height);
+  height: var(--control-height);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.nav:hover:not(:disabled) { background: var(--color-surface-subtle); }
+.nav:disabled { color: var(--color-text-disabled); border-color: var(--color-border-strong); cursor: not-allowed; }
+.arrow { display: block; width: var(--space-2); height: var(--space-2); border-top: var(--border-width-strong) solid currentColor; border-right: var(--border-width-strong) solid currentColor; }
+.arrowNext { transform: rotate(45deg); }
+.arrowPrev { transform: rotate(-135deg); }
+
+.weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); text-align: center; }
+.weekdays span { font-size: var(--text-caption); color: var(--color-text-secondary); padding-block: var(--space-1); }
+.day {
+  min-height: var(--control-height);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.day:hover:not(:disabled) { background: var(--color-surface-subtle); }
+.day:disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+.dayToday { border-color: var(--color-text-primary); }
+.daySelected, .daySelected:hover:not(:disabled) { background: var(--color-action-primary); color: var(--color-text-inverse); border-color: var(--color-action-primary); }
+
+.partial { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); border-top: var(--border-width-hairline) solid var(--color-border-subtle); padding-top: var(--space-2); }
+.link {
+  align-self: flex-start;
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: var(--text-small);
+  text-decoration: underline;
+  cursor: pointer;
+}
