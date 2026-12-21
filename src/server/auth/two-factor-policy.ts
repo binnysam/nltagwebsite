@@ -9,9 +9,10 @@ import type { StaffRole } from "../db/schema/access";
  * (permissions.ts), the admin sends the person to set it up, and the first-admin bootstrap
  * refuses to run. Content Editors may turn it on but are not required to (owner decision).
  * Prayer Team (Nov 2026) reads sensitive prayer requests, so it is required there too
- * (roadmap D7 recommendation).
+ * (roadmap D7 recommendation). Membership Team (21 Dec 2026, owner decision) reads addresses and
+ * children's birth dates, so it is required there too.
  */
-export const TWO_FACTOR_REQUIRED_ROLES: readonly StaffRole[] = ["CHURCH_ADMIN", "PRAYER_TEAM"];
+export const TWO_FACTOR_REQUIRED_ROLES: readonly StaffRole[] = ["CHURCH_ADMIN", "PRAYER_TEAM", "MEMBERSHIP_TEAM"];
 
 export function roleRequiresTwoFactor(role: StaffRole): boolean {
   return TWO_FACTOR_REQUIRED_ROLES.includes(role);

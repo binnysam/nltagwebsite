@@ -7,11 +7,25 @@ import { isStaging, stagingMailDir, stagingMailMode } from "../deployment/enviro
 import { assertStagingVerified } from "../deployment/verify";
 import { serverEnv, smtpConfigured, type ServerEnv } from "../env";
 
+export interface MailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType: string;
+}
+
 export interface OutgoingMail {
   to: string;
   subject: string;
   text: string;
   html: string;
+  /** Optional files (the membership application PDF). */
+  attachments?: MailAttachment[];
+}
+
+/** A mail as written to a capture file: attachments as base64 so the JSON stays valid. */
+function forFile(mail: OutgoingMail) {
+  const { attachments, ...rest } = mail;
+  return { ...rest, ...(attachments ? { attachments: attachments.map((a) => ({ filename: a.filename, contentType: a.contentType, bytes: a.content.length, base64: a.content.toString("base64") })) } : {}) };
 }
 
 export interface MailTransport {
@@ -69,7 +83,7 @@ function devOutbox(): MailTransport {
       if (env.NODE_ENV === "production" && !localOutboxAllowed()) throw new Error("dev outbox is not allowed in production");
       mkdirSync(dir, { recursive: true });
       const file = join(dir, `${new Date().toISOString().replace(/[:.]/g, "-")}-${mail.subject.slice(0, 20).replace(/\W+/g, "_")}.json`);
-      writeFileSync(file, JSON.stringify(mail, null, 2), { mode: 0o600 });
+      writeFileSync(file, JSON.stringify(forFile(mail), null, 2), { mode: 0o600 });
     },
   };
 }
@@ -107,7 +121,7 @@ function stagingCapture(): MailTransport {
       assertStagingVerified("mail capture");
       mkdirSync(dir, { recursive: true, mode: 0o700 });
       const file = join(dir, `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomBytes(4).toString("hex")}.json`);
-      writeFileSync(file, JSON.stringify({ capturedBy: "staging", ...mail, subject: `[STAGING] ${mail.subject}` }, null, 2), { mode: 0o600, flag: "wx" });
+      writeFileSync(file, JSON.stringify({ capturedBy: "staging", ...forFile(mail), subject: `[STAGING] ${mail.subject}` }, null, 2), { mode: 0o600, flag: "wx" });
     },
   };
 }

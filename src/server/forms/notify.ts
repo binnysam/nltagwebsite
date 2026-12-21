@@ -21,7 +21,7 @@ function siteUrl(): string {
   }
 }
 
-const INBOX_PATH: Record<FormName, string> = { prayer: "/admin/prayer", contact: "/admin/contact", testimony: "/admin/testimony-submissions" };
+const INBOX_PATH: Record<FormName, string> = { prayer: "/admin/prayer", contact: "/admin/contact", testimony: "/admin/testimony-submissions", membership: "/admin/membership" };
 
 export function renderNotification(form: FormName, _id: string, extra: Record<string, string> = {}): RenderedEmail {
   const link = `${siteUrl()}${INBOX_PATH[form]}`;

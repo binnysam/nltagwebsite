@@ -1,4 +1,4 @@
-import { boolean, index, int, mediumtext, mysqlEnum, mysqlTable, text, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { bigint, boolean, index, int, mediumtext, mysqlEnum, mysqlTable, text, tinyint, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 import { asciiBin, idColumn, timestamp3 } from "../columns";
 import { user } from "./auth";
 import { contentItem, mediaAsset } from "./content";
@@ -141,4 +141,61 @@ export const galleryPhoto = mysqlTable(
     version: int("version", { unsigned: true }).notNull().default(1),
   },
   (t) => [uniqueIndex("gallery_photo_media_uq").on(t.mediaAssetId), index("gallery_photo_public_idx").on(t.status, t.permission, t.publishedAt)],
+);
+
+/**
+ * Membership applications (owner approval 21 Dec 2026; migration 0005_membership). Everything the
+ * applicant typed (names, address, phones, email, every date, spouse, children) is one JSON
+ * document encrypted at rest (AES-256-GCM, NLTAG_DATA_KEY, src/server/forms/crypto.ts). Only
+ * src/server/membership/service.ts reads or writes these tables (a unit test enforces this).
+ *
+ * `membership_birthday` holds ONLY the month and day (no year, no name) of each person so the staff
+ * birthday list can be built by month without decrypting every application; names are decrypted
+ * only for the month being viewed, and opening the list is audited.
+ *
+ * Retention (owner approved 21 Dec 2026): declined applications are deleted by staff after 12 months
+ * (the list marks them "due for deletion"); accepted ones are kept while the person is a member and
+ * deleted on request; a Church Admin can delete any record at once.
+ */
+export const MEMBERSHIP_STATUSES = ["NEW", "ACCEPTED", "DECLINED"] as const;
+export type MembershipStatus = (typeof MEMBERSHIP_STATUSES)[number];
+
+export const membershipApplication = mysqlTable(
+  "membership_application",
+  {
+    id: idColumn("id").primaryKey(),
+    createdAt: timestamp3("created_at").notNull(),
+    locale: mysqlEnum("locale", SUBMISSION_LOCALES).notNull(),
+    /** Encrypted JSON ("v1.<iv>.<tag>.<ciphertext>"): applicant, spouse, children. */
+    dataEnc: mediumtext("data_enc").notNull(),
+    status: mysqlEnum("status", MEMBERSHIP_STATUSES).notNull().default("NEW"),
+    statusChangedAt: timestamp3("status_changed_at"),
+    statusChangedByUserId: idColumn("status_changed_by_user_id").references(() => user.id, { onDelete: "set null" }),
+    consentVersion: asciiBin("consent_version", { length: 16 }).notNull(),
+    contentHash: asciiBin("content_hash", { length: 64 }).notNull(),
+    /** The PDF reached the church mailbox. */
+    notifiedAt: timestamp3("notified_at"),
+    /** The applicant's confirmation email was sent. */
+    confirmedAt: timestamp3("confirmed_at"),
+  },
+  (t) => [index("membership_application_created_idx").on(t.createdAt), index("membership_application_status_idx").on(t.status, t.createdAt), index("membership_application_hash_idx").on(t.contentHash, t.createdAt)],
+);
+
+export const BIRTHDAY_KINDS = ["APPLICANT", "SPOUSE", "CHILD"] as const;
+export type BirthdayKind = (typeof BIRTHDAY_KINDS)[number];
+
+export const membershipBirthday = mysqlTable(
+  "membership_birthday",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey(),
+    applicationId: idColumn("application_id")
+      .notNull()
+      .references(() => membershipApplication.id, { onDelete: "cascade" }),
+    kind: mysqlEnum("kind", BIRTHDAY_KINDS).notNull(),
+    /** 0 for applicant and spouse; the row number (0-5) for a child. */
+    position: tinyint("position", { unsigned: true }).notNull().default(0),
+    birthMonth: tinyint("birth_month", { unsigned: true }).notNull(),
+    birthDay: tinyint("birth_day", { unsigned: true }).notNull(),
+  },
+  (t) => [index("membership_birthday_md_idx").on(t.birthMonth, t.birthDay), uniqueIndex("membership_birthday_person_uq").on(t.applicationId, t.kind, t.position)],
 );

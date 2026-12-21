@@ -7,6 +7,7 @@ export interface RenderedEmail {
   subject: string;
   text: string;
   html: string;
+  attachments?: { filename: string; content: Buffer; contentType: string }[];
 }
 
 const KEYS: Record<EmailKind, { subject: UiStringKey; body: UiStringKey }> = {
