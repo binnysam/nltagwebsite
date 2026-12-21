@@ -52,7 +52,7 @@ Birth dates, family and children's data are personal. Needs: a consent line and 
 - **Staged PRs:** (1) this plan and the recorded decisions; (2) migration `0005_membership` (additive only: tables and the Membership Team role value), permissions, service, validation, PDF and mail attachment, tests; (3) public page, admin list/detail/print and birthday list; (4) Tamil strings (`draft-review`) and privacy wording.
 
 ## Still needed from the owner
-1. Mandatory two-factor for Membership Team: yes or no?
-2. Confirm the PDF header: "NEW LIFE TAMIL ASSEMBLIES OF GOD CHURCH, KUWAIT", "Southern District Council of the South India Assemblies of God", "(Registration No. 2701 of August 17, 1951, Bombay - Under the Societies Act of 1860)". This differs from the website's legal name; which is correct for the PDF?
-3. The retention rule above.
+1. ~~Mandatory two-factor for Membership Team~~ Answered: yes (owner, 21 Dec 2026).
+2. ~~Confirm the PDF header~~ Answered: header is correct (owner, 21 Dec 2026). Wording: "NEW LIFE TAMIL ASSEMBLIES OF GOD CHURCH, KUWAIT", "Southern District Council of the South India Assemblies of God", "(Registration No. 2701 of August 17, 1951, Bombay - Under the Societies Act of 1860)". This differs from the website's legal name; which is correct for the PDF?
+3. ~~The retention rule above.~~ Approved (owner, 21 Dec 2026).
 4. For production later: `NLTAG_DATA_KEY` (generate with `openssl rand -hex 32`, keep a copy somewhere safe: losing it loses the data), `NLTAG_CHURCH_INBOX` (the church mailbox address), `NLTAG_MEMBERSHIP_FORM=1`. Names only here; values are set by you in hPanel.
