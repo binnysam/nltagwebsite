@@ -6,6 +6,7 @@ import {
   acceptTestimonySubmission, deleteContact, deletePrayer, deleteTestimonySubmission, setContactStatus, setPrayerStatus, setTestimonySubmissionStatus,
 } from "@/server/forms/service";
 import { addToGallery, publishPhoto, recordPhotoPermission, removeFromGallery, unpublishPhoto, updateGalleryCaptions } from "@/server/gallery/service";
+import { deleteApplication, setApplicationStatus } from "@/server/membership/service";
 import { actionCtx, errorKey } from "./_lib/staff";
 
 /**
@@ -100,4 +101,18 @@ export async function galleryPublishAction(fd: FormData) {
   else if (op === "unpublish") await run("/admin/gallery", "/admin/gallery?done=unpublish", (ctx) => unpublishPhoto(ctx, id));
   else if (op === "remove") await run("/admin/gallery", "/admin/gallery?done=removed", (ctx) => removeFromGallery(ctx, id));
   else redirect("/admin/gallery?error=invalid");
+}
+
+// Membership applications (21 Dec 2026): decide (Church Admin, Membership Team) and delete (Church Admin).
+export async function membershipStatusAction(fd: FormData) {
+  const id = str(fd, "id");
+  const status = str(fd, "status");
+  if (!UUID.test(id) || (status !== "ACCEPTED" && status !== "DECLINED")) redirect("/admin/membership?error=invalid");
+  await run(`/admin/membership/${id}`, `/admin/membership/${id}?done=status`, (ctx) => setApplicationStatus(ctx, id, status));
+}
+
+export async function membershipDeleteAction(fd: FormData) {
+  const id = str(fd, "id");
+  if (!UUID.test(id)) redirect("/admin/membership?error=invalid");
+  await run(`/admin/membership/${id}`, "/admin/membership?done=removed", (ctx) => deleteApplication(ctx, id));
 }

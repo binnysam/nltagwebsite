@@ -15,6 +15,7 @@ export const publicRoutes = {
   contact: "/contact",
   prayer: "/prayer",
   gallery: "/gallery",
+  membership: "/membership",
 } as const;
 export type PublicRoute = keyof typeof publicRoutes;
 
@@ -37,6 +38,7 @@ const labelKey: Record<PublicRoute, UiStringKey> = {
   contact: "nav.contact",
   prayer: "nav.prayer",
   gallery: "nav.gallery",
+  membership: "nav.membership",
 };
 export const routeLabel = (locale: Locale, route: PublicRoute) => t(labelKey[route], locale);
 

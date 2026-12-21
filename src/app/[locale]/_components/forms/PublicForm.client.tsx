@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { Button, CheckboxField, Notice, SelectField, TextField } from "@/design-system/components";
+import { Heading } from "@/design-system/primitives";
 import { initialFormState, type PublicFormState } from "./form-state";
 import styles from "./public-form.module.css";
 
@@ -17,6 +18,7 @@ export type FieldSpec =
   | { kind: "text" | "email" | "tel"; name: string; label: string; hint?: string; required?: boolean; maxLength: number; autoComplete?: string; lang?: string }
   | { kind: "textarea"; name: string; label: string; hint?: string; required?: boolean; maxLength: number; rows?: number }
   | { kind: "checkbox"; name: string; label: string; hint?: string; required?: boolean }
+  | { kind: "heading"; label: string; text?: string }
   | { kind: "select"; name: string; label: string; hint?: string; options: { value: string; label: string }[]; defaultValue: string };
 
 export interface FormLabels {
@@ -81,7 +83,15 @@ export function PublicForm({
           <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
         </div>
         {fields.map((f) => {
-          const fid = `${id}-${f.name}`;
+          const fid = f.kind === "heading" ? "" : `${id}-${f.name}`;
+          if (f.kind === "heading") {
+            return (
+              <div key={`h-${f.label}`} className={styles.sectionHead}>
+                <Heading level={2} styleAs="h3">{f.label}</Heading>
+                {f.text ? <p className={styles.intro}>{f.text}</p> : null}
+              </div>
+            );
+          }
           if (f.kind === "checkbox") {
             return <CheckboxField key={f.name} id={fid} name={f.name} label={f.label} hint={f.hint} required={f.required} error={fieldError(f.name)} />;
           }

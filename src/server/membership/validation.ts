@@ -65,6 +65,11 @@ export function parseDate(raw: string, opts: { partial?: boolean; now?: Date } =
   return iso;
 }
 
+export function displayDate(d: PartialDate): string {
+  const [y, m, day] = d.split("-");
+  return day ? `${day}/${m}/${y}` : m ? `${m}/${y}` : (y ?? "");
+}
+
 /** Month and day of a full date, or null (partial dates have no birthday). */
 export function monthDay(date: PartialDate): { month: number; day: number } | null {
   const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(date);

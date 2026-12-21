@@ -1,7 +1,7 @@
 # Tamil content approval record
 
 **Generated from** `src/content/ui-strings.ts`, `src/content/schedule.ts`, `src/content/seo.ts` and `src/content/tamil-approvals.ts` by `node scripts/tamil-review.ts`. Do not edit by hand; `npm run verify` fails if this file is out of date.
-**Approved by the owner on 2026-11-01** (22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings) **and on 2026-12-10** (8 R4 D9 set-password strings). 227 of 231 items approved; 4 still awaiting review. Times, days and NECK were confirmed at Gate 0.
+**Approved by the owner on 2026-11-01** (22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings) **and on 2026-12-10** (8 R4 D9 set-password strings). 227 of 265 items approved; 38 still awaiting review. Times, days and NECK were confirmed at Gate 0.
 
 Owner-supplied Tamil is approved content and is reproduced exactly as supplied. Do not rephrase, re-spell or "correct" it; a unit test compares every character. Any change needs new owner approval. The language names தமிழ் and English were confirmed at Gate 0 and are not listed.
 
@@ -108,6 +108,40 @@ Owner-supplied Tamil is approved content and is reproduced exactly as supplied. 
 | form.failed | Your message could not be sent. Please try again. | உங்கள் செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
 | form.honeypot | Leave this field empty | இந்தப் புலத்தை காலியாக விடவும் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — | Hidden from people and screen readers; catches automated spam. | Approved (`confirmed`) |
 | form.privacyLink | How we use your details | உங்கள் விவரங்களை நாங்கள் எவ்வாறு பயன்படுத்துகிறோம் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| nav.membership | Membership | உறுப்பினர் விண்ணப்பம் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.title | Membership application | சபை உறுப்பினர் விண்ணப்பம் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.lead | Use this form to apply for membership of New Life Tamil AG Church, Kuwait, for yourself and your family. Our church team will read it and contact you. | குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபையின் உறுப்பினராக, உங்களுக்கும் உங்கள் குடும்பத்தினருக்கும் விண்ணப்பிக்க இந்தப் படிவத்தைப் பயன்படுத்துங்கள். எங்கள் சபைக் குழு இதை வாசித்து உங்களைத் தொடர்புகொள்ளும். | — | — |  | Awaiting church review (`draft-review`) |
+| membership.dateHint | Write the date as DD/MM/YYYY. | தேதியை நாள்/மாதம்/ஆண்டு (DD/MM/YYYY) என்று எழுதுங்கள். | — | — |  | Awaiting church review (`draft-review`) |
+| membership.eventDateHint | Write DD/MM/YYYY. If you do not remember the day, write the month and year (MM/YYYY) or only the year. | நாள்/மாதம்/ஆண்டு (DD/MM/YYYY) என்று எழுதுங்கள். நாள் நினைவில் இல்லையெனில் மாதம்/ஆண்டு (MM/YYYY) அல்லது ஆண்டு மட்டும் எழுதலாம். | — | — |  | Awaiting church review (`draft-review`) |
+| membership.section.you | About you | உங்களைப் பற்றி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.section.spouse | Wife or husband (only if married) | மனைவி / கணவர் (திருமணமானவர் எனில் மட்டும்) | — | — |  | Awaiting church review (`draft-review`) |
+| membership.section.children | Children (up to 6) | பிள்ளைகள் (அதிகபட்சம் 6) | — | — |  | Awaiting church review (`draft-review`) |
+| membership.section.declaration | Declaration | உறுதிமொழி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.child | Child {n} | பிள்ளை {n} | — | — |  | Awaiting church review (`draft-review`) |
+| membership.choose | Select | தேர்ந்தெடுக்கவும் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.name | Name | பெயர் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.gender | Gender | பாலினம் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.gender.male | Male | ஆண் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.gender.female | Female | பெண் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.marital | Marital status | திருமண நிலை | — | — |  | Awaiting church review (`draft-review`) |
+| membership.marital.married | Married | திருமணமானவர் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.marital.single | Single | திருமணமாகாதவர் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.homeAddress | Home address (in your home country) | வீட்டு முகவரி (உங்கள் சொந்த நாட்டில்) | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.homeAddressHint | Your permanent address in your native country. | உங்கள் சொந்த நாட்டிலுள்ள நிரந்தர முகவரி. | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.kuwaitResidence | Where you live in Kuwait | குவைத்தில் நீங்கள் வசிக்கும் இடம் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.kuwaitResidenceHint | The area or town. | பகுதி அல்லது நகரம். | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.phoneHome | Home phone | வீட்டுத் தொலைபேசி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.phoneMobile | Mobile phone | கைப்பேசி எண் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.email | Email address | மின்னஞ்சல் முகவரி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.birth | Date of birth | பிறந்த தேதி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.salvation | Salvation date | இரட்சிப்பு பெற்ற தேதி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.baptized | Baptized date | ஞானஸ்நானம் பெற்ற தேதி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.holySpirit | Holy Spirit received date | பரிசுத்த ஆவியைப் பெற்ற தேதி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.marriage | Marriage date | திருமண தேதி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.consent | I confirm that these details are true. I apply for membership of New Life Tamil AG Church, Kuwait for myself and the family members listed here. I agree that the Church Admin and the Membership Team may read and keep these details, including birth dates, to care for our church family and to remember birthdays. | இந்த விவரங்கள் உண்மையானவை என்று உறுதிப்படுத்துகிறேன். எனக்காகவும் இங்கு குறிப்பிட்டுள்ள என் குடும்ப உறுப்பினர்களுக்காகவும் குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபையின் உறுப்பினராக விண்ணப்பிக்கிறேன். சபைக் குடும்பத்தைக் கவனித்துக்கொள்ளவும் பிறந்தநாட்களை நினைவில் கொள்ளவும், பிறந்த தேதிகள் உட்பட இந்த விவரங்களை சபை நிர்வாகியும் உறுப்பினர் குழுவும் வாசிக்கவும் வைத்திருக்கவும் சம்மதிக்கிறேன். | — | — | Declaration and consent, version m-2026-12 (replaces the signature on the paper form). Needs careful review. | Awaiting church review (`draft-review`) |
+| membership.submit | Send application | விண்ணப்பத்தை அனுப்பு | — | — |  | Awaiting church review (`draft-review`) |
+| membership.received | Thank you. Your application has been received. Our church team will contact you. | நன்றி. உங்கள் விண்ணப்பம் கிடைத்தது. எங்கள் சபைக் குழு உங்களைத் தொடர்புகொள்ளும். | — | — |  | Awaiting church review (`draft-review`) |
+| form.error.date | Enter a valid date, for example 21/12/2026. | சரியான தேதியை உள்ளிடவும், எடுத்துக்காட்டு: 21/12/2026. | — | — |  | Awaiting church review (`draft-review`) |
 | prayer.title | Prayer request | ஜெப விண்ணப்பம் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
 | prayer.lead | Share what you would like us to pray for. Your request is read only by the Church Admin and the church's prayer team, and is never published. | நாங்கள் எதற்காக ஜெபிக்க வேண்டும் என்பதைப் பகிருங்கள். உங்கள் விண்ணப்பத்தை சபை நிர்வாகியும் சபையின் ஜெபக் குழுவும் மட்டுமே வாசிப்பார்கள்; அது ஒருபோதும் வெளியிடப்படாது. | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
 | prayer.field.body | Your prayer request | உங்கள் ஜெப விண்ணப்பம் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
