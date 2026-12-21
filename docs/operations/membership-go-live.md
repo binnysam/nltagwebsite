@@ -3,7 +3,7 @@
 Status: prepared 21 Dec 2026. The form is merged but **off** in production (`/ta/membership` and `/en/membership` are 404). Nothing below is done until the owner ticks it. Names only; never paste values into chat.
 
 ## A. Before anything (owner decisions, no hPanel)
-- [ ] **Tamil approved.** The 46 membership strings (`membership.*`, `nav.membership`, `form.error.date`) are Claude drafts: list in `docs/content/tamil-content-review.md` (section "pending"). Reply with approval or corrections; Claude then moves them to approved (`membershipApprovedTamil`) in a PR.
+- [x] **Tamil approved** (owner, 21 Dec 2026, "Approve all as is"): the 46 membership strings are now `membershipApprovedTamil`. The Tamil privacy section below is a separate text and still needs approval.
 - [ ] **Privacy wording.** English approved 21 Dec. Tamil in `docs/content/privacy-membership-addition-DRAFT.md` needs approval. Paste the section into the `privacy` page (Admin → Pages), English first; Tamil only once approved. The page must say it **before** real applications arrive.
 - [ ] **Who gets the Membership Team role** (names and the email each will sign in with). They need an account and must set up two-factor.
 
