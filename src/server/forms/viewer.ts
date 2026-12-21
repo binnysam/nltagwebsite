@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { accountsEnabled } from "../accounts-gate";
 import { getPrincipal } from "../auth/session";
 import type { Principal } from "../policy/permissions";
+import { membershipMode } from "../membership/mode";
 import { formsMode } from "./mode";
 
 const VISITOR: Principal = { kind: "visitor" };
@@ -14,7 +15,7 @@ const VISITOR: Principal = { kind: "visitor" };
  * staff-only mode refuses (fail closed). Roles and two-factor are read from the database per request.
  */
 export async function formsViewer(h?: Headers): Promise<Principal> {
-  if (formsMode() !== "staff" || !accountsEnabled()) return VISITOR;
+  if ((formsMode() !== "staff" && membershipMode() !== "staff") || !accountsEnabled()) return VISITOR;
   try {
     return await getPrincipal(h ?? (await headers()));
   } catch {

@@ -4,6 +4,7 @@ import { t, type Locale } from "@/content/ui-strings";
 import { churchName } from "@/content/church";
 import { loadMenuPages } from "@/server/cms/public-site";
 import { formsOpenToEveryone } from "@/server/forms/mode";
+import { membershipMode } from "@/server/membership/mode";
 import { footerNav, headerNav, href, type PublicRoute } from "./site";
 import styles from "../public.module.css";
 
@@ -26,7 +27,7 @@ export async function PublicShell({
         cta={cta ?? { href: href(locale, "worshipTimes"), label: t("cta.joinFriday", locale) }}
       />
       <main id="main">{children}</main>
-      <SiteFooter locale={locale} name={churchName} navItems={footerNav(locale, pages, formsOpenToEveryone() ? ["prayer", "gallery"] : [])} note={t("schedule.timezone", locale)} />
+      <SiteFooter locale={locale} name={churchName} navItems={footerNav(locale, pages, [...(formsOpenToEveryone() ? (["prayer", "gallery"] as const) : []), ...(membershipMode() === "public" ? (["membership"] as const) : [])])} note={t("schedule.timezone", locale)} />
     </div>
   );
 }

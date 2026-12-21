@@ -10,7 +10,8 @@ import { inboxCounts } from "@/server/forms/service";
 import { redirect } from "next/navigation";
 import { titlePrefix } from "@/server/deployment/environment";
 import { requireStaffPage } from "./_lib/staff";
-import { AdminShell } from "./_components/AdminShell";
+import { newApplicationCount } from "@/server/membership/service";
+import { AdminShell, landingFor } from "./_components/AdminShell";
 import { PageHead, StatusTag, Titles, when } from "./_components/parts";
 import styles from "./admin.module.css";
 
@@ -20,10 +21,11 @@ export const metadata = { title: { absolute: `${titlePrefix()}Dashboard · NLTAG
 export default async function DashboardPage() {
   const ctx = await requireStaffPage("staff.portal");
   // Prayer Team has no CMS access: its landing page is the prayer inbox.
-  if (!can(ctx.actor.principal, "admin.access")) redirect("/admin/prayer");
+  if (!can(ctx.actor.principal, "admin.access")) redirect(landingFor(ctx));
   const now = new Date();
   const data = await dashboard(ctx, now);
   const inbox = await inboxCounts(ctx);
+  const newMembership = await newApplicationCount(ctx);
   const regular = upcomingOccurrences(schedule, now, 7);
   const nameOf = (id: string) => schedule.find((s) => s.id === id)?.name.en ?? id;
   const isAdmin = can(ctx.actor.principal, "content.publish");
@@ -41,6 +43,7 @@ export default async function DashboardPage() {
     ...(inbox.prayer !== undefined ? [{ label: "New prayer requests", value: inbox.prayer }] : []),
     ...(inbox.contact !== undefined ? [{ label: "New contact messages", value: inbox.contact }] : []),
     ...(inbox.testimony !== undefined ? [{ label: "New testimony submissions", value: inbox.testimony }] : []),
+    ...(newMembership !== undefined ? [{ label: "New membership applications", value: newMembership }] : []),
   ];
 
   return (

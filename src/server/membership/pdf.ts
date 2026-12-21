@@ -1,7 +1,8 @@
 import "server-only";
 import { join } from "node:path";
 import PDFDocument from "pdfkit";
-import { MAX_CHILDREN, type MembershipInput, type PartialDate } from "./validation";
+import { displayDate, MAX_CHILDREN, type MembershipInput } from "./validation";
+export { displayDate };
 
 /**
  * The membership application as a printable A4 PDF that follows the church's paper form
@@ -23,11 +24,6 @@ export function scriptRuns(text: string): { text: string; tamil: boolean }[] {
     runs.push({ text: part, tamil: TAMIL.test(part) });
   }
   return runs;
-}
-
-export function displayDate(d: PartialDate): string {
-  const [y, m, day] = d.split("-");
-  return day ? `${day}/${m}/${y}` : m ? `${m}/${y}` : (y ?? "");
 }
 
 const INK = "#000000"; // token-audit-ignore: print colour inside a PDF, not a website UI colour
