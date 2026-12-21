@@ -32,15 +32,27 @@ Birth dates, family and children's data are personal. Needs: a consent line and 
 4. New Tamil strings `draft-review` and owner approval.
 5. Production on only after the owner's go-ahead (`NLTAG_PUBLIC_FORMS=1`).
 
-## Decisions needed from the owner
-- **D1** Is the form for individuals and families on one form (as the paper), yes?
-- **D2** Is the checkbox declaration enough instead of a signature?
-- **D3** Which fields are required (suggest: name, gender, marital status, mobile, email, birth date, declaration)?
-- **D4** Who may read applications (Church Admin only, or also a named Membership Team)?
-- **D5** Birthdays: staff list only, or also an automatic wish email later (needs consent)?
-- **D6** Send the applicant a confirmation email?
-- **D7** Retention: how long to keep declined applications, and what happens when someone leaves?
-- **D8** Keep the home address? (the Church Family Directory plan excluded addresses; the paper form has it.)
-- Also: privacy text wording and the PDF library, and approval for the migration.
+## Owner decisions (21 Dec 2026, in chat)
+- **D1** One form for an individual and their family, as the paper form: yes.
+- **D2** The declaration checkbox replaces the signature: yes.
+- **D3** Required: name, gender, marital status, mobile, email, birth date, declaration (Claude's recommendation, accepted).
+- **D4** Readable by the Church Admin **and** a new **Membership Team** role.
+- **D5** Birthdays: staff list only (recommendation accepted). No automatic wish emails without a later approval and consent.
+- **D6** The applicant gets a confirmation email: yes (fixed text only, nothing the applicant typed is echoed).
+- **D7** Retention (owner: "you suggest and do as you recommend"): see below.
+- **D8** Home address: yes, and it means the **native-country address** (people are mostly from other countries). The form also asks for the **place of residence in Kuwait** (area, free text). Both are extra to the paper form.
+- **Approved:** the database migration (staging first; production only after a verified backup), a PDF library, and drafted privacy wording. **Not covered** by "approve all": merges (each asked in chat), any hPanel change, switching the form on in production, Tamil approval, and the two-factor rule for the new role.
 
-This supersedes the "no applications" scope of `church-family-directory.md` once approved; the Directory plan stays the long-term staff register.
+## Design decisions (Claude, for the owner to see)
+- **Own switch.** A new `NLTAG_MEMBERSHIP_FORM` (`1`; `staff` on staging only, refused in production) with the same fail-closed rules as `NLTAG_PUBLIC_FORMS`, plus `NLTAG_DATA_KEY` and `NLTAG_CHURCH_INBOX` required. Prayer, contact, testimony and gallery stay off in production: turning on membership must not open them. With the switch off nothing queries the new tables.
+- **Birthdays vs encryption.** Name, address, phones, email and all dates are encrypted (AES-256-GCM, as prayer requests). So the birthday list can be built by month, the **birth month and day only (no year, no name)** are also stored in two plain small-number columns for the applicant, spouse and each child; the year stays encrypted. The list decrypts names only for the chosen month, in the app, and opening it is audited (`membership.birthdays_viewed`).
+- **Retention.** Declined or withdrawn applications: deleted by staff after 12 months (the admin list marks them "due for deletion"). Accepted applications: kept while the person is a member; deleted on request or when they leave. Any record can be deleted by a Church Admin at once (audited, id only). The PDF emailed to the church mailbox is a copy outside the database: staff delete it from the mailbox on the same schedule, and the privacy page must say so.
+- **PDF.** `pdfkit` (MIT, pure JavaScript, `npm audit` clean) with Noto Sans Tamil and Noto Sans, both SIL OFL, converted from the repo's woff2 files to TTF (pdfkit cannot subset woff2). A spike on 21 Dec 2026 rendered Tamil conjuncts and vowel signs correctly; Latin punctuation needs the Latin font, so text is split into Tamil and Latin runs. The header is transcribed from the paper form and must be confirmed by the owner; the AG logo is **not** reproduced unless the church supplies the file.
+- **Two-factor for the Membership Team role.** Recommended **mandatory**, as for Church Admins, because the role can read addresses and children's birth dates. Owner to confirm.
+- **Staged PRs:** (1) this plan and the recorded decisions; (2) migration `0005_membership` (additive only: tables and the Membership Team role value), permissions, service, validation, PDF and mail attachment, tests; (3) public page, admin list/detail/print and birthday list; (4) Tamil strings (`draft-review`) and privacy wording.
+
+## Still needed from the owner
+1. Mandatory two-factor for Membership Team: yes or no?
+2. Confirm the PDF header: "NEW LIFE TAMIL ASSEMBLIES OF GOD CHURCH, KUWAIT", "Southern District Council of the South India Assemblies of God", "(Registration No. 2701 of August 17, 1951, Bombay - Under the Societies Act of 1860)". This differs from the website's legal name; which is correct for the PDF?
+3. The retention rule above.
+4. For production later: `NLTAG_DATA_KEY` (generate with `openssl rand -hex 32`, keep a copy somewhere safe: losing it loses the data), `NLTAG_CHURCH_INBOX` (the church mailbox address), `NLTAG_MEMBERSHIP_FORM=1`. Names only here; values are set by you in hPanel.
