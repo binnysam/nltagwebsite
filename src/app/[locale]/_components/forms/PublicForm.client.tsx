@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef } from "react";
-import { Button, CheckboxField, Notice, SelectField, TextField } from "@/design-system/components";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { Button, CheckboxField, DateField, Notice, SelectField, TextField, type DateFieldLabels } from "@/design-system/components";
 import { Heading } from "@/design-system/primitives";
 import { initialFormState, type PublicFormState } from "./form-state";
 import styles from "./public-form.module.css";
@@ -14,12 +14,23 @@ import styles from "./public-form.module.css";
  * one that counts; the browser's `required` and `maxLength` are conveniences.
  * Every visible string arrives already in the page language (`labels`, `errorText`).
  */
-export type FieldSpec =
+/** Show a field (or section) only while another select has this value, e.g. the spouse and children when "Married". */
+export interface ShowWhen { field: string; equals: string }
+
+export type LeafField =
   | { kind: "text" | "email" | "tel"; name: string; label: string; hint?: string; required?: boolean; maxLength: number; autoComplete?: string; lang?: string }
   | { kind: "textarea"; name: string; label: string; hint?: string; required?: boolean; maxLength: number; rows?: number }
   | { kind: "checkbox"; name: string; label: string; hint?: string; required?: boolean }
-  | { kind: "heading"; label: string; text?: string }
+  | { kind: "date"; name: string; label: string; hint?: string; required?: boolean; autoComplete?: string; partial?: boolean; labels: DateFieldLabels }
   | { kind: "select"; name: string; label: string; hint?: string; options: { value: string; label: string }[]; defaultValue: string };
+
+export type FieldSpec =
+  | (LeafField & { showWhen?: ShowWhen })
+  | { kind: "heading"; label: string; text?: string; showWhen?: ShowWhen }
+  | {
+      /** Repeated group (the children): submitted as `<name><n>` for each field, n = 1, 2, … in the order shown. */
+      kind: "repeat"; max: number; itemLabel: string; addFirst: string; addMore: string; remove: string; fields: LeafField[]; showWhen?: ShowWhen;
+    };
 
 export interface FormLabels {
   submit: string;
@@ -56,6 +67,29 @@ export function PublicForm({
     if (state.seq > 0) resultRef.current?.focus();
   }, [state.seq]);
 
+  // Values of the selects other fields depend on (kept as the user changes them).
+  const [watched, setWatched] = useState<Record<string, string>>(() => {
+    const init: Record<string, string> = {};
+    for (const f of fields) {
+      if (f.showWhen) init[f.showWhen.field] = state.values[f.showWhen.field] ?? "";
+      if (f.kind === "select") init[f.name] ??= state.values[f.name] ?? f.defaultValue;
+    }
+    return init;
+  });
+  // Repeated groups: stable ids so removing one keeps the others' typed text; names follow the order shown.
+  const [rows, setRows] = useState<Record<string, number[]>>(() => {
+    const init: Record<string, number[]> = {};
+    for (const f of fields) {
+      if (f.kind !== "repeat") continue;
+      let n = 1;
+      for (let i = 1; i <= f.max; i++) if (f.fields.some((lf) => state.values[`${lf.name}${i}`])) n = i;
+      init[f.itemLabel] = Array.from({ length: n }, (_, i) => i);
+    }
+    return init;
+  });
+  const nextId = useRef(100);
+  const shown = (f: { showWhen?: ShowWhen }) => !f.showWhen || watched[f.showWhen.field] === f.showWhen.equals;
+
   const fieldError = (name: string) => (state.errors[name] ? errorText[state.errors[name]!] ?? errorText["form.errorRequired"] : undefined);
   const value = (name: string) => state.values[name];
   const problem =
@@ -65,6 +99,38 @@ export function PublicForm({
     : state.status === "unavailable" ? labels.unavailable
     : state.status === "failed" ? labels.failed
     : null;
+
+  const renderLeaf = (f: LeafField, keySuffix = "", keyBase = f.name) => {
+    const fid = `${id}-${f.name}`;
+    const key = `${keyBase}${keySuffix && `~${keySuffix}`}`;
+    if (f.kind === "checkbox") {
+      return <CheckboxField key={key} id={fid} name={f.name} label={f.label} hint={f.hint} required={f.required} error={fieldError(f.name)} />;
+    }
+    if (f.kind === "select") {
+      return (
+        <SelectField
+          key={key} id={fid} name={f.name} label={f.label} hint={f.hint} options={f.options}
+          defaultValue={value(f.name) ?? f.defaultValue} error={fieldError(f.name)}
+          onChange={(e) => setWatched((w) => ({ ...w, [f.name]: e.target.value }))}
+        />
+      );
+    }
+    if (f.kind === "date") {
+      return (
+        <DateField
+          key={key} id={fid} name={f.name} label={f.label} hint={f.hint} error={fieldError(f.name)} required={f.required}
+          requirementText={f.required ? labels.required : labels.optional} defaultValue={value(f.name) ?? ""}
+          autoComplete={f.autoComplete} locale={locale} labels={f.labels} partial={f.partial}
+        />
+      );
+    }
+    const common = {
+      id: fid, name: f.name, label: f.label, hint: f.hint, error: fieldError(f.name), required: f.required,
+      requirementText: f.required ? labels.required : labels.optional, maxLength: f.maxLength, defaultValue: value(f.name) ?? "",
+    };
+    if (f.kind === "textarea") return <TextField key={key} {...common} multiline rows={f.rows ?? 6} />;
+    return <TextField key={key} {...common} type={f.kind} autoComplete={f.autoComplete} lang={f.lang} />;
+  };
 
   return (
     <div className={styles.wrap}>
@@ -83,7 +149,7 @@ export function PublicForm({
           <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
         </div>
         {fields.map((f) => {
-          const fid = f.kind === "heading" ? "" : `${id}-${f.name}`;
+          if (!shown(f)) return null;
           if (f.kind === "heading") {
             return (
               <div key={`h-${f.label}`} className={styles.sectionHead}>
@@ -92,18 +158,29 @@ export function PublicForm({
               </div>
             );
           }
-          if (f.kind === "checkbox") {
-            return <CheckboxField key={f.name} id={fid} name={f.name} label={f.label} hint={f.hint} required={f.required} error={fieldError(f.name)} />;
+          if (f.kind === "repeat") {
+            const list = rows[f.itemLabel] ?? [];
+            const setList = (next: number[]) => setRows({ ...rows, [f.itemLabel]: next });
+            return (
+              <div key={`r-${f.itemLabel}`} className={styles.repeat}>
+                {list.map((rid, idx) => (
+                  <fieldset key={rid} className={styles.item}>
+                    <legend className={styles.itemTitle}>{f.itemLabel.replace("{n}", String(idx + 1))}</legend>
+                    {f.fields.map((lf) => renderLeaf({ ...lf, name: `${lf.name}${idx + 1}` }, `${rid}`, lf.name))}
+                    <div className={styles.itemActions}>
+                      <Button variant="tertiary" compact onClick={() => setList(list.filter((x) => x !== rid))}>{`${f.remove} (${f.itemLabel.replace("{n}", String(idx + 1))})`}</Button>
+                    </div>
+                  </fieldset>
+                ))}
+                {list.length < f.max ? (
+                  <div className={styles.actions}>
+                    <Button variant="secondary" onClick={() => setList([...list, nextId.current++])}>{list.length === 0 ? f.addFirst : f.addMore}</Button>
+                  </div>
+                ) : null}
+              </div>
+            );
           }
-          if (f.kind === "select") {
-            return <SelectField key={f.name} id={fid} name={f.name} label={f.label} hint={f.hint} options={f.options} defaultValue={value(f.name) ?? f.defaultValue} error={fieldError(f.name)} />;
-          }
-          const common = {
-            id: fid, name: f.name, label: f.label, hint: f.hint, error: fieldError(f.name), required: f.required,
-            requirementText: f.required ? labels.required : labels.optional, maxLength: f.maxLength, defaultValue: value(f.name) ?? "",
-          };
-          if (f.kind === "textarea") return <TextField key={f.name} {...common} multiline rows={f.rows ?? 6} />;
-          return <TextField key={f.name} {...common} type={f.kind} autoComplete={f.autoComplete} lang={f.lang} />;
+          return renderLeaf(f);
         })}
         <p className={styles.privacy}><Link href={`/${locale}/privacy`}>{labels.privacyLink}</Link></p>
         <div className={styles.actions}>
