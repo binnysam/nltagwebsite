@@ -164,13 +164,13 @@ export function PublicForm({
             return (
               <div key={`r-${f.itemLabel}`} className={styles.repeat}>
                 {list.map((rid, idx) => (
-                  <fieldset key={rid} className={styles.item}>
-                    <legend className={styles.itemTitle}>{f.itemLabel.replace("{n}", String(idx + 1))}</legend>
+                  <div key={rid} role="group" aria-labelledby={`${id}-item-${rid}`} className={styles.item}>
+                    <p id={`${id}-item-${rid}`} className={styles.itemTitle}>{f.itemLabel.replace("{n}", String(idx + 1))}</p>
                     {f.fields.map((lf) => renderLeaf({ ...lf, name: `${lf.name}${idx + 1}` }, `${rid}`, lf.name))}
                     <div className={styles.itemActions}>
                       <Button variant="tertiary" compact onClick={() => setList(list.filter((x) => x !== rid))}>{`${f.remove} (${f.itemLabel.replace("{n}", String(idx + 1))})`}</Button>
                     </div>
-                  </fieldset>
+                  </div>
                 ))}
                 {list.length < f.max ? (
                   <div className={styles.actions}>
