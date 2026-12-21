@@ -8,6 +8,7 @@ import { log } from "../security/log";
 import { audit } from "../services/audit";
 import { can, type Permission, type Principal } from "../policy/permissions";
 import { formsConfigured, formsOpenTo } from "./mode";
+import { membershipConfigured, membershipOpenTo } from "../membership/mode";
 import { CmsError, createItem, recordTestimonyPermission, type Ctx } from "../cms/service";
 import { parseContentForm } from "../cms/schemas";
 import { AuthzError } from "../auth/session";
@@ -39,6 +40,8 @@ export function publicFormsEnabled(env: Record<string, string | undefined> = pro
 }
 /** May this viewer use this form now? Visitors are `{ kind: "visitor" }`; fail closed. */
 export function formAvailable(form: FormName, viewer: Principal, env: Record<string, string | undefined> = process.env): boolean {
+  // Membership has its own switch (NLTAG_MEMBERSHIP_FORM) and also needs the data key and the church inbox.
+  if (form === "membership") return membershipOpenTo(viewer, env) && dataKeyConfigured(env) && (env.NLTAG_CHURCH_INBOX ?? "").trim() !== "";
   if (!formsOpenTo(viewer, env)) return false;
   return form === "prayer" ? dataKeyConfigured(env) : true;
 }
@@ -55,10 +58,10 @@ const RECEIVED: SubmitResult = { kind: "received" };
 const VISITOR: Principal = { kind: "visitor" };
 
 /** Steps shared by every form: availability, honeypot, token, validation, ceilings, duplicates. */
-async function gate(form: FormName, f: FormData, now: number, viewer: Principal): Promise<SubmitResult | null> {
+export async function gate(form: FormName, f: FormData, now: number, viewer: Principal): Promise<SubmitResult | null> {
   if (!formAvailable(form, viewer)) {
     // Staff-only mode: someone who may not use the form (e.g. a direct POST) is refused and audited.
-    if (formsConfigured()) {
+    if (form === "membership" ? membershipConfigured() : formsConfigured()) {
       await audit({ actorUserId: viewer.kind === "user" ? viewer.userId : null, action: "form.refused", outcome: "DENIED", entity: form, reason: "not-open" });
     }
     return { kind: "unavailable" };

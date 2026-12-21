@@ -65,7 +65,7 @@ describe("Bible placeholder", () => {
     const v = placeholderVerse("ta");
     expect(v.isPlaceholder).toBe(true);
     expect(v.text.en).toBe(uiStrings["verse.placeholderText"].en);
-    expect(v.translation).toEqual({ ta: "BSI Tamil (edition to confirm)", en: "NKJV" });
+    expect(v.translation).toEqual({ ta: "BSI Tamil O.V. (New Ortho)", en: "NKJV" });
   });
 });
 

@@ -1,7 +1,7 @@
 # Tamil content approval record
 
 **Generated from** `src/content/ui-strings.ts`, `src/content/schedule.ts`, `src/content/seo.ts` and `src/content/tamil-approvals.ts` by `node scripts/tamil-review.ts`. Do not edit by hand; `npm run verify` fails if this file is out of date.
-**Approved by the owner on 2026-11-01** (22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions). 163 of 231 items approved; 68 still awaiting review. Times, days and NECK were confirmed at Gate 0.
+**Approved by the owner on 2026-11-01** (22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings) **and on 2026-12-10** (8 R4 D9 set-password strings). 227 of 265 items approved; 38 still awaiting review. Times, days and NECK were confirmed at Gate 0.
 
 Owner-supplied Tamil is approved content and is reproduced exactly as supplied. Do not rephrase, re-spell or "correct" it; a unit test compares every character. Any change needs new owner approval. The language names தமிழ் and English were confirmed at Gate 0 and are not listed.
 
@@ -85,62 +85,96 @@ Owner-supplied Tamil is approved content and is reproduced exactly as supplied. 
 | pagination.previous | Previous page | முந்தைய பக்கம் | Approved 2026-11-09 (website Phase A) | — |  | Approved (`confirmed`) |
 | pagination.next | Next page | அடுத்த பக்கம் | Approved 2026-11-09 (website Phase A) | — |  | Approved (`confirmed`) |
 | pagination.status | Page {page} of {total} | பக்கம் {page} / {total} | Approved 2026-11-09 (website Phase A) | — | {page} and {total} are numbers, e.g. Page 2 of 5. | Approved (`confirmed`) |
-| nav.prayer | Prayer requests | ஜெப விண்ணப்பங்கள் | — | — | Footer and page link to the prayer request form. | Awaiting church review (`draft-review`) |
-| nav.gallery | Gallery | படத்தொகுப்பு | — | — | Footer link and page heading for the photo gallery. | Awaiting church review (`draft-review`) |
-| form.field.yourName | Your name | உங்கள் பெயர் | — | — |  | Awaiting church review (`draft-review`) |
-| form.field.nameHint | Leave blank to stay anonymous. | பெயர் குறிப்பிட விரும்பவில்லை என்றால் காலியாக விடவும். | — | — |  | Awaiting church review (`draft-review`) |
-| form.field.contact | Email or phone | மின்னஞ்சல் அல்லது தொலைபேசி எண் | — | — |  | Awaiting church review (`draft-review`) |
-| form.field.phone | Phone | தொலைபேசி எண் | — | — |  | Awaiting church review (`draft-review`) |
-| form.field.subject | Subject | பொருள் | — | — |  | Awaiting church review (`draft-review`) |
-| form.field.message | Message | செய்தி | — | — |  | Awaiting church review (`draft-review`) |
-| form.error.tooLong | This is too long. | இது மிக நீளமாக உள்ளது. | — | — |  | Awaiting church review (`draft-review`) |
-| form.error.tooShort | Please write a little more. | இன்னும் சற்று விரிவாக எழுதவும். | — | — |  | Awaiting church review (`draft-review`) |
-| form.error.email | Enter a valid email address. | சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும். | — | — |  | Awaiting church review (`draft-review`) |
-| form.error.contact | Enter a valid email address or phone number. | சரியான மின்னஞ்சல் முகவரி அல்லது தொலைபேசி எண்ணை உள்ளிடவும். | — | — |  | Awaiting church review (`draft-review`) |
-| form.error.phone | Enter a valid phone number. | சரியான தொலைபேசி எண்ணை உள்ளிடவும். | — | — |  | Awaiting church review (`draft-review`) |
-| form.error.links | Please include no more than two links. | இரண்டுக்கு மேற்பட்ட இணைப்புகளைச் சேர்க்க வேண்டாம். | — | — |  | Awaiting church review (`draft-review`) |
-| form.error.html | Please remove the < and > characters. | < மற்றும் > குறிகளை நீக்கவும். | — | — |  | Awaiting church review (`draft-review`) |
-| form.error.consent | Please tick this box to continue. | தொடர இந்தப் பெட்டியைத் தேர்வு செய்யவும். | — | — |  | Awaiting church review (`draft-review`) |
-| form.error.summary | Please correct the fields marked below. Nothing was sent. | கீழே குறிக்கப்பட்ட புலங்களைச் சரிசெய்யவும். எதுவும் அனுப்பப்படவில்லை. | — | — |  | Awaiting church review (`draft-review`) |
-| form.busy | Many messages are arriving right now. Please try again later. | தற்போது அதிகமான செய்திகள் வருகின்றன. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும். | — | — |  | Awaiting church review (`draft-review`) |
-| form.expired | This form was open for a long time. Please send it again. | இந்தப் படிவம் நீண்ட நேரம் திறந்திருந்தது. மீண்டும் அனுப்பவும். | — | — |  | Awaiting church review (`draft-review`) |
-| form.unavailable | This form is not available yet. | இந்தப் படிவம் இன்னும் கிடைக்கவில்லை. | — | — |  | Awaiting church review (`draft-review`) |
-| form.failed | Your message could not be sent. Please try again. | உங்கள் செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும். | — | — |  | Awaiting church review (`draft-review`) |
-| form.honeypot | Leave this field empty | இந்தப் புலத்தை காலியாக விடவும் | — | — | Hidden from people and screen readers; catches automated spam. | Awaiting church review (`draft-review`) |
-| form.privacyLink | How we use your details | உங்கள் விவரங்களை நாங்கள் எவ்வாறு பயன்படுத்துகிறோம் | — | — |  | Awaiting church review (`draft-review`) |
-| prayer.title | Prayer request | ஜெப விண்ணப்பம் | — | — |  | Awaiting church review (`draft-review`) |
-| prayer.lead | Share what you would like us to pray for. Your request is read only by the Church Admin and the church's prayer team, and is never published. | நாங்கள் எதற்காக ஜெபிக்க வேண்டும் என்பதைப் பகிருங்கள். உங்கள் விண்ணப்பத்தை சபை நிர்வாகியும் சபையின் ஜெபக் குழுவும் மட்டுமே வாசிப்பார்கள்; அது ஒருபோதும் வெளியிடப்படாது. | — | — |  | Awaiting church review (`draft-review`) |
-| prayer.field.body | Your prayer request | உங்கள் ஜெப விண்ணப்பம் | — | — |  | Awaiting church review (`draft-review`) |
-| prayer.field.contactRequested | Please contact me | என்னைத் தொடர்பு கொள்ளவும் | — | — |  | Awaiting church review (`draft-review`) |
-| prayer.field.contactHint | Only if you would like someone from the church to contact you. | சபையிலிருந்து யாராவது உங்களைத் தொடர்பு கொள்ள விரும்பினால் மட்டும். | — | — |  | Awaiting church review (`draft-review`) |
-| prayer.consent | I agree that the Church Admin and the prayer team may read this request and keep it for up to 12 months, unless I ask for it to be deleted sooner. | சபை நிர்வாகியும் ஜெபக் குழுவும் இந்த விண்ணப்பத்தை வாசிக்கவும், நான் முன்கூட்டியே நீக்கக் கேட்காதவரை அதிகபட்சம் 12 மாதங்கள் வைத்திருக்கவும் சம்மதிக்கிறேன். | — | — | Consent text, version p-2026-12 (12-month retention proposed, D9; owner to approve). Needs careful review. | Awaiting church review (`draft-review`) |
-| prayer.submit | Send prayer request | ஜெப விண்ணப்பத்தை அனுப்பு | — | — |  | Awaiting church review (`draft-review`) |
-| prayer.received | Thank you. Your prayer request has been received. | நன்றி. உங்கள் ஜெப விண்ணப்பம் பெறப்பட்டது. | — | — |  | Awaiting church review (`draft-review`) |
-| contactForm.title | Send us a message | எங்களுக்குச் செய்தி அனுப்புங்கள் | — | — |  | Awaiting church review (`draft-review`) |
-| contactForm.privacy | We use these details only to reply to you. The church keeps them for up to 12 months after the matter is closed, and never publishes them. | உங்களுக்குப் பதிலளிக்க மட்டுமே இந்த விவரங்களைப் பயன்படுத்துகிறோம். விஷயம் முடிந்த பிறகு அதிகபட்சம் 12 மாதங்கள் சபை அவற்றை வைத்திருக்கும்; ஒருபோதும் வெளியிடாது. | — | — |  | Awaiting church review (`draft-review`) |
-| contactForm.submit | Send message | செய்தியை அனுப்பு | — | — |  | Awaiting church review (`draft-review`) |
-| contactForm.received | Thank you. Your message has been sent to the church. | நன்றி. உங்கள் செய்தி சபைக்கு அனுப்பப்பட்டது. | — | — |  | Awaiting church review (`draft-review`) |
-| testimonyForm.title | Share your testimony | உங்கள் சாட்சியைப் பகிருங்கள் | — | — |  | Awaiting church review (`draft-review`) |
-| testimonyForm.lead | Tell us what God has done. The church reads every testimony before anything is published. | தேவன் செய்ததைப் பகிருங்கள். எதுவும் வெளியிடப்படுவதற்கு முன் ஒவ்வொரு சாட்சியையும் சபை வாசிக்கும். | — | — |  | Awaiting church review (`draft-review`) |
-| testimonyForm.field.title | Title | தலைப்பு | — | — |  | Awaiting church review (`draft-review`) |
-| testimonyForm.field.body | Your testimony | உங்கள் சாட்சி | — | — |  | Awaiting church review (`draft-review`) |
-| testimonyForm.field.display | Show my name as | என் பெயரை இப்படிக் காட்டவும் | — | — |  | Awaiting church review (`draft-review`) |
-| testimonyForm.display.full | Full name | முழுப் பெயர் | — | — |  | Awaiting church review (`draft-review`) |
-| testimonyForm.display.first | First name only | முதல் பெயர் மட்டும் | — | — |  | Awaiting church review (`draft-review`) |
-| testimonyForm.display.anonymous | Anonymous (no name) | பெயர் இல்லாமல் | — | — |  | Awaiting church review (`draft-review`) |
-| testimonyForm.field.contactHint | Private. Only if the church needs to ask you something; never published. | தனிப்பட்டது. சபை உங்களிடம் ஏதாவது கேட்க வேண்டியிருந்தால் மட்டும்; ஒருபோதும் வெளியிடப்படாது. | — | — |  | Awaiting church review (`draft-review`) |
-| testimonyForm.consentPublish | I agree that the church may publish this testimony, edited for length and clarity, with the name I chose. I can ask for it to be removed at any time. | நான் தேர்ந்தெடுத்த பெயருடன், நீளம் மற்றும் தெளிவுக்காகத் திருத்தப்பட்டு, இந்தச் சாட்சியைச் சபை வெளியிடச் சம்மதிக்கிறேன். இதை வெளியீட்டிலிருந்து நீக்கும்படி நான் எப்போது வேண்டுமானாலும் கேட்கலாம். | — | — | Consent text, version t-2026-12. Needs careful review. | Awaiting church review (`draft-review`) |
-| testimonyForm.consentOthers | I have not included private details about other people without their permission. | மற்றவர்களின் அனுமதி இல்லாமல் அவர்களைப் பற்றிய தனிப்பட்ட விவரங்களை நான் சேர்க்கவில்லை. | — | — | Consent text, version t-2026-12 (wording unchanged). Needs careful review. | Awaiting church review (`draft-review`) |
-| testimonyForm.submit | Send testimony | சாட்சியை அனுப்பு | — | — |  | Awaiting church review (`draft-review`) |
-| testimonyForm.received | Thank you. The church will read your testimony before anything is published. | நன்றி. எதுவும் வெளியிடப்படுவதற்கு முன் சபை உங்கள் சாட்சியை வாசிக்கும். | — | — |  | Awaiting church review (`draft-review`) |
-| gallery.lead | Photos from church life, published with permission. | அனுமதியுடன் வெளியிடப்பட்ட சபை வாழ்க்கையின் படங்கள். | — | — |  | Awaiting church review (`draft-review`) |
-| gallery.empty | Photos will appear here soon. | படங்கள் விரைவில் இங்கே இடம்பெறும். | — | — |  | Awaiting church review (`draft-review`) |
-| video.play | Play video | காணொளியை இயக்கு | — | — |  | Awaiting church review (`draft-review`) |
-| video.notice | Plays from YouTube. Nothing loads from YouTube until you press play. | YouTube-இலிருந்து இயங்கும். நீங்கள் இயக்கும் வரை YouTube-இலிருந்து எதுவும் ஏற்றப்படாது. | — | — |  | Awaiting church review (`draft-review`) |
-| map.placeholder | A map and directions will be added once the church's location is confirmed. | சபையின் இடம் உறுதிசெய்யப்பட்டதும் வரைபடமும் வழிகாட்டுதலும் சேர்க்கப்படும். | — | — |  | Awaiting church review (`draft-review`) |
-| error.title | Something went wrong | ஏதோ தவறு நடந்தது | — | — |  | Awaiting church review (`draft-review`) |
-| error.body | This page could not be shown. Please try again. | இந்தப் பக்கத்தைக் காட்ட முடியவில்லை. மீண்டும் முயற்சிக்கவும். | — | — |  | Awaiting church review (`draft-review`) |
-| error.retry | Try again | மீண்டும் முயற்சிக்கவும் | — | — |  | Awaiting church review (`draft-review`) |
+| nav.prayer | Prayer requests | ஜெப விண்ணப்பங்கள் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — | Footer and page link to the prayer request form. | Approved (`confirmed`) |
+| nav.gallery | Gallery | படத்தொகுப்பு | Approved 2026-12-10 (forms, gallery, video, map, error page) | — | Footer link and page heading for the photo gallery. | Approved (`confirmed`) |
+| form.field.yourName | Your name | உங்கள் பெயர் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.field.nameHint | Leave blank to stay anonymous. | பெயர் குறிப்பிட விரும்பவில்லை என்றால் காலியாக விடவும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.field.contact | Email or phone | மின்னஞ்சல் அல்லது தொலைபேசி எண் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.field.phone | Phone | தொலைபேசி எண் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.field.subject | Subject | பொருள் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.field.message | Message | செய்தி | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.error.tooLong | This is too long. | இது மிக நீளமாக உள்ளது. | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.error.tooShort | Please write a little more. | இன்னும் சற்று விரிவாக எழுதவும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.error.email | Enter a valid email address. | சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.error.contact | Enter a valid email address or phone number. | சரியான மின்னஞ்சல் முகவரி அல்லது தொலைபேசி எண்ணை உள்ளிடவும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.error.phone | Enter a valid phone number. | சரியான தொலைபேசி எண்ணை உள்ளிடவும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.error.links | Please include no more than two links. | இரண்டுக்கு மேற்பட்ட இணைப்புகளைச் சேர்க்க வேண்டாம். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.error.html | Please remove the < and > characters. | < மற்றும் > குறிகளை நீக்கவும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.error.consent | Please tick this box to continue. | தொடர இந்தப் பெட்டியைத் தேர்வு செய்யவும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.error.summary | Please correct the fields marked below. Nothing was sent. | கீழே குறிக்கப்பட்ட புலங்களைச் சரிசெய்யவும். எதுவும் அனுப்பப்படவில்லை. | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.busy | Many messages are arriving right now. Please try again later. | தற்போது அதிகமான செய்திகள் வருகின்றன. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.expired | This form was open for a long time. Please send it again. | இந்தப் படிவம் நீண்ட நேரம் திறந்திருந்தது. மீண்டும் அனுப்பவும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.unavailable | This form is not available yet. | இந்தப் படிவம் இன்னும் கிடைக்கவில்லை. | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.failed | Your message could not be sent. Please try again. | உங்கள் செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| form.honeypot | Leave this field empty | இந்தப் புலத்தை காலியாக விடவும் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — | Hidden from people and screen readers; catches automated spam. | Approved (`confirmed`) |
+| form.privacyLink | How we use your details | உங்கள் விவரங்களை நாங்கள் எவ்வாறு பயன்படுத்துகிறோம் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| nav.membership | Membership | உறுப்பினர் விண்ணப்பம் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.title | Membership application | சபை உறுப்பினர் விண்ணப்பம் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.lead | Use this form to apply for membership of New Life Tamil AG Church, Kuwait, for yourself and your family. Our church team will read it and contact you. | குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபையின் உறுப்பினராக, உங்களுக்கும் உங்கள் குடும்பத்தினருக்கும் விண்ணப்பிக்க இந்தப் படிவத்தைப் பயன்படுத்துங்கள். எங்கள் சபைக் குழு இதை வாசித்து உங்களைத் தொடர்புகொள்ளும். | — | — |  | Awaiting church review (`draft-review`) |
+| membership.dateHint | Write the date as DD/MM/YYYY. | தேதியை நாள்/மாதம்/ஆண்டு (DD/MM/YYYY) என்று எழுதுங்கள். | — | — |  | Awaiting church review (`draft-review`) |
+| membership.eventDateHint | Write DD/MM/YYYY. If you do not remember the day, write the month and year (MM/YYYY) or only the year. | நாள்/மாதம்/ஆண்டு (DD/MM/YYYY) என்று எழுதுங்கள். நாள் நினைவில் இல்லையெனில் மாதம்/ஆண்டு (MM/YYYY) அல்லது ஆண்டு மட்டும் எழுதலாம். | — | — |  | Awaiting church review (`draft-review`) |
+| membership.section.you | About you | உங்களைப் பற்றி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.section.spouse | Wife or husband (only if married) | மனைவி / கணவர் (திருமணமானவர் எனில் மட்டும்) | — | — |  | Awaiting church review (`draft-review`) |
+| membership.section.children | Children (up to 6) | பிள்ளைகள் (அதிகபட்சம் 6) | — | — |  | Awaiting church review (`draft-review`) |
+| membership.section.declaration | Declaration | உறுதிமொழி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.child | Child {n} | பிள்ளை {n} | — | — |  | Awaiting church review (`draft-review`) |
+| membership.choose | Select | தேர்ந்தெடுக்கவும் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.name | Name | பெயர் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.gender | Gender | பாலினம் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.gender.male | Male | ஆண் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.gender.female | Female | பெண் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.marital | Marital status | திருமண நிலை | — | — |  | Awaiting church review (`draft-review`) |
+| membership.marital.married | Married | திருமணமானவர் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.marital.single | Single | திருமணமாகாதவர் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.homeAddress | Home address (in your home country) | வீட்டு முகவரி (உங்கள் சொந்த நாட்டில்) | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.homeAddressHint | Your permanent address in your native country. | உங்கள் சொந்த நாட்டிலுள்ள நிரந்தர முகவரி. | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.kuwaitResidence | Where you live in Kuwait | குவைத்தில் நீங்கள் வசிக்கும் இடம் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.kuwaitResidenceHint | The area or town. | பகுதி அல்லது நகரம். | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.phoneHome | Home phone | வீட்டுத் தொலைபேசி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.phoneMobile | Mobile phone | கைப்பேசி எண் | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.email | Email address | மின்னஞ்சல் முகவரி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.birth | Date of birth | பிறந்த தேதி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.salvation | Salvation date | இரட்சிப்பு பெற்ற தேதி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.baptized | Baptized date | ஞானஸ்நானம் பெற்ற தேதி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.holySpirit | Holy Spirit received date | பரிசுத்த ஆவியைப் பெற்ற தேதி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.field.marriage | Marriage date | திருமண தேதி | — | — |  | Awaiting church review (`draft-review`) |
+| membership.consent | I confirm that these details are true. I apply for membership of New Life Tamil AG Church, Kuwait for myself and the family members listed here. I agree that the Church Admin and the Membership Team may read and keep these details, including birth dates, to care for our church family and to remember birthdays. | இந்த விவரங்கள் உண்மையானவை என்று உறுதிப்படுத்துகிறேன். எனக்காகவும் இங்கு குறிப்பிட்டுள்ள என் குடும்ப உறுப்பினர்களுக்காகவும் குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபையின் உறுப்பினராக விண்ணப்பிக்கிறேன். சபைக் குடும்பத்தைக் கவனித்துக்கொள்ளவும் பிறந்தநாட்களை நினைவில் கொள்ளவும், பிறந்த தேதிகள் உட்பட இந்த விவரங்களை சபை நிர்வாகியும் உறுப்பினர் குழுவும் வாசிக்கவும் வைத்திருக்கவும் சம்மதிக்கிறேன். | — | — | Declaration and consent, version m-2026-12 (replaces the signature on the paper form). Needs careful review. | Awaiting church review (`draft-review`) |
+| membership.submit | Send application | விண்ணப்பத்தை அனுப்பு | — | — |  | Awaiting church review (`draft-review`) |
+| membership.received | Thank you. Your application has been received. Our church team will contact you. | நன்றி. உங்கள் விண்ணப்பம் கிடைத்தது. எங்கள் சபைக் குழு உங்களைத் தொடர்புகொள்ளும். | — | — |  | Awaiting church review (`draft-review`) |
+| form.error.date | Enter a valid date, for example 21/12/2026. | சரியான தேதியை உள்ளிடவும், எடுத்துக்காட்டு: 21/12/2026. | — | — |  | Awaiting church review (`draft-review`) |
+| prayer.title | Prayer request | ஜெப விண்ணப்பம் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| prayer.lead | Share what you would like us to pray for. Your request is read only by the Church Admin and the church's prayer team, and is never published. | நாங்கள் எதற்காக ஜெபிக்க வேண்டும் என்பதைப் பகிருங்கள். உங்கள் விண்ணப்பத்தை சபை நிர்வாகியும் சபையின் ஜெபக் குழுவும் மட்டுமே வாசிப்பார்கள்; அது ஒருபோதும் வெளியிடப்படாது. | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| prayer.field.body | Your prayer request | உங்கள் ஜெப விண்ணப்பம் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| prayer.field.contactRequested | Please contact me | என்னைத் தொடர்பு கொள்ளவும் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| prayer.field.contactHint | Only if you would like someone from the church to contact you. | சபையிலிருந்து யாராவது உங்களைத் தொடர்பு கொள்ள விரும்பினால் மட்டும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| prayer.consent | I agree that the Church Admin and the prayer team may read this request and keep it for up to 12 months, unless I ask for it to be deleted sooner. | சபை நிர்வாகியும் ஜெபக் குழுவும் இந்த விண்ணப்பத்தை வாசிக்கவும், நான் முன்கூட்டியே நீக்கக் கேட்காதவரை அதிகபட்சம் 12 மாதங்கள் வைத்திருக்கவும் சம்மதிக்கிறேன். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — | Consent text, version p-2026-12 (12-month retention proposed, D9; owner to approve). Needs careful review. | Approved (`confirmed`) |
+| prayer.submit | Send prayer request | ஜெப விண்ணப்பத்தை அனுப்பு | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| prayer.received | Thank you. Your prayer request has been received. | நன்றி. உங்கள் ஜெப விண்ணப்பம் பெறப்பட்டது. | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| contactForm.title | Send us a message | எங்களுக்குச் செய்தி அனுப்புங்கள் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| contactForm.privacy | We use these details only to reply to you. The church keeps them for up to 12 months after the matter is closed, and never publishes them. | உங்களுக்குப் பதிலளிக்க மட்டுமே இந்த விவரங்களைப் பயன்படுத்துகிறோம். விஷயம் முடிந்த பிறகு அதிகபட்சம் 12 மாதங்கள் சபை அவற்றை வைத்திருக்கும்; ஒருபோதும் வெளியிடாது. | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| contactForm.submit | Send message | செய்தியை அனுப்பு | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| contactForm.received | Thank you. Your message has been sent to the church. | நன்றி. உங்கள் செய்தி சபைக்கு அனுப்பப்பட்டது. | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| testimonyForm.title | Share your testimony | உங்கள் சாட்சியைப் பகிருங்கள் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| testimonyForm.lead | Tell us what God has done. The church reads every testimony before anything is published. | தேவன் செய்ததைப் பகிருங்கள். எதுவும் வெளியிடப்படுவதற்கு முன் ஒவ்வொரு சாட்சியையும் சபை வாசிக்கும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| testimonyForm.field.title | Title | தலைப்பு | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| testimonyForm.field.body | Your testimony | உங்கள் சாட்சி | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| testimonyForm.field.display | Show my name as | என் பெயரை இப்படிக் காட்டவும் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| testimonyForm.display.full | Full name | முழுப் பெயர் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| testimonyForm.display.first | First name only | முதல் பெயர் மட்டும் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| testimonyForm.display.anonymous | Anonymous (no name) | பெயர் இல்லாமல் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| testimonyForm.field.contactHint | Private. Only if the church needs to ask you something; never published. | தனிப்பட்டது. சபை உங்களிடம் ஏதாவது கேட்க வேண்டியிருந்தால் மட்டும்; ஒருபோதும் வெளியிடப்படாது. | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| testimonyForm.consentPublish | I agree that the church may publish this testimony, edited for length and clarity, with the name I chose. I can ask for it to be removed at any time. | நான் தேர்ந்தெடுத்த பெயருடன், நீளம் மற்றும் தெளிவுக்காகத் திருத்தப்பட்டு, இந்தச் சாட்சியைச் சபை வெளியிடச் சம்மதிக்கிறேன். இதை வெளியீட்டிலிருந்து நீக்கும்படி நான் எப்போது வேண்டுமானாலும் கேட்கலாம். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — | Consent text, version t-2026-12. Needs careful review. | Approved (`confirmed`) |
+| testimonyForm.consentOthers | I have not included private details about other people without their permission. | மற்றவர்களின் அனுமதி இல்லாமல் அவர்களைப் பற்றிய தனிப்பட்ட விவரங்களை நான் சேர்க்கவில்லை. | Approved 2026-12-10 (forms, gallery, video, map, error page) | — | Consent text, version t-2026-12 (wording unchanged). Needs careful review. | Approved (`confirmed`) |
+| testimonyForm.submit | Send testimony | சாட்சியை அனுப்பு | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| testimonyForm.received | Thank you. The church will read your testimony before anything is published. | நன்றி. எதுவும் வெளியிடப்படுவதற்கு முன் சபை உங்கள் சாட்சியை வாசிக்கும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| gallery.lead | Photos from church life, published with permission. | அனுமதியுடன் வெளியிடப்பட்ட சபை வாழ்க்கையின் படங்கள். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| gallery.empty | Photos will appear here soon. | படங்கள் விரைவில் இங்கே இடம்பெறும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| video.play | Play video | காணொளியை இயக்கு | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| video.notice | Plays from YouTube. Nothing loads from YouTube until you press play. | YouTube-இலிருந்து இயங்கும். நீங்கள் இயக்கும் வரை YouTube-இலிருந்து எதுவும் ஏற்றப்படாது. | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| map.placeholder | A map and directions will be added once the church's location is confirmed. | சபையின் இடம் உறுதிசெய்யப்பட்டதும் வரைபடமும் வழிகாட்டுதலும் சேர்க்கப்படும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| error.title | Something went wrong | ஏதோ தவறு நடந்தது | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| error.body | This page could not be shown. Please try again. | இந்தப் பக்கத்தைக் காட்ட முடியவில்லை. மீண்டும் முயற்சிக்கவும். | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
+| error.retry | Try again | மீண்டும் முயற்சிக்கவும் | Approved 2026-12-10 (forms, gallery, video, map, error page) | — |  | Approved (`confirmed`) |
 | auth.signIn.title | Sign in | உள்நுழைக | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | auth.signUp.title | Create an account | கணக்கை உருவாக்குக | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | auth.field.name | Full name | முழுப் பெயர் | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
@@ -161,12 +195,12 @@ Owner-supplied Tamil is approved content and is reproduced exactly as supplied. 
 | auth.reset.submit | Save new password | புதிய கடவுச்சொல்லைச் சேமி | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | auth.reset.done | Your password has been changed. Please sign in. | உங்கள் கடவுச்சொல் மாற்றப்பட்டது. மீண்டும் உள்நுழையவும். | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | auth.reset.invalid | This link is invalid or has expired. Please request a new one. | இந்த இணைப்பு செல்லாதது அல்லது காலாவதியானது. புதிய இணைப்பைக் கோருங்கள். | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
-| auth.accountRequest.hint | We will email you a link to choose your password. | உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்க ஒரு இணைப்பை மின்னஞ்சலில் அனுப்புவோம். | — | — | R4 D1. Shown on the create-account form, which now asks only for an email address. | Awaiting church review (`draft-review`) |
-| auth.accountRequest.sent | Check your email. If this address can be registered, we have sent a link to choose your password. It works for 1 hour. | உங்கள் மின்னஞ்சலைப் பாருங்கள். இந்த முகவரியைப் பதிவு செய்ய முடிந்தால், உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்க ஒரு இணைப்பை அனுப்பியுள்ளோம். அது 1 மணி நேரம் செல்லுபடியாகும். | — | — | R4 D1. Same message for every address (prevents account discovery). Replaces auth.signUp.sent on the form. | Awaiting church review (`draft-review`) |
-| auth.accountRequest.retry | The email may take a few minutes to arrive. If nothing arrives within 10 minutes, please request again. | மின்னஞ்சல் வர சில நிமிடங்கள் ஆகலாம். 10 நிமிடங்களுக்குள் எதுவும் வரவில்லை என்றால், மீண்டும் கோருங்கள். | — | — | R4 v6.1 §2.6 retry guidance, shown with auth.accountRequest.sent. | Awaiting church review (`draft-review`) |
-| auth.setPassword.title | Choose your password | உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்கவும் | — | — | R4 D9. Page reached from the set-password email. | Awaiting church review (`draft-review`) |
-| auth.setPassword.submit | Save password | கடவுச்சொல்லைச் சேமி | — | — | R4 D9. | Awaiting church review (`draft-review`) |
-| auth.setPassword.done | Your password is set. Please sign in. | உங்கள் கடவுச்சொல் அமைக்கப்பட்டது. உள்நுழையவும். | — | — | R4 D9. | Awaiting church review (`draft-review`) |
+| auth.accountRequest.hint | We will email you a link to choose your password. | உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்க ஒரு இணைப்பை மின்னஞ்சலில் அனுப்புவோம். | Approved 2026-12-10 (R4 D9 set-password) | — | R4 D1. Shown on the create-account form, which now asks only for an email address. | Approved (`confirmed`) |
+| auth.accountRequest.sent | Check your email. If this address can be registered, we have sent a link to choose your password. It works for 1 hour. | உங்கள் மின்னஞ்சலைப் பாருங்கள். இந்த முகவரியைப் பதிவு செய்ய முடிந்தால், உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்க ஒரு இணைப்பை அனுப்பியுள்ளோம். அது 1 மணி நேரம் செல்லுபடியாகும். | Approved 2026-12-10 (R4 D9 set-password) | — | R4 D1. Same message for every address (prevents account discovery). Replaces auth.signUp.sent on the form. | Approved (`confirmed`) |
+| auth.accountRequest.retry | The email may take a few minutes to arrive. If nothing arrives within 10 minutes, please request again. | மின்னஞ்சல் வர சில நிமிடங்கள் ஆகலாம். 10 நிமிடங்களுக்குள் எதுவும் வரவில்லை என்றால், மீண்டும் கோருங்கள். | Approved 2026-12-10 (R4 D9 set-password) | — | R4 v6.1 §2.6 retry guidance, shown with auth.accountRequest.sent. | Approved (`confirmed`) |
+| auth.setPassword.title | Choose your password | உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்கவும் | Approved 2026-12-10 (R4 D9 set-password) | — | R4 D9. Page reached from the set-password email. | Approved (`confirmed`) |
+| auth.setPassword.submit | Save password | கடவுச்சொல்லைச் சேமி | Approved 2026-12-10 (R4 D9 set-password) | — | R4 D9. | Approved (`confirmed`) |
+| auth.setPassword.done | Your password is set. Please sign in. | உங்கள் கடவுச்சொல் அமைக்கப்பட்டது. உள்நுழையவும். | Approved 2026-12-10 (R4 D9 set-password) | — | R4 D9. | Approved (`confirmed`) |
 | auth.verify.title | Email verification | மின்னஞ்சல் சரிபார்ப்பு | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | auth.verify.done | Your email address is verified. | உங்கள் மின்னஞ்சல் முகவரி சரிபார்க்கப்பட்டது. | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | auth.verify.pending | Please verify your email address before signing in. We have sent you a new link. | உள்நுழைவதற்கு முன் உங்கள் மின்னஞ்சல் முகவரியைச் சரிபார்க்கவும். புதிய இணைப்பை அனுப்பியுள்ளோம். | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
@@ -230,8 +264,8 @@ Owner-supplied Tamil is approved content and is reproduced exactly as supplied. 
 | email.verify.body | Open the link below to verify your email address. It works for 24 hours. | உங்கள் மின்னஞ்சல் முகவரியைச் சரிபார்க்க கீழே உள்ள இணைப்பைத் திறக்கவும். அது 24 மணி நேரம் செல்லுபடியாகும். | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | email.reset.subject | Reset your password | உங்கள் கடவுச்சொல்லை மீட்டமைக்கவும் | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | email.reset.body | Open the link below to choose a new password. It works for 1 hour. | புதிய கடவுச்சொல்லைத் தேர்ந்தெடுக்க கீழே உள்ள இணைப்பைத் திறக்கவும். அது 1 மணி நேரம் செல்லுபடியாகும். | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
-| email.setPassword.subject | Set your password | உங்கள் கடவுச்சொல்லை அமைக்கவும் | — | — | R4 D9. Sent when an account is requested for a listed address that has no password yet. | Awaiting church review (`draft-review`) |
-| email.setPassword.body | An account has been requested for this email address. Open the link below to choose your password. It works for 1 hour. | இந்த மின்னஞ்சல் முகவரிக்கு ஒரு கணக்கு கோரப்பட்டுள்ளது. உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்க கீழே உள்ள இணைப்பைத் திறக்கவும். அது 1 மணி நேரம் செல்லுபடியாகும். | — | — | R4 D9. The second and third sentences reuse the approved wording of email.reset.body. | Awaiting church review (`draft-review`) |
+| email.setPassword.subject | Set your password | உங்கள் கடவுச்சொல்லை அமைக்கவும் | Approved 2026-12-10 (R4 D9 set-password) | — | R4 D9. Sent when an account is requested for a listed address that has no password yet. | Approved (`confirmed`) |
+| email.setPassword.body | An account has been requested for this email address. Open the link below to choose your password. It works for 1 hour. | இந்த மின்னஞ்சல் முகவரிக்கு ஒரு கணக்கு கோரப்பட்டுள்ளது. உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்க கீழே உள்ள இணைப்பைத் திறக்கவும். அது 1 மணி நேரம் செல்லுபடியாகும். | Approved 2026-12-10 (R4 D9 set-password) | — | R4 D9. The second and third sentences reuse the approved wording of email.reset.body. | Approved (`confirmed`) |
 | email.ignore | If you did not ask for this, you can ignore this email. | நீங்கள் இதைக் கோரவில்லை என்றால், இந்த மின்னஞ்சலைப் புறக்கணிக்கலாம். | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | email.footer | This message was sent automatically by the {church} website. | இந்தச் செய்தி {church} இணையதளத்தால் தானாக அனுப்பப்பட்டது. | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | email.signInThrottled.subject | Repeated wrong sign-in attempts on your account | உங்கள் கணக்கில் பலமுறை தவறான உள்நுழைவு முயற்சிகள் | — | — |  | Awaiting church review (`draft-review`) |

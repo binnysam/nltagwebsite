@@ -78,6 +78,13 @@ export const AUDIT_ACTIONS = [
   "gallery.publish",
   "gallery.unpublish",
   "gallery.delete",
+  "membership.received",
+  "membership.listed",
+  "membership.viewed",
+  "membership.pdf_downloaded",
+  "membership.status_changed",
+  "membership.deleted",
+  "membership.birthdays_viewed",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

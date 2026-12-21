@@ -79,6 +79,32 @@ export interface ReserveResult {
 
 const THROTTLE_ROW = 0;
 
+/** ER_LOCK_DEADLOCK (1213). Drizzle wraps driver errors; the MariaDB error is on `cause`. */
+function isDeadlock(e: unknown): boolean {
+  for (let x = e as { errno?: number; code?: string; cause?: unknown } | undefined, i = 0; x && i < 5; x = x.cause as typeof x, i++) {
+    if (x.errno === 1213 || x.code === "ER_LOCK_DEADLOCK") return true;
+  }
+  return false;
+}
+
+/**
+ * Runs one auto-commit statement, and runs it again if InnoDB picked it as a deadlock victim.
+ * Needed for the INSERT IGNORE that first writes a key: while the purge deletes that (expired)
+ * key, two callers inserting it both wait for the same lock, and when the delete commits InnoDB
+ * cancels one of them. The statement changed nothing, so a retry is safe. Bounded; the last
+ * failure is thrown as before.
+ */
+const DEADLOCK_ATTEMPTS = 3;
+async function retryOnDeadlock<T>(run: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await run();
+    } catch (e) {
+      if (!isDeadlock(e) || attempt >= DEADLOCK_ATTEMPTS) throw e;
+    }
+  }
+}
+
 /**
  * reserveAttempt() and reserveWindow() write their row with INSERT IGNORE and count with a
  * conditional UPDATE. If the purge deletes the (already expired) row between the two, the UPDATE
@@ -107,7 +133,7 @@ export async function reserveAttempt(key: string, rule: ThrottleRule, now = Date
   let row: { count: number; expiresAt: Date } | undefined;
   for (let attempt = 1; attempt <= VANISHED_ROW_ATTEMPTS; attempt++) {
     // First sight of the key: an already-finished episode, so the UPDATE below starts a new one.
-    await db.execute(sql`INSERT IGNORE INTO rate_limit_bucket (bucket_key, window_start, count, expires_at) VALUES (${key}, ${THROTTLE_ROW}, 0, ${nowAt})`);
+    await retryOnDeadlock(() => db.execute(sql`INSERT IGNORE INTO rate_limit_bucket (bucket_key, window_start, count, expires_at) VALUES (${key}, ${THROTTLE_ROW}, 0, ${nowAt})`));
     [result] = (await db.execute(sql`
       UPDATE rate_limit_bucket
          SET count = IF(expires_at <= ${nowAt}, 1, count + 1),
@@ -145,8 +171,8 @@ export async function claimOncePerWindow(key: string, rule: RateRule, now = Date
   const windowMs = rule.window * 1000;
   const windowStart = Math.floor(now / windowMs) * windowMs;
   const db = getDb();
-  const [inserted] = (await db.execute(
-    sql`INSERT IGNORE INTO rate_limit_bucket (bucket_key, window_start, count, expires_at) VALUES (${key}, ${windowStart}, 1, ${new Date(windowStart + windowMs)})`,
+  const [inserted] = (await retryOnDeadlock(() =>
+    db.execute(sql`INSERT IGNORE INTO rate_limit_bucket (bucket_key, window_start, count, expires_at) VALUES (${key}, ${windowStart}, 1, ${new Date(windowStart + windowMs)})`),
   )) as unknown as [{ affectedRows: number }];
   if (inserted.affectedRows === 1) return true;
   await db.execute(sql`UPDATE rate_limit_bucket SET count = count + 1 WHERE bucket_key = ${key} AND window_start = ${windowStart}`);
@@ -178,7 +204,7 @@ export async function reserveWindow(key: string, rule: RateRule, now = Date.now(
   const db = getDb();
   let allowed = false;
   for (let attempt = 1; attempt <= VANISHED_ROW_ATTEMPTS; attempt++) {
-    await db.execute(sql`INSERT IGNORE INTO rate_limit_bucket (bucket_key, window_start, count, expires_at) VALUES (${key}, ${windowStart}, 0, ${new Date(windowStart + windowMs)})`);
+    await retryOnDeadlock(() => db.execute(sql`INSERT IGNORE INTO rate_limit_bucket (bucket_key, window_start, count, expires_at) VALUES (${key}, ${windowStart}, 0, ${new Date(windowStart + windowMs)})`));
     const [result] = (await db.execute(
       sql`UPDATE rate_limit_bucket SET count = count + 1 WHERE bucket_key = ${key} AND window_start = ${windowStart} AND count < ${rule.max}`,
     )) as unknown as [{ affectedRows: number }];

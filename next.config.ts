@@ -10,6 +10,8 @@ const securityHeaders = [
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The membership PDF (pdfkit) reads its own data files at run time; keep it out of the bundle.
+  serverExternalPackages: ["pdfkit", "fontkit"],
   // Media uploads are limited to 2 MB in the service; allow the multipart overhead (Phase 4c).
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   // Hostinger Business runs `next start` on Node.js; no static export (CMS/auth come later).

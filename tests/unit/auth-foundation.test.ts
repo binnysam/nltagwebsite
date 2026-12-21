@@ -11,11 +11,12 @@ const visitor: Principal = { kind: "visitor" };
 const member: Principal = { kind: "user", userId: "m", emailVerified: true, roles: [], twoFactorEnabled: true };
 const editor: Principal = { kind: "user", userId: "e", emailVerified: true, roles: ["CONTENT_EDITOR"], twoFactorEnabled: true };
 const admin: Principal = { kind: "user", userId: "a", emailVerified: true, roles: ["CHURCH_ADMIN"], twoFactorEnabled: true };
+const membershipTeam: Principal = { kind: "user", userId: "m", emailVerified: true, roles: ["MEMBERSHIP_TEAM"], twoFactorEnabled: true };
 const prayerTeam: Principal = { kind: "user", userId: "p", emailVerified: true, roles: ["PRAYER_TEAM"], twoFactorEnabled: true };
 const unverifiedAdmin: Principal = { kind: "user", userId: "u", emailVerified: false, roles: ["CHURCH_ADMIN"], twoFactorEnabled: true };
 
 /** Architecture §5, written out independently of the implementation. */
-const EXPECTED: Record<"visitor" | "member" | "editor" | "prayerTeam" | "admin", readonly Permission[]> = {
+const EXPECTED: Record<"visitor" | "member" | "editor" | "prayerTeam" | "membershipTeam" | "admin", readonly Permission[]> = {
   visitor: ["content.read_published"],
   member: ["content.read_published", "account.manage_own", "membership.own"],
   editor: [
@@ -25,9 +26,11 @@ const EXPECTED: Record<"visitor" | "member" | "editor" | "prayerTeam" | "admin",
   ],
   // Nov 2026 (owner requirement): prayer requests only; no CMS, no contact messages, no submissions.
   prayerTeam: ["content.read_published", "account.manage_own", "membership.own", "staff.portal", "prayer.read", "prayer.manage"],
+  // 21 Dec 2026 (owner decision): membership applications and the birthday list; no delete, no export.
+  membershipTeam: ["content.read_published", "account.manage_own", "membership.own", "staff.portal", "membership.read_any", "membership.decide", "membership.birthdays"],
   admin: [
     "content.read_published", "account.manage_own", "membership.own", "admin.access", "staff.portal", "content.draft.edit", "content.publish", "media.upload",
-    "membership.read_any", "membership.decide", "membership.birthdays", "membership.reports", "membership.export", "staff.manage", "audit.read",
+    "membership.read_any", "membership.decide", "membership.birthdays", "membership.reports", "membership.export", "membership.delete", "staff.manage", "audit.read",
     "prayer.read", "prayer.manage", "prayer.delete", "contact.read", "contact.manage", "submission.read", "submission.decide", "submission.contact", "gallery.publish",
   ],
 };
@@ -38,9 +41,17 @@ describe("permission matrix (architecture §5)", () => {
     ["member", member],
     ["editor", editor],
     ["prayerTeam", prayerTeam],
+    ["membershipTeam", membershipTeam],
     ["admin", admin],
   ] as const)("%s has exactly the approved permissions", (name, principal) => {
     expect([...permissionsFor(principal)].sort()).toEqual([...EXPECTED[name]].sort());
+  });
+
+  it("Membership Team (21 Dec 2026): reads and decides applications and sees birthdays; cannot delete, export, or touch anything else; needs two-factor", () => {
+    for (const p of ["membership.read_any", "membership.decide", "membership.birthdays"] as const) expect(can(membershipTeam, p), p).toBe(true);
+    for (const p of ["membership.delete", "membership.export", "membership.reports", "prayer.read", "contact.read", "submission.read", "content.draft.edit", "staff.manage", "audit.read"] as const) expect(can(membershipTeam, p), p).toBe(false);
+    expect(can({ ...membershipTeam, twoFactorEnabled: false } as Principal, "membership.read_any")).toBe(false);
+    expect(can({ ...membershipTeam, emailVerified: false } as Principal, "membership.read_any")).toBe(false);
   });
 
   it("Content Editor can never publish or see membership data", () => {
@@ -69,7 +80,7 @@ describe("permission matrix (architecture §5)", () => {
   });
 
   it("only the approved staff roles exist (Gate 0 two + Prayer Team, Nov 2026)", () => {
-    expect([...STAFF_ROLES]).toEqual(["CHURCH_ADMIN", "CONTENT_EDITOR", "PRAYER_TEAM"]);
+    expect([...STAFF_ROLES]).toEqual(["CHURCH_ADMIN", "CONTENT_EDITOR", "PRAYER_TEAM", "MEMBERSHIP_TEAM"]);
   });
 });
 

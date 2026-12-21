@@ -2,6 +2,7 @@
 
 import { nextFormToken } from "@/server/forms/protection";
 import { submitContact, submitPrayer, submitTestimony, type SubmitResult } from "@/server/forms/service";
+import { submitMembership } from "@/server/membership/service";
 import { formsViewer } from "@/server/forms/viewer";
 import { log } from "@/server/security/log";
 import type { Principal } from "@/server/policy/permissions";
@@ -19,9 +20,13 @@ const KEEP: Record<string, readonly string[]> = {
   prayer: ["name", "contact", "body"],
   contact: ["name", "email", "phone", "subject", "message"],
   testimony: ["title", "body", "display", "name", "contact"],
+  membership: [
+    "name", "gender", "marital", "homeAddress", "kuwaitResidence", "phoneHome", "phoneMobile", "email", "birth", "salvation", "baptized", "holySpirit", "spouseName", "spouseMarriage", "spouseBirth",
+    ...[1, 2, 3, 4, 5, 6].flatMap((i) => [`childName${i}`, `childBirth${i}`, `childGender${i}`]),
+  ],
 };
 
-async function handle(form: "prayer" | "contact" | "testimony", submit: Submit, prev: PublicFormState, f: FormData): Promise<PublicFormState> {
+async function handle(form: "prayer" | "contact" | "testimony" | "membership", submit: Submit, prev: PublicFormState, f: FormData): Promise<PublicFormState> {
   const locale = f.get("locale") === "en" ? "en" : "ta";
   const seq = prev.seq + 1;
   const token = nextFormToken(form, f.get("formToken"));
@@ -46,4 +51,7 @@ export async function contactAction(prev: PublicFormState, f: FormData) {
 }
 export async function testimonyAction(prev: PublicFormState, f: FormData) {
   return handle("testimony", submitTestimony, prev, f);
+}
+export async function membershipAction(prev: PublicFormState, f: FormData) {
+  return handle("membership", submitMembership, prev, f);
 }

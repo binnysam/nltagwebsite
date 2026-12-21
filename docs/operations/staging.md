@@ -54,6 +54,7 @@ Code: `src/server/deployment/environment.ts` (rules), `verify.ts` (live checks),
 | `AUTH_RATE_LIMIT` | `on` | required for accounts |
 | `NLTAG_SIGNUP_ALLOWLIST` | e.g. `admin@nltag.test,editor@nltag.test,prayer@nltag.test` | test addresses only |
 | `NLTAG_PUBLIC_FORMS` | unset, `staff` or `1` | prayer, contact, testimony forms and gallery (needs migration 0004, applied by the staging build). `staff`: open only to signed-in staff (staging test mode; refused by production); `1`: open to anyone with the address |
+| `NLTAG_MEMBERSHIP_FORM` | unset or `staff` | membership application form (needs migration 0005, applied by the staging build). `staff`: open only to signed-in staff; `1` is for production only after the owner's go-ahead; production refuses `staff` |
 | `NLTAG_DATA_KEY` | output of `openssl rand -hex 32` | encrypts prayer requests; new, staging only |
 | `NLTAG_CHURCH_INBOX` | `office@nltag.test` | notification address (captured) |
 | `NLTAG_STAGING_MIGRATE` | `1` | migrate on each build |
@@ -109,3 +110,14 @@ Lets signed-in staff test the prayer, contact and testimony forms and the galler
 3. Test accounts: Sign up (mailbox-first) → newest file in `…/nltag-data-staging/mail-capture/` → set-password link → set a password. Church Admin → Admin → Staff and roles → grant Content Editor / Prayer Team. Prayer Team must set up two-factor before the role grants anything.
 4. Browser check (optional, on your computer): `tests/e2e/forms-staff-gate.spec.ts` with saved sessions (`FORMS_GATE_STATES`); see the file header.
 5. To end the test, remove `NLTAG_PUBLIC_FORMS` (or leave it `staff`) and rebuild. Never set `staff` on production: the build refuses it.
+
+## 8. Membership form test (`NLTAG_MEMBERSHIP_FORM=staff`, stage 3)
+
+Staging only, fictional data only (never a real family). hPanel, **staging website only**:
+
+1. Environment variables: `NLTAG_MEMBERSHIP_FORM=staff`; `NLTAG_DATA_KEY` present; `NLTAG_CHURCH_INBOX=office@nltag.test`; `NLTAG_STAGING_MIGRATE=1` stays set so the build applies migration `0005_membership` to the **staging** database only. Save and redeploy; the build log must show `Staging check passed …` and `Migrations applied.`
+2. Signed out: `/en/membership` and `/ta/membership` are 404, no footer link.
+3. Church Admin (two-factor on) → Admin → Staff and roles → grant **Membership Team** to a test account (`…@nltag.test`); it must set up two-factor before the role grants anything.
+4. Signed in as staff, open `/en/membership`; submit a fictional application (spouse and one child, dates as DD/MM/YYYY). Check: the page confirms receipt; the newest file in `…/nltag-data-staging/mail-capture/` has a PDF attachment for `office@nltag.test` and an English confirmation to the applicant address, with no personal data in the church mail body.
+5. Admin → Membership: the application is listed; open it, download "Print form (PDF)" (Tamil and English text both render), Accept and Decline once each, check Birthdays for the birth month, then Delete (Church Admin only; a Membership Team account must not see Delete).
+6. Remove the fictional record afterwards (Delete). Do not touch the published gallery test photo or other staging fixtures.

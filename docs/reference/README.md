@@ -9,7 +9,7 @@
 
 ## Gate decisions that most affect code
 - Tamil default (`/ta`), English secondary; light mode only.
-- Friday-led schedule (see `src/content/schedule.ts`); NECK exactly; no address; Cottage Meeting hosts private.
-- Bible: BSI Tamil (edition to confirm) and NKJV; placeholders until permission.
+- Friday-led schedule (see `src/content/schedule.ts`); NECK exactly; venue wording "NECK, Kuwait" (owner, 17 Dec 2026), no street address; Cottage Meeting hosts private.
+- Bible: BSI Tamil O.V. (New Ortho) and NKJV; placeholders until the permission is recorded in the CMS (terms: `docs/content/bible-permissions.md`).
 - Zero added recurring cost; Hostinger storage and MySQL recommended (Phase 4 approval).
 - Typography Option A; Editorial A primary, Split C alternative; five static presets; 44px targets; motion as tested.

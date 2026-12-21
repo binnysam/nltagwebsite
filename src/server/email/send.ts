@@ -86,8 +86,17 @@ export async function sendAlertEmail(kind: AlertKind, to: string, userId?: strin
  * email (staging: captured, never delivered); its own per-inbox ceiling (NOTIFY_PER_INBOX) so a
  * busy hour is not cut at the 3-per-address limit meant for account mail.
  */
-export async function sendStaffNotification(kind: "notify.prayer" | "notify.contact" | "notify.testimony", to: string, rendered: RenderedEmail): Promise<SendOutcome> {
+export async function sendStaffNotification(kind: "notify.prayer" | "notify.contact" | "notify.testimony" | "notify.membership", to: string, rendered: RenderedEmail): Promise<SendOutcome> {
   return deliver(kind, to, () => rendered, undefined, NOTIFY_PER_INBOX);
+}
+
+/**
+ * Fixed-text confirmation to a membership applicant (owner decision 21 Dec 2026). New outbound mail
+ * to an address nobody has verified, so: the text is fixed (nothing the applicant typed is echoed),
+ * and the normal per-address cap (3 per hour) and the daily cap apply.
+ */
+export async function sendApplicantConfirmation(to: string, rendered: RenderedEmail): Promise<SendOutcome> {
+  return deliver("membership.confirm", to, () => rendered);
 }
 const NOTIFY_PER_INBOX = { window: 3600, max: 40 } as const;
 

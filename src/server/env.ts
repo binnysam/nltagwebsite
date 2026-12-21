@@ -3,6 +3,7 @@ import os from "node:os";
 import { z } from "zod";
 import { deploymentConfigProblems } from "./deployment/environment";
 import { formsConfigProblem } from "./forms/mode";
+import { membershipConfigProblem } from "./membership/mode";
 
 /**
  * Server environment. Parsed lazily (on first use) so `next build` and pages that never touch
@@ -110,7 +111,8 @@ export function serverEnv(): ServerEnv {
   }
   // NLTAG_PUBLIC_FORMS=staff is a staging-only test mode: production refuses to run with it.
   const formsProblem = formsConfigProblem(process.env);
-  const guard = [...productionGuardProblems(process.env), ...deploymentConfigProblems(process.env, homeDir()), ...(formsProblem ? [formsProblem] : [])];
+  const membershipProblem = membershipConfigProblem(process.env);
+  const guard = [...productionGuardProblems(process.env), ...deploymentConfigProblems(process.env, homeDir()), ...(formsProblem ? [formsProblem] : []), ...(membershipProblem ? [membershipProblem] : [])];
   if (guard.length) throw new Error(`Invalid server environment: ${guard.join("; ")}`);
   cached = parsed.data;
   return cached;

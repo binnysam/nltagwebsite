@@ -160,10 +160,10 @@ describe("formatters and metadata", () => {
     expect(footerNav("en")).toHaveLength(7);
   });
 
-  it("page metadata: hreflang pairs, x-default Tamil, and noindex until launch", () => {
+  it("page metadata: hreflang pairs, x-default Tamil, and noindex outside production", () => {
     const m = pageMetadata("en", "sermons");
     expect(m.alternates).toEqual({ canonical: "/en/sermons", languages: { ta: "/ta/sermons", en: "/en/sermons", "x-default": "/ta/sermons" } });
-    expect(m.robots).toEqual({ index: false, follow: false });
+    expect(m.robots).toEqual({ index: false, follow: false }); // unit tests run as NODE_ENV=test (local)
     expect(pageMetadata("ta", "home").title).toEqual({ absolute: `${churchName.ta} · NLTAG` });
   });
 

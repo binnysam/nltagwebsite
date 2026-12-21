@@ -47,11 +47,12 @@ async function checkQuality(page: Page) {
 for (const locale of LOCALES) {
   for (const route of ROUTES) {
     const path = `/${locale}${route}`;
-    test(`${path}: renders, accessible, noindex, hreflang`, async ({ page }) => {
+    test(`${path}: renders, accessible, indexable, hreflang`, async ({ page }) => {
       const res = await open(page, path);
       expect(res?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      // Production build: public pages are indexable from the launch (10 Dec 2026); testimonies too (owner decision, 10 Dec 2026).
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index, follow$/);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://nltagkuwait.com${path}`);
       await expect(page.locator('link[rel="alternate"][hreflang="ta"]')).toHaveAttribute("href", `https://nltagkuwait.com/ta${route}`);
       await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", `https://nltagkuwait.com/en${route}`);
@@ -163,6 +164,30 @@ test("list pages carry the approved description in both languages, with canonica
   }
 });
 
+test("the Google Search Console ownership file is served as supplied", async ({ request }) => {
+  const res = await request.get("/google1ca81fdced7b83d6.html");
+  expect(res.status()).toBe(200);
+  expect(await res.text()).toBe("google-site-verification: google1ca81fdced7b83d6.html");
+});
+
+test("robots.txt and sitemap.xml: production crawl rules, hreflang alternates, nothing private listed (launch 10 Dec 2026)", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Allow: /");
+  expect(robots).toContain("Disallow: /admin");
+  expect(robots).toContain("Disallow: /api/");
+  expect(robots).toContain("Sitemap: https://nltagkuwait.com/sitemap.xml");
+  const res = await request.get("/sitemap.xml");
+  expect(res.status()).toBe(200);
+  const xml = await res.text();
+  for (const path of ["", "/about", "/worship-times", "/sermons", "/ministries", "/testimonies", "/contact"]) {
+    expect(xml, path).toContain(`<loc>https://nltagkuwait.com/ta${path}</loc>`);
+    expect(xml, path).toContain(`<loc>https://nltagkuwait.com/en${path}</loc>`);
+  }
+  expect(xml).toContain('hreflang="ta"');
+  expect(xml).toContain('hreflang="en"');
+  for (const hidden of ["/admin", "/account", "/sign-in", "/prayer", "/gallery", "/design-system"]) expect(xml, hidden).not.toContain(hidden);
+});
+
 test.describe("content visibility", () => {
   test.skip(SEEDED, "empty-state checks run without a database");
   test("unknown page addresses are 404", async ({ page }) => {
@@ -187,8 +212,11 @@ test.describe("content visibility", () => {
 
   test("every CMS section shows its designed empty state when nothing is published", async ({ page }) => {
     await open(page, "/ta");
-    await expect(page.locator("[data-hero-lead]")).toHaveText("இந்த இணையதளம் தயாராகி வருகிறது.");
-    expect(await page.locator("[data-empty-state]").count()).toBeGreaterThanOrEqual(5);
+    // Church-approved launch text (src/content/launch-content.ts) replaces the "being prepared" notice.
+    await expect(page.locator("[data-hero-lead]")).toContainText("குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபைக்கு உங்களை அன்புடன் வரவேற்கிறோம்.");
+    await expect(page.locator("#about")).toContainText("2005 ஜூலை 10");
+    await expect(page.locator("#about [data-empty-state]")).toHaveCount(0);
+    expect(await page.locator("[data-empty-state]").count()).toBeGreaterThanOrEqual(4);
     await expect(page.locator("#schedule li")).toHaveCount(6); // Gate 0 schedule never depends on the CMS
     await expect(page.locator("#verse figure")).toContainText("இன்றைய வசனம் விரைவில் வெளியிடப்படும்.");
     await expect(page.locator("#visit")).toContainText("NECK");
@@ -271,7 +299,7 @@ test.describe("Phase A: menu, detail pages, sermon search, 404 (seeded fixtures)
     await expect(page.getByRole("link", { name: "Watch the sermon" })).toHaveAttribute("rel", "noopener noreferrer");
     await expect(page.locator("[data-share]")).toBeVisible();
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "[E2E sermon] · NLTAG");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index, follow$/);
     await checkQuality(page);
     await page.getByRole("main").getByRole("link", { name: "Sermons" }).click();
     await expect(page).toHaveURL(/\/en\/sermons$/);

@@ -65,6 +65,13 @@ export function deploymentKind(env: Env = process.env): DeploymentKind {
 
 export const isStaging = (env: Env = process.env) => deploymentKind(env) === "staging";
 
+/**
+ * Search-engine indexing is allowed only on the production deployment (owner launch decision,
+ * 10 Dec 2026). Staging and local runs are never indexable. Admin, account and design-system pages
+ * set their own noindex regardless.
+ */
+export const indexingAllowed = (env: Env = process.env) => deploymentKind(env) === "production";
+
 /** Database name from a mysql:// URL, or null when it cannot be read. */
 export function databaseNameOf(url: string | undefined): string | null {
   try {

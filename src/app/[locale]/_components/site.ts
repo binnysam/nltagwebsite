@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { t, type Locale, type UiStringKey } from "@/content/ui-strings";
 import { churchName } from "@/content/church";
-import { titlePrefix } from "@/server/deployment/environment";
+import { indexingAllowed, titlePrefix } from "@/server/deployment/environment";
 import type { NavItem } from "@/design-system/components";
 
 /** Public routes (Phase 5). Paths are the same in both languages; only the prefix changes. */
@@ -15,6 +15,7 @@ export const publicRoutes = {
   contact: "/contact",
   prayer: "/prayer",
   gallery: "/gallery",
+  membership: "/membership",
 } as const;
 export type PublicRoute = keyof typeof publicRoutes;
 
@@ -37,6 +38,7 @@ const labelKey: Record<PublicRoute, UiStringKey> = {
   contact: "nav.contact",
   prayer: "nav.prayer",
   gallery: "nav.gallery",
+  membership: "nav.membership",
 };
 export const routeLabel = (locale: Locale, route: PublicRoute) => t(labelKey[route], locale);
 
@@ -68,8 +70,13 @@ export const shareImage = { url: "/og/nltag-share-1200x630.jpg", width: 1200, he
 /**
  * Page metadata: unique title per page and language, self canonical, hreflang ta/en and
  * x-default → /ta, Open Graph / Twitter preview tags (title, description, church name, URL, share
- * image with the church name as alt text). Indexing stays off (root layout `noindex`) until the launch gate.
+ * image with the church name as alt text). Indexable on production only.
  */
+export const noindexRobots = { index: false, follow: false } as const;
+
+/** Robots meta for public pages: indexable on production only (see `indexingAllowed`). */
+export const publicRobots = (): NonNullable<Metadata["robots"]> => (indexingAllowed() ? { index: true, follow: true } : noindexRobots);
+
 export function pageMetadata(locale: Locale, route: PublicRoute, opts: { title?: string; description?: string; path?: string } = {}): Metadata {
   const path = opts.path ?? publicRoutes[route];
   const title = opts.title ?? (route === "home" ? churchName[locale] : routeLabel(locale, route));
@@ -92,6 +99,6 @@ export function pageMetadata(locale: Locale, route: PublicRoute, opts: { title?:
       canonical: `/${locale}${path}`,
       languages: { ta: `/ta${path}`, en: `/en${path}`, "x-default": `/ta${path}` },
     },
-    robots: { index: false, follow: false },
+    robots: publicRobots(),
   };
 }

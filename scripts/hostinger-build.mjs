@@ -57,6 +57,11 @@ if ((process.env.NLTAG_PUBLIC_FORMS ?? "").trim() === "staff") {
   process.exit(1);
 }
 
+if ((process.env.NLTAG_MEMBERSHIP_FORM ?? "").trim() === "staff") {
+  console.error("Refused: NLTAG_MEMBERSHIP_FORM=staff is a staging-only test mode and is not allowed in production. Nothing was done.");
+  process.exit(1);
+}
+
 if (migration && bootstrap) {
   console.error("Refused: a production migration and the admin bootstrap cannot run in the same build. Nothing was done.");
   process.exit(1);

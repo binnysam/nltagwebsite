@@ -11,7 +11,7 @@ export interface SelectFieldProps extends Omit<SelectHTMLAttributes<HTMLSelectEl
   className?: string;
 }
 
-/** Native select with the TextField anatomy (visible label, hint, error in words). */
+/** Native select with the TextField anatomy (visible label, hint, error in words). The arrow is a thick CSS chevron (decorative, not focusable). */
 export function SelectField({ id, label, hint, error, options, className, ...rest }: SelectFieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -19,6 +19,7 @@ export function SelectField({ id, label, hint, error, options, className, ...res
     <div className={cx(styles.field, className)}>
       <label htmlFor={id} className={styles.label}>{label}</label>
       {hint ? <p id={hintId} className={styles.hint}>{hint}</p> : null}
+      <div className={styles.selectWrap}>
       <select
         id={id}
         className={cx(styles.control, styles.select)}
@@ -30,6 +31,7 @@ export function SelectField({ id, label, hint, error, options, className, ...res
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
       </select>
+      </div>
       {error ? <p id={errorId} className={styles.error}>{error}</p> : null}
     </div>
   );
