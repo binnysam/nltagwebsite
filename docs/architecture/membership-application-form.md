@@ -63,4 +63,4 @@ Birth dates, family and children's data are personal. Needs: a consent line and 
 - **Emoji** are refused in every text field (names, addresses, phones, email); digits and punctuation stay allowed in addresses.
 - **After a failed send** nothing is lost: text, dates and every select (gender, marital status, each child's gender) keep their value. Cause of the old glitch: React ignores a changed `defaultValue` on a select and resets the form after each send, so selects went back to "Choose". Selects now keep their choice in the form's state and are mounted again after each send.
 - **Messages:** a field's old error disappears as soon as it is filled in, and returns if it is emptied again; the browser's own English pop-ups are turned off for this form so every message is ours and in the page language.
-- Two new messages (`form.error.name`, `form.error.emoji`) are `draft-review` Tamil until the owner approves them.
+- Two new messages (`form.error.name`, `form.error.emoji`): Tamil approved by the owner on 22 Dec 2026 (`membershipUatApprovedTamil`).

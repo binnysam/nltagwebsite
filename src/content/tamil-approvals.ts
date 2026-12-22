@@ -356,3 +356,14 @@ export const membershipApprovedTamil = {
 
 /** Interface strings confirmed at Gate 0, before the Tamil review. Not part of the 48. */
 export const gate0ConfirmedTamil = ["lang.ta", "lang.en"] as const;
+
+/**
+ * Membership form UAT (22 Dec 2026): the 2 error messages approved by the owner in chat ("Approve,
+ * stage first") exactly as proposed. Reproduce EXACTLY; any change needs new owner approval.
+ */
+export const MEMBERSHIP_UAT_APPROVAL_DATE = "2026-12-22";
+
+export const membershipUatApprovedTamil = {
+  "form.error.name": "எழுத்துகளை மட்டும் பயன்படுத்தவும். இடைவெளி, புள்ளி, ஒற்றை மேற்கோள் குறி, இணைப்புக் கோடு ஆகியவை அனுமதிக்கப்படும்.",
+  "form.error.emoji": "எமோஜி மற்றும் குறியீடுகளை நீக்கவும்.",
+} as const;
