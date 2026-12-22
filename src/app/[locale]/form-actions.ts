@@ -21,7 +21,7 @@ const KEEP: Record<string, readonly string[]> = {
   contact: ["name", "email", "phone", "subject", "message"],
   testimony: ["title", "body", "display", "name", "contact"],
   membership: [
-    "name", "gender", "marital", "homeAddress", "kuwaitResidence", "phoneHome", "phoneMobile", "email", "birth", "salvation", "baptized", "holySpirit", "spouseName", "spouseMarriage", "spouseBirth",
+    "name", "gender", "marital", "homeAddress", "kuwaitResidence", "phoneHome", "phoneMobile", "phoneHomeCountry", "phoneMobileCountry", "email", "birth", "salvation", "baptized", "holySpirit", "spouseName", "spouseMarriage", "spouseBirth",
     ...[1, 2, 3, 4, 5, 6].flatMap((i) => [`childName${i}`, `childBirth${i}`, `childGender${i}`]),
   ],
 };

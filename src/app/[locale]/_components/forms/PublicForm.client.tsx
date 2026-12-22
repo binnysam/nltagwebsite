@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button, CheckboxField, DateField, Notice, SelectField, TextField, type DateFieldLabels } from "@/design-system/components";
 import { Heading } from "@/design-system/primitives";
+import type { ListboxField } from "@/design-system/components/Listbox/ListboxField.client";
+import type { PhoneField, PhoneFieldLabels } from "@/design-system/components/PhoneField/PhoneField.client";
 import { spaceCountryCode } from "@/lib/phone";
 import { DownloadCopy, type DownloadLabels } from "./DownloadCopy";
 import { initialFormState, type PublicFormState } from "./form-state";
@@ -21,6 +23,7 @@ export interface ShowWhen { field: string; equals: string }
 
 export type LeafField =
   | { kind: "text" | "email" | "tel"; name: string; label: string; hint?: string; required?: boolean; maxLength: number; autoComplete?: string; lang?: string; placeholder?: string }
+  | { kind: "phone"; name: string; label: string; required?: boolean; labels: PhoneFieldLabels }
   | { kind: "textarea"; name: string; label: string; hint?: string; required?: boolean; maxLength: number; rows?: number }
   | { kind: "checkbox"; name: string; label: string; hint?: string; required?: boolean }
   | { kind: "date"; name: string; label: string; hint?: string; required?: boolean; autoComplete?: string; partial?: boolean; labels: DateFieldLabels }
@@ -59,10 +62,12 @@ interface FormProps {
   errorText: Record<string, string>;
   /** Turn the browser's own required-field bubbles off, so every message is ours and in the page language (the server still validates). */
   noNativeValidation?: boolean;
+  /** Richer controls, passed in by the page that needs them so other forms do not load them. */
+  widgets?: { select?: typeof ListboxField; phone?: typeof PhoneField };
 }
 
 export function PublicForm({
-  id, locale, action, initialToken, fields, labels, errorText, intro, noNativeValidation, confirmation,
+  id, locale, action, initialToken, fields, labels, errorText, intro, noNativeValidation, confirmation, widgets,
 }: FormProps & {
   /** Show success on its own page (`url`), with the sender's PDF copy when the server gave a token. */
   confirmation?: { url: string; download: DownloadLabels };
@@ -102,7 +107,7 @@ export function PublicForm({
       {/* key: a fresh, empty form (and fresh select choices) after a successful send */}
       <FormBody
         key={state.status === "received" ? `sent-${state.seq}` : "form"}
-        id={id} locale={locale} fields={fields} labels={labels} errorText={errorText} noNativeValidation={noNativeValidation}
+        id={id} locale={locale} fields={fields} labels={labels} errorText={errorText} noNativeValidation={noNativeValidation} widgets={widgets}
         state={state} formAction={formAction} pending={pending}
       />
     </div>
@@ -110,7 +115,7 @@ export function PublicForm({
 }
 
 function FormBody({
-  id, locale, fields, labels, errorText, noNativeValidation, state, formAction, pending,
+  id, locale, fields, labels, errorText, noNativeValidation, widgets, state, formAction, pending,
 }: FormProps & { state: PublicFormState; formAction: (f: FormData) => void; pending: boolean }) {
   // Choices of every select, kept here so a failed send never loses them. React ignores a changed
   // defaultValue on an existing select and resets the form after each send, which put every select back
@@ -152,6 +157,22 @@ function FormBody({
     const key = `${keyBase}${keySuffix && `~${keySuffix}`}`;
     if (f.kind === "checkbox") {
       return <CheckboxField key={key} id={fid} name={f.name} label={f.label} hint={f.hint} required={f.required} error={fieldError(f.name)} />;
+    }
+    if (f.kind === "select" && widgets?.select) {
+      const Select = widgets.select;
+      return (
+        <Select
+          key={key} id={fid} name={f.name} label={f.label} hint={f.hint} options={f.options}
+          value={sel[key] ?? f.defaultValue} error={fieldError(f.name)}
+          onValueChange={(v) => { setSel((w) => ({ ...w, [key]: v })); markEdited(f.name, v !== ""); }}
+        />
+      );
+    }
+    if (f.kind === "phone") {
+      const Phone = widgets?.phone;
+      const shared = { id: fid, name: f.name, label: f.label, required: f.required, requirementText: f.required ? labels.required : labels.optional, error: fieldError(f.name), defaultValue: value(f.name) ?? "" };
+      if (!Phone) return <TextField key={key} {...shared} type="tel" />;
+      return <Phone key={key} {...shared} locale={locale} labels={f.labels} onValueChange={(v) => markEdited(f.name, v.trim() !== "")} />;
     }
     if (f.kind === "select") {
       return (
