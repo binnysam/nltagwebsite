@@ -7,11 +7,11 @@ import { AuthzError } from "@/server/auth/session";
 import { closeDb, getDb } from "@/server/db/client";
 import { auditLog, membershipApplication, membershipBirthday, user, type StaffRole } from "@/server/db/schema";
 import { CmsError } from "@/server/cms/service";
-import { issueFormToken } from "@/server/forms/protection";
+import { DOWNLOAD_TTL_MS, issueDownloadToken, issueFormToken } from "@/server/forms/protection";
 import { memoryOutbox, resetTransportForTests } from "@/server/email/transport";
 import { flushEmailQueueForTests } from "@/server/email/send";
 import {
-  applicationPdf, birthdaysInMonth, deleteApplication, DECLINED_RETENTION_MS, flushMembershipMailForTests, getApplication, listApplications, newApplicationCount, setApplicationStatus, submitMembership,
+  applicationPdf, birthdaysInMonth, ownCopyPdf, OWN_COPY_DOWNLOADS, deleteApplication, DECLINED_RETENTION_MS, flushMembershipMailForTests, getApplication, listApplications, newApplicationCount, setApplicationStatus, submitMembership,
 } from "@/server/membership/service";
 import { seed, SEED_USERS } from "../../scripts/db/seed";
 import { clearRateLimits } from "./helpers";
@@ -76,7 +76,7 @@ async function submit(fields: Record<string, string> = {}, at = 5) {
 
 describe("submitting", () => {
   it("stores the application encrypted, emails the PDF to the church and a fixed confirmation to the applicant", async () => {
-    expect(await submit()).toEqual({ kind: "received" });
+    expect(await submit()).toEqual({ kind: "received", receipt: expect.any(String) });
     const [row] = await getDb().select().from(membershipApplication);
     expect(row!.dataEnc.startsWith("v1.")).toBe(true);
     expect(row!.dataEnc).not.toContain("Samuel");
@@ -192,5 +192,41 @@ describe("birthdays", () => {
     const logs = await getDb().select().from(auditLog).where(eq(auditLog.action, "membership.birthdays_viewed"));
     expect(logs.length).toBeGreaterThan(0);
     expect(JSON.stringify(logs)).not.toMatch(/Samuel|Ruth|Joshua/);
+  });
+});
+
+describe("the applicant's own copy (UAT item 5)", () => {
+  const stored = async () => (await getDb().select().from(membershipApplication))[0]!;
+
+  it("gives a receipt for a new application only, and that token downloads its PDF, audited", async () => {
+    const r = await submit();
+    const row = await stored();
+    expect(r).toEqual({ kind: "received", receipt: row.id });
+    // a repeat is accepted quietly and offers nothing
+    expect(await submit({}, 20)).toEqual({ kind: "received" });
+    const copy = await ownCopyPdf(issueDownloadToken(row.id, when(10)), undefined, when(11));
+    expect(copy?.id).toBe(row.id);
+    expect(copy!.pdf.subarray(0, 5).toString()).toBe("%PDF-");
+    const rows = await getDb().select().from(auditLog).where(eq(auditLog.action, "membership.pdf_self_downloaded"));
+    expect(rows.map((a) => a.entityId)).toContain(row.id);
+  });
+
+  it("refuses altered, expired and over-used links, deleted records and a switched-off form", async () => {
+    await submit();
+    const row = await stored();
+    const token = issueDownloadToken(row.id, when(10));
+    const [id, expires, sig] = token.split(".");
+    for (const bad of ["", "sent", `${id}.${Number(expires) + 1}.${sig}`, `${randomUUID()}.${expires}.${sig}`, issueFormToken("membership", when(10)), null]) {
+      expect(await ownCopyPdf(bad, undefined, when(11)), String(bad)).toBeNull();
+    }
+    expect(await ownCopyPdf(token, undefined, when(10) + DOWNLOAD_TTL_MS)).toBeNull();
+    process.env.NLTAG_MEMBERSHIP_FORM = "0";
+    expect(await ownCopyPdf(token, undefined, when(11))).toBeNull();
+    process.env.NLTAG_MEMBERSHIP_FORM = "1";
+    for (let i = 0; i < OWN_COPY_DOWNLOADS; i++) expect(await ownCopyPdf(token, undefined, when(12))).not.toBeNull();
+    expect(await ownCopyPdf(token, undefined, when(12))).toBeNull();
+    await clearRateLimits();
+    await getDb().delete(membershipApplication).where(eq(membershipApplication.id, row.id));
+    expect(await ownCopyPdf(token, undefined, when(13))).toBeNull();
   });
 });

@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { Button, CheckboxField, DateField, Notice, SelectField, TextField, type DateFieldLabels } from "@/design-system/components";
 import { Heading } from "@/design-system/primitives";
 import { spaceCountryCode } from "@/lib/phone";
+import { DownloadCopy, type DownloadLabels } from "./DownloadCopy";
 import { initialFormState, type PublicFormState } from "./form-state";
 import styles from "./public-form.module.css";
 
@@ -61,8 +62,10 @@ interface FormProps {
 }
 
 export function PublicForm({
-  id, locale, action, initialToken, fields, labels, errorText, intro, noNativeValidation,
+  id, locale, action, initialToken, fields, labels, errorText, intro, noNativeValidation, confirmation,
 }: FormProps & {
+  /** Show success on its own page (`url`), with the sender's PDF copy when the server gave a token. */
+  confirmation?: { url: string; download: DownloadLabels };
   action: (prev: PublicFormState, f: FormData) => Promise<PublicFormState>;
   initialToken: string;
   intro?: string;
@@ -72,6 +75,13 @@ export function PublicForm({
   useEffect(() => {
     if (state.seq > 0) resultRef.current?.focus();
   }, [state.seq]);
+  // The token travels after "#": it is never sent to the server in an address or written to access logs.
+  const confirmationUrl = confirmation?.url;
+  useEffect(() => {
+    // A full load on purpose: the confirmation page reads the address after "#" when it loads.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    if (state.status === "received" && confirmationUrl) window.location.assign(`${confirmationUrl}#${state.receipt ?? "sent"}`);
+  }, [state.status, state.seq, state.receipt, confirmationUrl]);
   const problem =
     state.status === "invalid" ? labels.errorSummary
     : state.status === "busy" ? labels.busy
@@ -84,6 +94,8 @@ export function PublicForm({
     <div className={styles.wrap}>
       <div ref={resultRef} tabIndex={-1} className={styles.result}>
         {state.status === "received" ? <Notice tone="success" title={labels.receivedTitle}><p>{labels.received}</p></Notice> : null}
+        {/* Without JavaScript the page cannot move on, so the copy is offered here. */}
+        {state.status === "received" && state.receipt && confirmation ? <DownloadCopy locale={locale} token={state.receipt} labels={confirmation.download} /> : null}
         {problem ? <Notice tone="error" title={labels.notSentTitle}><p>{problem}</p></Notice> : null}
       </div>
       {intro ? <p className={styles.intro}>{intro}</p> : null}

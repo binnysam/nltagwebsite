@@ -14,7 +14,7 @@ import { PublicShell } from "../_components/PublicShell";
 import { PageHead } from "../_components/sections";
 import type { DateFieldLabels } from "@/design-system/components";
 import { PublicForm, type FieldSpec, type ShowWhen } from "../_components/forms/PublicForm.client";
-import { formErrorText, formLabels } from "../_components/forms/copy";
+import { downloadLabels, formErrorText, formLabels } from "../_components/forms/copy";
 import { pageMetadata } from "../_components/site";
 
 type Props = { params: Promise<{ locale: Locale }> };
@@ -95,6 +95,7 @@ export default async function MembershipPage({ params }: Props) {
               errorText={formErrorText(locale)}
               fields={fields}
               noNativeValidation
+              confirmation={{ url: `/${locale}/membership/sent`, download: downloadLabels(locale) }}
             />
           ) : (
             <Notice tone="info" title={T("form.unavailable")} />

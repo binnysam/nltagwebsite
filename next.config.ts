@@ -30,6 +30,9 @@ const config: NextConfig = {
       { source: "/:locale(ta|en)/:page(sign-in|sign-up|forgot-password|reset-password|verify-email|account)", headers: privateHeaders },
       { source: "/:locale(ta|en)/account/:rest*", headers: privateHeaders },
       { source: "/api/auth/:rest*", headers: privateHeaders },
+      // The applicant's confirmation page and PDF copy: never cached or indexed, no address leaked onwards.
+      { source: "/:locale(ta|en)/membership/sent", headers: [...privateHeaders, { key: "Referrer-Policy", value: "no-referrer" }] },
+      { source: "/api/membership/pdf", headers: [...privateHeaders, { key: "Referrer-Policy", value: "no-referrer" }] },
       // CMS admin and previews (Phase 4c): per-user, never cached or indexed.
       { source: "/admin", headers: privateHeaders },
       { source: "/admin/:rest*", headers: privateHeaders },

@@ -64,3 +64,10 @@ Birth dates, family and children's data are personal. Needs: a consent line and 
 - **After a failed send** nothing is lost: text, dates and every select (gender, marital status, each child's gender) keep their value. Cause of the old glitch: React ignores a changed `defaultValue` on a select and resets the form after each send, so selects went back to "Choose". Selects now keep their choice in the form's state and are mounted again after each send.
 - **Messages:** a field's old error disappears as soon as it is filled in, and returns if it is emptied again; the browser's own English pop-ups are turned off for this form so every message is ours and in the page language.
 - Two new messages (`form.error.name`, `form.error.emoji`): Tamil approved by the owner on 22 Dec 2026 (`membershipUatApprovedTamil`).
+
+## Confirmation page and the applicant's own copy (UAT item 5, 22 Dec 2026)
+- After sending, the form moves to `/{locale}/membership/sent`, which offers **Download your form (PDF)**. Without JavaScript the same button appears above the form instead.
+- The download is allowed by a signed token (HMAC, its own purpose) naming one application, valid **30 minutes** (owner approval) and at most 5 times. No cookie, no account. The token travels after `#` in the address (never sent to the server or written to access logs) and is then **POSTed** to `/api/membership/pdf`. Anyone who has the address within the 30 minutes (for example on a shared phone) can download that form.
+- A repeat of the same application (24 h) and refused bots get the confirmation with **no** download. Altered, expired or over-used links, deleted records and a switched-off form show "no longer available" (rendered by the server at `?expired=1`).
+- Each download is audited (`membership.pdf_self_downloaded`, id only). Page and route: `no-store`, `noindex`, `no-referrer`.
+- No new environment variable and no migration (the token uses `BETTER_AUTH_SECRET`).

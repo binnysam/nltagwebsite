@@ -82,6 +82,7 @@ export const AUDIT_ACTIONS = [
   "membership.listed",
   "membership.viewed",
   "membership.pdf_downloaded",
+  "membership.pdf_self_downloaded",
   "membership.status_changed",
   "membership.deleted",
   "membership.birthdays_viewed",

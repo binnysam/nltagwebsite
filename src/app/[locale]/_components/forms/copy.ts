@@ -1,4 +1,5 @@
 import { t, type Locale, type UiStringKey } from "@/content/ui-strings";
+import type { DownloadLabels } from "./DownloadCopy";
 import type { FormLabels } from "./PublicForm.client";
 
 /**
@@ -38,4 +39,8 @@ const ERROR_KEYS = [
 
 export function formErrorText(locale: Locale): Record<string, string> {
   return Object.fromEntries(ERROR_KEYS.map((k) => [k, t(k, locale)]));
+}
+
+export function downloadLabels(locale: Locale): DownloadLabels {
+  return { button: t("membership.sent.download", locale), note: t("membership.sent.note", locale) };
 }

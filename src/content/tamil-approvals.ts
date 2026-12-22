@@ -358,12 +358,15 @@ export const membershipApprovedTamil = {
 export const gate0ConfirmedTamil = ["lang.ta", "lang.en"] as const;
 
 /**
- * Membership form UAT (22 Dec 2026): the 2 error messages approved by the owner in chat ("Approve,
- * stage first") exactly as proposed. Reproduce EXACTLY; any change needs new owner approval.
+ * Membership form UAT (22 Dec 2026): the 2 error messages ("Approve, stage first") and the 3
+ * confirmation-page strings ("Approve and stage"), approved by the owner in chat exactly as proposed. Reproduce EXACTLY; any change needs new owner approval.
  */
 export const MEMBERSHIP_UAT_APPROVAL_DATE = "2026-12-22";
 
 export const membershipUatApprovedTamil = {
   "form.error.name": "எழுத்துகளை மட்டும் பயன்படுத்தவும். இடைவெளி, புள்ளி, ஒற்றை மேற்கோள் குறி, இணைப்புக் கோடு ஆகியவை அனுமதிக்கப்படும்.",
   "form.error.emoji": "எமோஜி மற்றும் குறியீடுகளை நீக்கவும்.",
+  "membership.sent.download": "உங்கள் படிவத்தைப் பதிவிறக்கவும் (PDF)",
+  "membership.sent.note": "30 நிமிடங்களுக்குள் பதிவிறக்கலாம். இந்தக் கோப்பில் உங்கள் தனிப்பட்ட விவரங்கள் உள்ளன, எனவே பாதுகாப்பாக வைத்திருங்கள்.",
+  "membership.sent.expired": "இப்போது பதிவிறக்க இயலாது. உங்கள் விண்ணப்பம் கிடைத்துள்ளது; பிரதி தேவைப்பட்டால் சபையிடம் கேளுங்கள்.",
 } as const;
