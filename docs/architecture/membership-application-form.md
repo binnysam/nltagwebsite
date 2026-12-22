@@ -68,6 +68,6 @@ Birth dates, family and children's data are personal. Needs: a consent line and 
 ## Confirmation page and the applicant's own copy (UAT item 5, 22 Dec 2026)
 - After sending, the form moves to `/{locale}/membership/sent`, which offers **Download your form (PDF)**. Without JavaScript the same button appears above the form instead.
 - The download is allowed by a signed token (HMAC, its own purpose) naming one application, valid **30 minutes** (owner approval) and at most 5 times. No cookie, no account. The token travels after `#` in the address (never sent to the server or written to access logs) and is then **POSTed** to `/api/membership/pdf`. Anyone who has the address within the 30 minutes (for example on a shared phone) can download that form.
-- A repeat of the same application (24 h) and refused bots get the confirmation with **no** download. Altered, expired or over-used links, deleted records and a switched-off form show "no longer available".
+- A repeat of the same application (24 h) and refused bots get the confirmation with **no** download. Altered, expired or over-used links, deleted records and a switched-off form show "no longer available" (rendered by the server at `?expired=1`).
 - Each download is audited (`membership.pdf_self_downloaded`, id only). Page and route: `no-store`, `noindex`, `no-referrer`.
 - No new environment variable and no migration (the token uses `BETTER_AUTH_SECRET`).

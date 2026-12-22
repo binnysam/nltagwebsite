@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const form = await req.formData().catch(() => null);
   const locale = form?.get("locale") === "en" ? "en" : "ta";
   const copy = form ? await ownCopyPdf(form.get("token"), await formsViewer()) : null;
-  if (!copy) return new Response(null, { status: 303, headers: { Location: `/${locale}/membership/sent#expired` } });
+  if (!copy) return new Response(null, { status: 303, headers: { Location: `/${locale}/membership/sent?expired=1` } });
   return new Response(new Uint8Array(copy.pdf), {
     headers: {
       "Content-Type": "application/pdf",
