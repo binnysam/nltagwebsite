@@ -4,10 +4,11 @@
 // and the place of residence in Kuwait (owner decision 21 Dec 2026).
 import { clean, type FieldErrors, type FormErrorKey } from "../forms/validation";
 import { countLinks, MAX_LINKS } from "../forms/protection-pure";
+import { spaceCountryCode, validPhone } from "@/lib/phone";
 
 export const MAX_CHILDREN = 6;
 
-export type MembershipFieldErrors = Record<string, FormErrorKey | "form.error.date">;
+export type MembershipFieldErrors = Record<string, FormErrorKey | "form.error.date" | "form.error.name" | "form.error.emoji">;
 
 /** A date as typed: a full date ("2026-12-21") or, for events, a month ("2026-12") or a year ("2026"). */
 export type PartialDate = string;
@@ -34,7 +35,13 @@ export interface MembershipInput { applicant: MembershipApplicant; spouse: Membe
 export type MembershipParsed = { ok: true; data: MembershipInput } | { ok: false; errors: MembershipFieldErrors };
 
 const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
-const PHONE = /^\+?[0-9 ()-]{6,20}$/;
+/**
+ * People's names: letters and combining marks (Tamil vowel signs are marks), spaces, and . ' ’ - only.
+ * No digits, emoji or other symbols.
+ */
+const NAME = /^[\p{L}\p{M}][\p{L}\p{M}\u200C\u200D .'’-]*$/u; // ZWNJ/ZWJ: some Indic scripts need them
+/** Emoji and pictographs, flags and keycaps. */
+const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u20E3]/u;
 const HTML_TAG = /<\/?[a-z!][^>]*>/i;
 
 /**
@@ -76,12 +83,14 @@ export function monthDay(date: PartialDate): { month: number; day: number } | nu
   return m ? { month: +m[1]!, day: +m[2]! } : null;
 }
 
-function text(errors: MembershipFieldErrors, key: string, v: string, opts: { required?: boolean; max: number }) {
+function text(errors: MembershipFieldErrors, key: string, v: string, opts: { required?: boolean; max: number; name?: boolean }) {
   if (!v) {
     if (opts.required) errors[key] = "form.errorRequired";
     return;
   }
   if (v.length > opts.max) errors[key] = "form.error.tooLong";
+  else if (EMOJI.test(v)) errors[key] = "form.error.emoji";
+  else if (opts.name && !NAME.test(v)) errors[key] = "form.error.name";
   else if (HTML_TAG.test(v)) errors[key] = "form.error.html";
   else if (countLinks(v) > MAX_LINKS) errors[key] = "form.error.links";
 }
@@ -117,22 +126,22 @@ export function parseMembership(f: FormData, now = new Date()): MembershipParsed
     marital: marital || "SINGLE",
     homeAddress: g("homeAddress", true),
     kuwaitResidence: g("kuwaitResidence", true),
-    phoneHome: g("phoneHome"),
-    phoneMobile: g("phoneMobile"),
+    phoneHome: spaceCountryCode(g("phoneHome")),
+    phoneMobile: spaceCountryCode(g("phoneMobile")),
     email: g("email"),
     birth: "",
     salvation: "",
     baptized: "",
     holySpirit: "",
   };
-  text(errors, "name", applicant.name, { required: true, max: 120 });
+  text(errors, "name", applicant.name, { required: true, max: 120, name: true });
   text(errors, "homeAddress", applicant.homeAddress, { required: true, max: 500 });
   text(errors, "kuwaitResidence", applicant.kuwaitResidence, { required: true, max: 300 });
-  if (applicant.phoneHome && !PHONE.test(applicant.phoneHome)) errors.phoneHome = "form.error.phone";
+  if (applicant.phoneHome && !validPhone(applicant.phoneHome)) errors.phoneHome = "form.error.phone";
   if (!applicant.phoneMobile) errors.phoneMobile = "form.errorRequired";
-  else if (!PHONE.test(applicant.phoneMobile)) errors.phoneMobile = "form.error.phone";
+  else if (!validPhone(applicant.phoneMobile)) errors.phoneMobile = "form.error.phone";
   if (!applicant.email) errors.email = "form.errorRequired";
-  else if (applicant.email.length > 254 || !EMAIL.test(applicant.email)) errors.email = "form.error.email";
+  else if (EMOJI.test(applicant.email) || applicant.email.length > 254 || !EMAIL.test(applicant.email)) errors.email = "form.error.email";
   applicant.birth = date(errors, "birth", g("birth"), { required: true, now });
   applicant.salvation = date(errors, "salvation", g("salvation"), { partial: true, now });
   applicant.baptized = date(errors, "baptized", g("baptized"), { partial: true, now });
@@ -141,7 +150,7 @@ export function parseMembership(f: FormData, now = new Date()): MembershipParsed
   let spouse: MembershipSpouse | null = null;
   if (marital === "MARRIED") {
     spouse = { name: g("spouseName"), marriage: "", birth: "" };
-    text(errors, "spouseName", spouse.name, { required: true, max: 120 });
+    text(errors, "spouseName", spouse.name, { max: 120, name: true }); // optional
     spouse.marriage = date(errors, "spouseMarriage", g("spouseMarriage"), { partial: true, now });
     spouse.birth = date(errors, "spouseBirth", g("spouseBirth"), { now });
   }
@@ -150,7 +159,7 @@ export function parseMembership(f: FormData, now = new Date()): MembershipParsed
   for (let i = 1; i <= MAX_CHILDREN; i++) {
     const name = g(`childName${i}`), birthRaw = g(`childBirth${i}`), childGender = pick(g(`childGender${i}`), ["MALE", "FEMALE"] as const);
     if (!name && !birthRaw && !childGender) continue; // an empty row
-    text(errors, `childName${i}`, name, { required: true, max: 120 });
+    text(errors, `childName${i}`, name, { required: true, max: 120, name: true });
     const birth = date(errors, `childBirth${i}`, birthRaw, { required: true, now });
     children.push({ name, birth, gender: childGender });
   }

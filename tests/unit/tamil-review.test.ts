@@ -222,6 +222,9 @@ const PENDING = [
   "auth.or",
   "email.signInThrottled.subject",
   "email.signInThrottled.body",
+  // Membership form UAT (22 Dec 2026): two new error messages, Tamil written by Claude, awaiting the owner.
+  "form.error.name",
+  "form.error.emoji",
   // Membership application form (21 Dec 2026): Tamil written by Claude, awaiting the owner.
 ];
 

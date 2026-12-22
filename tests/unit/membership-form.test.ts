@@ -52,8 +52,8 @@ describe("parseMembership", () => {
       if (!r.ok) expect(Object.keys(r.errors), k).toContain(k);
     }
   });
-  it("requires the spouse's name only when married, and each child's name and birth date once a row is started", () => {
-    expect(parseMembership(form({ marital: "MARRIED" }), NOW).ok).toBe(false);
+  it("the spouse's name is optional (UAT 22 Dec 2026), and each child's name and birth date are needed once a row is started", () => {
+    expect(parseMembership(form({ marital: "MARRIED" }), NOW).ok).toBe(true);
     const married = parseMembership(form({ marital: "MARRIED", spouseName: "Ruth", spouseMarriage: "06/2012", spouseBirth: "02/11/1988", childName1: "Joshua", childBirth1: "20/08/2014", childGender1: "MALE", childName3: "Esther", childBirth3: "05/01/2017" }), NOW);
     expect(married.ok).toBe(true);
     if (married.ok) {

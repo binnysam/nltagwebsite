@@ -56,8 +56,8 @@ export default async function MembershipPage({ params }: Props) {
     { kind: "select", name: "marital", label: T("membership.field.marital"), defaultValue: "", options: [{ value: "", label: T("membership.choose") }, { value: "MARRIED", label: T("membership.marital.married") }, { value: "SINGLE", label: T("membership.marital.single") }] },
     { kind: "textarea", name: "homeAddress", label: T("membership.field.homeAddress"), hint: T("membership.field.homeAddressHint"), required: true, maxLength: 500, rows: 3 },
     { kind: "textarea", name: "kuwaitResidence", label: T("membership.field.kuwaitResidence"), hint: T("membership.field.kuwaitResidenceHint"), required: true, maxLength: 300, rows: 2 },
-    { kind: "tel", name: "phoneMobile", label: T("membership.field.phoneMobile"), required: true, maxLength: 20, autoComplete: "tel" },
-    { kind: "tel", name: "phoneHome", label: T("membership.field.phoneHome"), maxLength: 20 },
+    { kind: "tel", name: "phoneMobile", label: T("membership.field.phoneMobile"), required: true, maxLength: 20, autoComplete: "tel", placeholder: "+965 12345678" },
+    { kind: "tel", name: "phoneHome", label: T("membership.field.phoneHome"), maxLength: 20, placeholder: "+91 9876543210" },
     { kind: "email", name: "email", label: T("membership.field.email"), required: true, maxLength: 254, autoComplete: "email" },
     date("birth", T("membership.field.birth"), { required: true, autoComplete: "bday" }),
     date("salvation", T("membership.field.salvation"), { partial: true }),
@@ -72,8 +72,8 @@ export default async function MembershipPage({ params }: Props) {
       kind: "repeat", max: MAX_CHILDREN, showWhen: married, itemLabel: T("membership.child"),
       addFirst: T("membership.child.addFirst"), addMore: T("membership.child.addMore"), remove: T("membership.child.remove"),
       fields: [
-        { kind: "text", name: "childName", label: T("membership.field.name"), maxLength: 120 },
-        { kind: "date", name: "childBirth", label: T("membership.field.birth"), hint: T("membership.dateHint"), labels: dl(false) },
+        { kind: "text", name: "childName", label: T("membership.field.name"), required: true, maxLength: 120 },
+        { kind: "date", name: "childBirth", label: T("membership.field.birth"), hint: T("membership.dateHint"), required: true, labels: dl(false) },
         { kind: "select", name: "childGender", label: T("membership.field.gender"), defaultValue: "", options: [{ value: "", label: T("membership.choose") }, { value: "MALE", label: T("membership.gender.male") }, { value: "FEMALE", label: T("membership.gender.female") }] },
       ],
     },
@@ -94,6 +94,7 @@ export default async function MembershipPage({ params }: Props) {
               labels={formLabels(locale, "membership.submit", "membership.received")}
               errorText={formErrorText(locale)}
               fields={fields}
+              noNativeValidation
             />
           ) : (
             <Notice tone="info" title={T("form.unavailable")} />

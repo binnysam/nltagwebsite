@@ -29,6 +29,8 @@ export interface DateFieldProps {
   requirementText?: string;
   required?: boolean;
   defaultValue?: string;
+  /** Called with the new text after every change, including picks from the calendar (which fire no input event). */
+  onValueChange?: (value: string) => void;
   autoComplete?: string;
   locale: "ta" | "en";
   labels: DateFieldLabels;
@@ -64,8 +66,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * (everything asked for is in the past). Works without JavaScript as a plain text field.
  * The server validates the value; the mask and calendar are conveniences.
  */
-export function DateField({ id, name, label, hint, error, requirementText, required, defaultValue = "", autoComplete, locale, labels, partial, className }: DateFieldProps) {
-  const [value, setValue] = useState(defaultValue);
+export function DateField({ id, name, label, hint, error, requirementText, required, defaultValue = "", onValueChange, autoComplete, locale, labels, partial, className }: DateFieldProps) {
+  const [value, setRaw] = useState(defaultValue);
+  const setValue = (v: string) => { setRaw(v); onValueChange?.(v); };
   const [open, setOpen] = useState(false);
   const today = useMemo(() => new Date(), []);
   const ty = today.getFullYear(), tm = today.getMonth() + 1, td = today.getDate();
