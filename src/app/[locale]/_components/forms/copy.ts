@@ -33,7 +33,7 @@ export function formLabels(locale: Locale, submit: UiStringKey, received: UiStri
 }
 
 const ERROR_KEYS = [
-  "form.errorRequired", "form.error.tooLong", "form.error.tooShort", "form.error.email", "form.error.contact", "form.error.phone",
+  "form.errorRequired", "form.error.tooLong", "form.error.tooShort", "form.error.email", "form.error.contact", "form.error.phone", "form.error.phoneIncomplete", "form.error.phoneTooLong",
   "form.error.links", "form.error.html", "form.error.consent", "form.error.date", "form.error.name", "form.error.emoji",
 ] as const satisfies readonly UiStringKey[];
 

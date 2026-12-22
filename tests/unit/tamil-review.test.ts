@@ -231,6 +231,12 @@ const PENDING = [
   "auth.or",
   "email.signInThrottled.subject",
   "email.signInThrottled.body",
+  // Phone country selector (22 Dec 2026): Tamil written by Claude, awaiting the owner.
+  "membership.phone.country",
+  "membership.phone.search",
+  "membership.phone.none",
+  "form.error.phoneIncomplete",
+  "form.error.phoneTooLong",
   // Membership application form (21 Dec 2026): Tamil written by Claude, awaiting the owner.
 ];
 
