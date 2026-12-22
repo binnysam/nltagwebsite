@@ -47,7 +47,8 @@ export function formAvailable(form: FormName, viewer: Principal, env: Record<str
 }
 
 export type SubmitResult =
-  | { kind: "received" }
+  /** `receipt`: the id of a newly stored membership application (never for bots or duplicates). */
+  | { kind: "received"; receipt?: string }
   | { kind: "invalid"; errors: FieldErrors }
   | { kind: "expired" }
   | { kind: "busy" }

@@ -10,7 +10,8 @@ import { can, type Permission, type Principal } from "../policy/permissions";
 import { AuthzError } from "../auth/session";
 import { CmsError, type Ctx } from "../cms/service";
 import { decryptText, encryptText } from "../forms/crypto";
-import { contentHash, DUPLICATE_WINDOW_MS } from "../forms/protection";
+import { checkDownloadToken, contentHash, DOWNLOAD_TTL_MS, DUPLICATE_WINDOW_MS } from "../forms/protection";
+import { reserveWindow } from "../services/rate-limit";
 import { gate, formAvailable, type SubmitResult } from "../forms/service";
 import { withinCeilings } from "../forms/protection";
 import { membershipConfigured } from "./mode";
@@ -71,7 +72,7 @@ export async function submitMembership(locale: "ta" | "en", f: FormData, now = D
   });
   await audit({ action: "membership.received", entity: "membership", entityId: id });
   deliverInBackground(id, d, createdAt);
-  return { kind: "received" };
+  return { kind: "received", receipt: id };
 }
 
 /** After the row is committed: PDF to the church mailbox, fixed-text confirmation to the applicant. A failed email never loses the application. */
@@ -89,6 +90,27 @@ function deliverInBackground(id: string, d: MembershipInput, createdAt: Date) {
   })().catch((error) => log("error", "membership.notify_failed", { error }));
   pending.add(p);
   void p.finally(() => pending.delete(p));
+}
+
+// ── The applicant's own copy ───────────────────────────────────────────────────────────────────
+
+/** Downloads allowed per link while it lasts (a holder cannot make the server render without end). */
+export const OWN_COPY_DOWNLOADS = 5;
+
+/**
+ * The PDF of the application the token names, or null (bad or expired token, record deleted,
+ * too many downloads, form switched off). Audited with the id only.
+ */
+export async function ownCopyPdf(token: unknown, viewer: Principal = VISITOR, now = Date.now()): Promise<{ id: string; pdf: Buffer } | null> {
+  if (!formAvailable("membership", viewer)) return null;
+  const id = checkDownloadToken(token, now);
+  if (!id) return null;
+  const [row] = await getDb().select().from(membershipApplication).where(eq(membershipApplication.id, id));
+  if (!row) return null;
+  const slot = await reserveWindow(`membership-pdf:${id}`, { window: DOWNLOAD_TTL_MS / 1000, max: OWN_COPY_DOWNLOADS }, now);
+  if (!slot.allowed) return null;
+  await audit({ action: "membership.pdf_self_downloaded", entity: "membership", entityId: id });
+  return { id, pdf: await renderMembershipPdf(read(row), { id: row.id, submittedAt: row.createdAt }) };
 }
 
 // ── Staff screens ──────────────────────────────────────────────────────────────────────────────

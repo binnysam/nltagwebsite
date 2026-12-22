@@ -81,3 +81,25 @@ export function nextFormToken(form: FormName, previous: unknown, now = Date.now(
   if (checkFormToken(form, previous, now) === "ok") return issueFormToken(form, Number(String(previous).split(".")[0]));
   return issueFormToken(form, now);
 }
+
+/**
+ * The applicant's own copy (UAT 22 Dec 2026, item 5): a signed, expiring token naming one stored
+ * application. Whoever holds it may download that one PDF until it expires; no cookie, no account.
+ */
+export const DOWNLOAD_TTL_MS = 30 * 60_000;
+
+export function issueDownloadToken(id: string, now = Date.now()): string {
+  const expires = String(now + DOWNLOAD_TTL_MS);
+  return `${id}.${expires}.${mac("membership-download", `${id}.${expires}`)}`;
+}
+
+/** The application id, or null when the token is malformed, altered or expired. */
+export function checkDownloadToken(token: unknown, now = Date.now()): string | null {
+  if (typeof token !== "string") return null;
+  const m = /^([0-9a-f-]{36})\.(\d{10,16})\.([A-Za-z0-9_-]+)$/.exec(token);
+  if (!m) return null;
+  const expected = Buffer.from(mac("membership-download", `${m[1]}.${m[2]}`));
+  const given = Buffer.from(m[3]!);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  return now < Number(m[2]) ? m[1]! : null;
+}

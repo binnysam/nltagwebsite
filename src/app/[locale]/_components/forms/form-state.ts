@@ -11,6 +11,8 @@ export interface PublicFormState {
   /** A fresh signed token after each attempt (the form can be sent again). */
   token: string;
   seq: number;
+  /** Signed download token for the sender's own copy (membership only). */
+  receipt?: string;
 }
 
 export const initialFormState = (token: string): PublicFormState => ({ status: "idle", errors: {}, values: {}, token, seq: 0 });

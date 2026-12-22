@@ -4,6 +4,12 @@ Status: English and Tamil **approved by the owner in chat on 21 Dec 2026** ("App
 
 Facts checked against the code: fields in `src/server/membership/validation.ts`; encrypted storage and retention in `docs/backend/data-and-auth.md` → "Membership application form"; owner decisions of 21 Dec 2026 (readers: Church Admin and Membership Team; birthdays for staff only, no automatic wish emails; confirmation email; declined applications deleted after 12 months).
 
+## Addition for the applicant's own PDF copy (approved 22 Dec 2026, paste when PR #62 is live)
+Add after the sentence that says only the Church Admin and Membership Team can read the application. Reproduce exactly.
+
+- English: After you send the form, you can download your own copy for 30 minutes; anyone who has that page open or its address during that time can download it too.
+- Tamil: படிவத்தை அனுப்பிய பிறகு, 30 நிமிடங்களுக்கு உங்கள் நகலைப் பதிவிறக்கலாம்; அந்த நேரத்தில் அந்தப் பக்கம் அல்லது அதன் முகவரி யாரிடம் இருந்தாலும் அவர்களும் பதிவிறக்க முடியும்.
+
 ## English (Markdown)
 
 ```markdown
