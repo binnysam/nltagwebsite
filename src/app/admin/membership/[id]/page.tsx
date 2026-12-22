@@ -55,7 +55,7 @@ export default async function MembershipDetail({ params, searchParams }: { param
         <Heading level={2} styleAs="h3">Wife / husband</Heading>
         {r.data.spouse ? (
           <dl className={styles.facts}>
-            <div><dt>Name</dt><dd>{r.data.spouse.name}</dd></div>
+            <div><dt>Name</dt><dd>{dash(r.data.spouse.name)}</dd></div>
             <div><dt>Marriage date</dt><dd>{dash(displayDate(r.data.spouse.marriage))}</dd></div>
             <div><dt>Date of birth</dt><dd>{dash(displayDate(r.data.spouse.birth))}</dd></div>
           </dl>

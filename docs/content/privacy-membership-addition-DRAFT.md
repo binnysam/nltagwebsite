@@ -1,6 +1,6 @@
-# Privacy page: membership application section (DRAFT, unpublished)
+# Privacy page: membership application section (APPROVED 21 Dec 2026, not yet in the CMS)
 
-Status: draft by Claude, 21 Dec 2026, for owner review. Needed **before** the membership form is switched on in production (`docs/architecture/membership-application-form.md`). Add as a new `##` section to the `privacy` CMS page (blank line after the heading). Tamil below is a draft and needs owner approval; do not publish the Tamil until approved (the CMS can show English only).
+Status: English and Tamil **approved by the owner in chat on 21 Dec 2026** ("Approve as drafted"); reproduce exactly, do not rephrase. Not yet pasted into the CMS (Church Admin action, see below). Needed **before** the membership form is switched on in production (`docs/architecture/membership-application-form.md`). Add as a new `##` section to the `privacy` CMS page (blank line after the heading). Paste both into the existing `privacy` page: Admin → Pages → `privacy` → add the English block at the end of the English body (after the "When you contact us" section, before "Contact") and the Tamil block at the same place in the Tamil body, each with a blank line after the `##` heading, then Save and Publish. Do this before the membership form is switched on.
 
 Facts checked against the code: fields in `src/server/membership/validation.ts`; encrypted storage and retention in `docs/backend/data-and-auth.md` → "Membership application form"; owner decisions of 21 Dec 2026 (readers: Church Admin and Membership Team; birthdays for staff only, no automatic wish emails; confirmation email; declined applications deleted after 12 months).
 
@@ -16,7 +16,7 @@ The application is stored encrypted in our database and a printable copy (PDF) i
 We keep an accepted application while you are a member, and delete it when you ask. A declined application is deleted after 12 months. The emailed PDF copy sits in the church mailbox, outside the website's database, and staff delete it on the same schedule. To correct or delete your application, write to newlifetamilassembly@gmail.com. We do not sell or share your details.
 ```
 
-## Tamil (DRAFT, needs owner approval)
+## Tamil (approved)
 
 ```markdown
 ## உறுப்பினர் விண்ணப்பம்
