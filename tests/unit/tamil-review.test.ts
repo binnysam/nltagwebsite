@@ -14,6 +14,7 @@ import {
   launchApprovedTamil,
   d9ApprovedTamil,
   membershipApprovedTamil,
+  membershipUatApprovedTamil,
 } from "@/content/tamil-approvals";
 
 /**
@@ -168,6 +169,11 @@ const PHASE6B_APPROVED: Record<string, string> = {
  * Membership application strings approved on 21 Dec 2026 ("Approve all as is"). Written out again
  * here, character for character, so a change in either place fails the test.
  */
+const MEMBERSHIP_UAT_APPROVED: Record<string, string> = {
+  "form.error.name": "எழுத்துகளை மட்டும் பயன்படுத்தவும். இடைவெளி, புள்ளி, ஒற்றை மேற்கோள் குறி, இணைப்புக் கோடு ஆகியவை அனுமதிக்கப்படும்.",
+  "form.error.emoji": "எமோஜி மற்றும் குறியீடுகளை நீக்கவும்.",
+};
+
 const MEMBERSHIP_APPROVED: Record<string, string> = {
   "nav.membership": "உறுப்பினர் விண்ணப்பம்",
   "membership.title": "சபை உறுப்பினர் விண்ணப்பம்",
@@ -354,9 +360,9 @@ const APPROVED_AS_RECOMMENDED: [string, string][] = [
 ];
 
 describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
-  it("approves 273 items: 22 owner-supplied, 26 recommended (1 Nov), 15 Phase 5, 38 Phase 4b and 45 Phase 6b (2 Nov), 13 Phase A (9 Nov), 4 SEO descriptions (10 Nov), 56 website-completion strings 8 R4 D9 set-password strings (10 Dec) and 46 membership application strings (21 Dec)", () => {
+  it("approves 275 items: 22 owner-supplied, 26 recommended (1 Nov), 15 Phase 5, 38 Phase 4b and 45 Phase 6b (2 Nov), 13 Phase A (9 Nov), 4 SEO descriptions (10 Nov), 56 website-completion strings 8 R4 D9 set-password strings (10 Dec) 46 membership application strings (21 Dec) and 2 membership form messages (22 Dec)", () => {
     const items = reviewItems();
-    expect(items.filter((i) => i.status === "confirmed")).toHaveLength(273);
+    expect(items.filter((i) => i.status === "confirmed")).toHaveLength(275);
     // Only the two Google sign-in strings remain under review.
     expect(items.filter((i) => i.status !== "confirmed").map((i) => i.id).sort()).toEqual([...PENDING].sort());
     for (const i of items.filter((x) => x.status !== "confirmed")) expect(i.status, i.id).toBe("draft-review");
@@ -456,6 +462,17 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
     }
   });
 
+  it("reproduces the two membership form UAT messages exactly (owner approval, 22 Dec 2026)", () => {
+    expect(Object.keys(membershipUatApprovedTamil).sort()).toEqual(Object.keys(MEMBERSHIP_UAT_APPROVED).sort());
+    const byId = Object.fromEntries(reviewItems().map((i) => [i.id, i]));
+    for (const [id, ta] of Object.entries(MEMBERSHIP_UAT_APPROVED)) {
+      const v = uiStrings[id as keyof typeof uiStrings];
+      expect(v.ta, id).toBe(ta);
+      expect(v.taStatus, id).toBe("confirmed");
+      expect(byId[id]?.source, id).toBe("membership-uat-approved");
+    }
+  });
+
   it("reproduces every membership application string exactly (owner approval, 21 Dec 2026)", () => {
     expect(Object.keys(membershipApprovedTamil).sort()).toEqual(Object.keys(MEMBERSHIP_APPROVED).sort());
     expect(Object.keys(MEMBERSHIP_APPROVED)).toHaveLength(46);
@@ -528,7 +545,7 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
       "(22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings) **and on 2026-12-10** (8 R4 D9 set-password strings) **and on 2026-12-21** (46 membership application strings)",
     );
     expect(pending).toBe(PENDING.length);
-    expect(md).toContain(`273 of ${reviewItems().length} items approved; ${PENDING.length} still awaiting review`);
+    expect(md).toContain(`275 of ${reviewItems().length} items approved; ${PENDING.length} still awaiting review`);
     for (const line of md.split("\n").filter((l) => l.includes("draft-review") && l.startsWith("| "))) {
       expect(PENDING).toContain(line.split("|")[1]!.trim());
     }

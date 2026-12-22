@@ -253,6 +253,8 @@ export const uiStrings = {
   "membership.consent": c("I confirm that these details are true. I apply for membership of New Life Tamil AG Church, Kuwait for myself and the family members listed here. I agree that the Church Admin and the Membership Team may read and keep these details, including birth dates, to care for our church family and to remember birthdays.", "இந்த விவரங்கள் உண்மையானவை என்று உறுதிப்படுத்துகிறேன். எனக்காகவும் இங்கு குறிப்பிட்டுள்ள என் குடும்ப உறுப்பினர்களுக்காகவும் குவைத் நியூ லைஃப் தமிழ் ஏ.ஜி. சபையின் உறுப்பினராக விண்ணப்பிக்கிறேன். சபைக் குடும்பத்தைக் கவனித்துக்கொள்ளவும் பிறந்தநாட்களை நினைவில் கொள்ளவும், பிறந்த தேதிகள் உட்பட இந்த விவரங்களை சபை நிர்வாகியும் உறுப்பினர் குழுவும் வாசிக்கவும் வைத்திருக்கவும் சம்மதிக்கிறேன்.", { note: "Declaration and consent, version m-2026-12 (replaces the signature on the paper form). Needs careful review." }),
   "membership.submit": c("Send application", "விண்ணப்பத்தை அனுப்பு"),
   "membership.received": c("Thank you. Your application has been received. Our church team will contact you.", "நன்றி. உங்கள் விண்ணப்பம் கிடைத்தது. எங்கள் சபைக் குழு உங்களைத் தொடர்புகொள்ளும்."),
+  "form.error.name": c("Use letters only. Spaces, full stops, apostrophes and hyphens are allowed.", "எழுத்துகளை மட்டும் பயன்படுத்தவும். இடைவெளி, புள்ளி, ஒற்றை மேற்கோள் குறி, இணைப்புக் கோடு ஆகியவை அனுமதிக்கப்படும்."),
+  "form.error.emoji": c("Please remove emoji and symbols.", "எமோஜி மற்றும் குறியீடுகளை நீக்கவும்."),
   "form.error.date": c("Enter a valid date, for example 21/12/2026.", "சரியான தேதியை உள்ளிடவும், எடுத்துக்காட்டு: 21/12/2026."),
 
   "prayer.title": c("Prayer request", "ஜெப விண்ணப்பம்"),

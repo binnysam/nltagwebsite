@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button, CheckboxField, DateField, Notice, SelectField, TextField, type DateFieldLabels } from "@/design-system/components";
 import { Heading } from "@/design-system/primitives";
+import { spaceCountryCode } from "@/lib/phone";
 import { initialFormState, type PublicFormState } from "./form-state";
 import styles from "./public-form.module.css";
 
@@ -18,7 +19,7 @@ import styles from "./public-form.module.css";
 export interface ShowWhen { field: string; equals: string }
 
 export type LeafField =
-  | { kind: "text" | "email" | "tel"; name: string; label: string; hint?: string; required?: boolean; maxLength: number; autoComplete?: string; lang?: string }
+  | { kind: "text" | "email" | "tel"; name: string; label: string; hint?: string; required?: boolean; maxLength: number; autoComplete?: string; lang?: string; placeholder?: string }
   | { kind: "textarea"; name: string; label: string; hint?: string; required?: boolean; maxLength: number; rows?: number }
   | { kind: "checkbox"; name: string; label: string; hint?: string; required?: boolean }
   | { kind: "date"; name: string; label: string; hint?: string; required?: boolean; autoComplete?: string; partial?: boolean; labels: DateFieldLabels }
@@ -49,16 +50,21 @@ export interface FormLabels {
   privacyLink: string;
 }
 
-export function PublicForm({
-  id, locale, action, initialToken, fields, labels, errorText, intro,
-}: {
+interface FormProps {
   id: string;
   locale: "ta" | "en";
-  action: (prev: PublicFormState, f: FormData) => Promise<PublicFormState>;
-  initialToken: string;
   fields: FieldSpec[];
   labels: FormLabels;
   errorText: Record<string, string>;
+  /** Turn the browser's own required-field bubbles off, so every message is ours and in the page language (the server still validates). */
+  noNativeValidation?: boolean;
+}
+
+export function PublicForm({
+  id, locale, action, initialToken, fields, labels, errorText, intro, noNativeValidation,
+}: FormProps & {
+  action: (prev: PublicFormState, f: FormData) => Promise<PublicFormState>;
+  initialToken: string;
   intro?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, initialFormState(initialToken));
@@ -66,16 +72,51 @@ export function PublicForm({
   useEffect(() => {
     if (state.seq > 0) resultRef.current?.focus();
   }, [state.seq]);
+  const problem =
+    state.status === "invalid" ? labels.errorSummary
+    : state.status === "busy" ? labels.busy
+    : state.status === "expired" ? labels.expired
+    : state.status === "unavailable" ? labels.unavailable
+    : state.status === "failed" ? labels.failed
+    : null;
 
-  // Values of the selects other fields depend on (kept as the user changes them).
-  const [watched, setWatched] = useState<Record<string, string>>(() => {
+  return (
+    <div className={styles.wrap}>
+      <div ref={resultRef} tabIndex={-1} className={styles.result}>
+        {state.status === "received" ? <Notice tone="success" title={labels.receivedTitle}><p>{labels.received}</p></Notice> : null}
+        {problem ? <Notice tone="error" title={labels.notSentTitle}><p>{problem}</p></Notice> : null}
+      </div>
+      {intro ? <p className={styles.intro}>{intro}</p> : null}
+      {/* key: a fresh, empty form (and fresh select choices) after a successful send */}
+      <FormBody
+        key={state.status === "received" ? `sent-${state.seq}` : "form"}
+        id={id} locale={locale} fields={fields} labels={labels} errorText={errorText} noNativeValidation={noNativeValidation}
+        state={state} formAction={formAction} pending={pending}
+      />
+    </div>
+  );
+}
+
+function FormBody({
+  id, locale, fields, labels, errorText, noNativeValidation, state, formAction, pending,
+}: FormProps & { state: PublicFormState; formAction: (f: FormData) => void; pending: boolean }) {
+  // Choices of every select, kept here so a failed send never loses them. React ignores a changed
+  // defaultValue on an existing select and resets the form after each send, which put every select back
+  // on its first option. So each select is mounted again after every send (key includes `seq`) with
+  // its current choice as the default, which is what the reset returns to. Repeated rows: `<name>~<row id>`.
+  const [sel, setSel] = useState<Record<string, string>>(() => {
     const init: Record<string, string> = {};
-    for (const f of fields) {
-      if (f.showWhen) init[f.showWhen.field] = state.values[f.showWhen.field] ?? "";
-      if (f.kind === "select") init[f.name] ??= state.values[f.name] ?? f.defaultValue;
-    }
+    for (const f of fields) if (f.kind === "select") init[f.name] = state.values[f.name] ?? f.defaultValue;
     return init;
   });
+  // Fields edited since the last send: their old error is hidden until the next send.
+  const [edited, setEdited] = useState<{ seq: number; names: ReadonlySet<string> }>({ seq: state.seq, names: new Set() });
+  const markEdited = (name: string, filled: boolean) =>
+    setEdited((e) => {
+      const names = new Set(e.seq === state.seq ? e.names : []);
+      if (filled) names.add(name); else names.delete(name);
+      return { seq: state.seq, names };
+    });
   // Repeated groups: stable ids so removing one keeps the others' typed text; names follow the order shown.
   const [rows, setRows] = useState<Record<string, number[]>>(() => {
     const init: Record<string, number[]> = {};
@@ -88,17 +129,11 @@ export function PublicForm({
     return init;
   });
   const nextId = useRef(100);
-  const shown = (f: { showWhen?: ShowWhen }) => !f.showWhen || watched[f.showWhen.field] === f.showWhen.equals;
+  const shown = (f: { showWhen?: ShowWhen }) => !f.showWhen || sel[f.showWhen.field] === f.showWhen.equals;
 
-  const fieldError = (name: string) => (state.errors[name] ? errorText[state.errors[name]!] ?? errorText["form.errorRequired"] : undefined);
+  const fieldError = (name: string) =>
+    state.errors[name] && !(edited.seq === state.seq && edited.names.has(name)) ? errorText[state.errors[name]!] ?? errorText["form.errorRequired"] : undefined;
   const value = (name: string) => state.values[name];
-  const problem =
-    state.status === "invalid" ? labels.errorSummary
-    : state.status === "busy" ? labels.busy
-    : state.status === "expired" ? labels.expired
-    : state.status === "unavailable" ? labels.unavailable
-    : state.status === "failed" ? labels.failed
-    : null;
 
   const renderLeaf = (f: LeafField, keySuffix = "", keyBase = f.name) => {
     const fid = `${id}-${f.name}`;
@@ -109,9 +144,9 @@ export function PublicForm({
     if (f.kind === "select") {
       return (
         <SelectField
-          key={key} id={fid} name={f.name} label={f.label} hint={f.hint} options={f.options}
-          defaultValue={value(f.name) ?? f.defaultValue} error={fieldError(f.name)}
-          onChange={(e) => setWatched((w) => ({ ...w, [f.name]: e.target.value }))}
+          key={`${key}~${state.seq}`} id={fid} name={f.name} label={f.label} hint={f.hint} options={f.options}
+          defaultValue={sel[key] ?? f.defaultValue} error={fieldError(f.name)}
+          onChange={(e) => setSel((w) => ({ ...w, [key]: e.target.value }))}
         />
       );
     }
@@ -121,6 +156,7 @@ export function PublicForm({
           key={key} id={fid} name={f.name} label={f.label} hint={f.hint} error={fieldError(f.name)} required={f.required}
           requirementText={f.required ? labels.required : labels.optional} defaultValue={value(f.name) ?? ""}
           autoComplete={f.autoComplete} locale={locale} labels={f.labels} partial={f.partial}
+          onValueChange={(v) => markEdited(f.name, v.trim() !== "")}
         />
       );
     }
@@ -129,18 +165,23 @@ export function PublicForm({
       requirementText: f.required ? labels.required : labels.optional, maxLength: f.maxLength, defaultValue: value(f.name) ?? "",
     };
     if (f.kind === "textarea") return <TextField key={key} {...common} multiline rows={f.rows ?? 6} />;
-    return <TextField key={key} {...common} type={f.kind} autoComplete={f.autoComplete} lang={f.lang} />;
+    return (
+      <TextField
+        key={key} {...common} type={f.kind} autoComplete={f.autoComplete} lang={f.lang} placeholder={f.placeholder}
+        // "+96512345678" → "+965 12345678": the country code stands apart from the number.
+        onBlur={f.kind === "tel" ? (e) => { e.currentTarget.value = spaceCountryCode(e.currentTarget.value); } : undefined}
+      />
+    );
   };
 
   return (
-    <div className={styles.wrap}>
-      <div ref={resultRef} tabIndex={-1} className={styles.result}>
-        {state.status === "received" ? <Notice tone="success" title={labels.receivedTitle}><p>{labels.received}</p></Notice> : null}
-        {problem ? <Notice tone="error" title={labels.notSentTitle}><p>{problem}</p></Notice> : null}
-      </div>
-      {intro ? <p className={styles.intro}>{intro}</p> : null}
-      {/* key: a fresh, empty form after a successful send */}
-      <form key={state.status === "received" ? `sent-${state.seq}` : "form"} id={id} action={formAction} className={styles.form} noValidate={false}>
+      <form
+        id={id} action={formAction} className={styles.form} noValidate={noNativeValidation}
+        onChange={(e) => {
+          const t = e.target as unknown as HTMLInputElement;
+          if (t.name) markEdited(t.name, t.type === "checkbox" ? t.checked : t.value.trim() !== "");
+        }}
+      >
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="formToken" value={state.token} />
         {/* Honeypot: visually hidden and out of the accessibility tree (aria-hidden); never focusable. */}
@@ -187,6 +228,5 @@ export function PublicForm({
           <Button type="submit" loading={pending} loadingLabel={labels.pending}>{labels.submit}</Button>
         </div>
       </form>
-    </div>
   );
 }
