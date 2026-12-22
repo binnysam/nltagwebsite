@@ -359,7 +359,8 @@ export const gate0ConfirmedTamil = ["lang.ta", "lang.en"] as const;
 
 /**
  * Membership form UAT (22 Dec 2026): the 2 error messages ("Approve, stage first") and the 3
- * confirmation-page strings ("Approve and stage"), approved by the owner in chat exactly as proposed. Reproduce EXACTLY; any change needs new owner approval.
+ * confirmation-page strings ("Approve and stage") and the 5 phone-selector strings ("Approve and
+ * upgrade"), approved by the owner in chat exactly as proposed. Reproduce EXACTLY; any change needs new owner approval.
  */
 export const MEMBERSHIP_UAT_APPROVAL_DATE = "2026-12-22";
 
@@ -369,4 +370,9 @@ export const membershipUatApprovedTamil = {
   "membership.sent.download": "உங்கள் படிவத்தைப் பதிவிறக்கவும் (PDF)",
   "membership.sent.note": "30 நிமிடங்களுக்குள் பதிவிறக்கலாம். இந்தக் கோப்பில் உங்கள் தனிப்பட்ட விவரங்கள் உள்ளன, எனவே பாதுகாப்பாக வைத்திருங்கள்.",
   "membership.sent.expired": "இப்போது பதிவிறக்க இயலாது. உங்கள் விண்ணப்பம் கிடைத்துள்ளது; பிரதி தேவைப்பட்டால் சபையிடம் கேளுங்கள்.",
+  "membership.phone.country": "நாட்டுக் குறியீடு",
+  "membership.phone.search": "நாட்டைத் தேடுக",
+  "membership.phone.none": "நாடு எதுவும் கிடைக்கவில்லை",
+  "form.error.phoneIncomplete": "தொலைபேசி எண் முழுமையாக இல்லை.",
+  "form.error.phoneTooLong": "தேர்ந்தெடுத்த நாட்டுக்கு இலக்கங்கள் அதிகமாக உள்ளன.",
 } as const;
