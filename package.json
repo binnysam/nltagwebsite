@@ -33,7 +33,7 @@
     "staging:bootstrap": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/staging/staging.ts bootstrap"
   },
   "dependencies": {
-    "better-auth": "1.7.15",
+    "better-auth": "1.7.31",
     "country-flag-icons": "1.6.20",
     "drizzle-orm": "0.45.4",
     "libphonenumber-js": "1.13.19",
