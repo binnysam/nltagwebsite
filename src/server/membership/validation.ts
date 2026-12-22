@@ -5,10 +5,11 @@
 import { clean, type FieldErrors, type FormErrorKey } from "../forms/validation";
 import { countLinks, MAX_LINKS } from "../forms/protection-pure";
 import { spaceCountryCode, validPhone } from "@/lib/phone";
+import { isCountry, joinNumber, numberProblem, readNumber } from "@/lib/phone-country";
 
 export const MAX_CHILDREN = 6;
 
-export type MembershipFieldErrors = Record<string, FormErrorKey | "form.error.date" | "form.error.name" | "form.error.emoji">;
+export type MembershipFieldErrors = Record<string, FormErrorKey | "form.error.date" | "form.error.name" | "form.error.emoji" | "form.error.phoneIncomplete" | "form.error.phoneTooLong">;
 
 /** A date as typed: a full date ("2026-12-21") or, for events, a month ("2026-12") or a year ("2026"). */
 export type PartialDate = string;
@@ -108,6 +109,36 @@ function date(errors: MembershipFieldErrors, key: string, raw: string, opts: { r
   return parsed;
 }
 
+const PHONE_ERRORS = { incomplete: "form.error.phoneIncomplete", tooLong: "form.error.phoneTooLong", invalid: "form.error.phone" } as const;
+
+/**
+ * One phone number → the stored "+<code> <number>". With a country (the form always sends one) that
+ * country's rules apply; a post without one keeps the earlier digit-count rule.
+ */
+function phone(errors: MembershipFieldErrors, key: string, raw: string, country: string, required: boolean): string {
+  if (!raw) {
+    if (required) errors[key] = "form.errorRequired";
+    return "";
+  }
+  // Only digits, spaces, brackets, hyphens and a leading + may be read as a number.
+  if (!/^\+?[0-9 ()-]+$/.test(raw)) {
+    errors[key] = "form.error.phone";
+    return raw;
+  }
+  if (!isCountry(country)) {
+    const spaced = spaceCountryCode(raw);
+    if (!validPhone(spaced)) errors[key] = "form.error.phone";
+    return spaced;
+  }
+  const read = readNumber(raw, country);
+  const problem = numberProblem(read.national, read.country);
+  if (problem) {
+    errors[key] = PHONE_ERRORS[problem];
+    return raw;
+  }
+  return joinNumber(read.national, read.country);
+}
+
 const pick = <T extends string>(v: string, allowed: readonly T[]): T | "" => (allowed as readonly string[]).includes(v) ? (v as T) : "";
 const checked = (v: FormDataEntryValue | null) => v === "on" || v === "1" || v === "true";
 
@@ -126,8 +157,8 @@ export function parseMembership(f: FormData, now = new Date()): MembershipParsed
     marital: marital || "SINGLE",
     homeAddress: g("homeAddress", true),
     kuwaitResidence: g("kuwaitResidence", true),
-    phoneHome: spaceCountryCode(g("phoneHome")),
-    phoneMobile: spaceCountryCode(g("phoneMobile")),
+    phoneHome: g("phoneHome"),
+    phoneMobile: g("phoneMobile"),
     email: g("email"),
     birth: "",
     salvation: "",
@@ -137,9 +168,9 @@ export function parseMembership(f: FormData, now = new Date()): MembershipParsed
   text(errors, "name", applicant.name, { required: true, max: 120, name: true });
   text(errors, "homeAddress", applicant.homeAddress, { required: true, max: 500 });
   text(errors, "kuwaitResidence", applicant.kuwaitResidence, { required: true, max: 300 });
-  if (applicant.phoneHome && !validPhone(applicant.phoneHome)) errors.phoneHome = "form.error.phone";
-  if (!applicant.phoneMobile) errors.phoneMobile = "form.errorRequired";
-  else if (!validPhone(applicant.phoneMobile)) errors.phoneMobile = "form.error.phone";
+  for (const [key, required] of [["phoneMobile", true], ["phoneHome", false]] as const) {
+    applicant[key] = phone(errors, key, applicant[key], g(`${key}Country`), required);
+  }
   if (!applicant.email) errors.email = "form.errorRequired";
   else if (EMOJI.test(applicant.email) || applicant.email.length > 254 || !EMAIL.test(applicant.email)) errors.email = "form.error.email";
   applicant.birth = date(errors, "birth", g("birth"), { required: true, now });
