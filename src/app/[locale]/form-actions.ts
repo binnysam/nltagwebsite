@@ -1,6 +1,6 @@
 "use server";
 
-import { nextFormToken } from "@/server/forms/protection";
+import { issueDownloadToken, nextFormToken } from "@/server/forms/protection";
 import { submitContact, submitPrayer, submitTestimony, type SubmitResult } from "@/server/forms/service";
 import { submitMembership } from "@/server/membership/service";
 import { formsViewer } from "@/server/forms/viewer";
@@ -34,7 +34,7 @@ async function handle(form: "prayer" | "contact" | "testimony" | "membership", s
   try {
     // Who is asking is checked here on every submission, not only on the page (staff-only mode).
     const r = await submit(locale, f, Date.now(), await formsViewer());
-    if (r.kind === "received") return { status: "received", errors: {}, values: {}, token, seq };
+    if (r.kind === "received") return { status: "received", errors: {}, values: {}, token, seq, receipt: r.receipt && issueDownloadToken(r.receipt) };
     if (r.kind === "invalid") return { status: "invalid", errors: r.errors, values, token, seq };
     return { status: r.kind, errors: {}, values, token, seq };
   } catch (error) {

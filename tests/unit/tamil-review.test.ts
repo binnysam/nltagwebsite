@@ -228,6 +228,10 @@ const PENDING = [
   "auth.or",
   "email.signInThrottled.subject",
   "email.signInThrottled.body",
+  // Membership confirmation page (UAT item 5, 22 Dec 2026): Tamil written by Claude, awaiting the owner.
+  "membership.sent.download",
+  "membership.sent.note",
+  "membership.sent.expired",
   // Membership application form (21 Dec 2026): Tamil written by Claude, awaiting the owner.
 ];
 
