@@ -11,7 +11,7 @@ import {
   CmsError, createItem, dashboard, getItemForEdit, getMediaForStaff, grantRoleByEmail, listAudit, listItems, listStaff,
   recordTestimonyPermission, scheduleVerse, setTranslationPermission, transition, updateItem, uploadMedia,
 } from "@/server/cms/service";
-import { importVerses } from "@/server/cms/verse-import";
+import { importVerses, publishDraftVerses } from "@/server/cms/verse-import";
 import {
   getDailyVerse, getPublishedPage, listPublished, listPublishedMinistries, listPublishedTestimonies, listUpcomingSpecialMeetings, queryPublishedRows,
 } from "@/server/cms/public";
@@ -325,6 +325,16 @@ describe("verse worksheet import", () => {
     expect(rows.map((r) => r.status)).toEqual(["DRAFT", "DRAFT"]);
     const item = await getItemForEdit(ctx(EDITOR), rows[0]!.id);
     expect(item.detail).toMatchObject({ referenceEn: "[Import 1:1]", referenceTa: "[ta] [Import 1:1]", textTa: "[சோதனை உரை 1]", textEn: "[test text 1]" });
+  });
+
+  it("lets only a Church Admin publish all drafts, leaving other states alone", async () => {
+    const [first, second] = await imported();
+    await transition(ctx(EDITOR), second!.id, "submit");
+    await expect(publishDraftVerses(ctx(EDITOR))).rejects.toThrow(AuthzError);
+    expect(await publishDraftVerses(ctx(ADMIN))).toBeGreaterThanOrEqual(1);
+    const rows = await imported();
+    expect(rows.map((r) => [r.id, r.status])).toEqual([[first!.id, "PUBLISHED"], [second!.id, "IN_REVIEW"]]);
+    expect(await publishDraftVerses(ctx(ADMIN))).toBe(0);
   });
 
   it("writes nothing when a row is wrong, and refuses a member", async () => {

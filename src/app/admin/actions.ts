@@ -11,7 +11,7 @@ import {
   createItem, deleteMedia, grantRoleByEmail, recordTestimonyPermission, revokeRoleFor, scheduleVerse, setTranslationPermission,
   transition, updateItem, uploadMedia,
 } from "@/server/cms/service";
-import { importVerses } from "@/server/cms/verse-import";
+import { importVerses, publishDraftVerses } from "@/server/cms/verse-import";
 import type { ContentAction } from "@/server/cms/rules";
 import { actionCtx, errorKey, errorState, type ActionState } from "./_lib/staff";
 
@@ -65,6 +65,20 @@ export async function importVersesAction(prev: ActionState, fd: FormData): Promi
     revalidatePath("/admin/verses");
     return { ok: true, seq, message: `${created} added as drafts, ${skipped} already there. Nothing was published.` };
   } catch (e) {
+    return errorState(e, seq);
+  }
+}
+
+export async function publishDraftVersesAction(prev: ActionState): Promise<ActionState> {
+  const seq = prev.seq + 1;
+  const ctx = await actionCtx();
+  if (!ctx) return { ...SIGNED_OUT, seq };
+  try {
+    const n = await publishDraftVerses(ctx);
+    revalidatePath("/admin/verses");
+    return { ok: true, seq, message: `${n} ${n === 1 ? "verse" : "verses"} published.` };
+  } catch (e) {
+    revalidatePath("/admin/verses");
     return errorState(e, seq);
   }
 }

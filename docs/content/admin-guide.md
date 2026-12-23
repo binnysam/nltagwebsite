@@ -36,6 +36,7 @@ If someone else saved the same item while you were editing, your save is refused
 - **Ministries** — text, image and a public contact line that appears only after a Church Admin ticks *approved*.
 - **Testimonies** — anonymous by default. A Church Admin records the author's permission before publishing; recording *withdrawn* takes it off the site immediately. Do not include private details.
 - **Import verses** (Bible verses page) — upload the filled verse worksheet; each row becomes a draft. Rows already in the list are skipped, a bad row stops the whole import, and nothing is published. Keep the worksheet out of the code repository.
+- **Publish all draft verses** (Church Admin, Bible verses page) — publishes every draft verse after a confirmation. Verses in review are left alone.
 - **Bible verses** — reference and text for BSI Tamil and NKJV. Text is stored but **never shown** until a Church Admin records the publisher's permission (credit line + where it is documented) under *Translations*. Verse-card downloads stay off unless also allowed. The recorded terms, credit lines and limits are in `docs/content/bible-permissions.md`. *Daily verse schedule* pins a verse to a Kuwait date; other days use the automatic daily choice.
 - **Media** — JPEG, PNG or WebP up to 2 MB, with a description for screen-reader users. Only upload images the church may use.
 

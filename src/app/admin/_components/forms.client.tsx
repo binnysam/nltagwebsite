@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, CheckboxField, Notice, SelectField, TextField } from "@/design-system/components";
-import { grantRoleAction, importVersesAction, scheduleVerseAction, translationPermissionAction, uploadMediaAction } from "../actions";
+import { Button, CheckboxField, ConfirmButton, Notice, SelectField, TextField } from "@/design-system/components";
+import { grantRoleAction, importVersesAction, publishDraftVersesAction, scheduleVerseAction, translationPermissionAction, uploadMediaAction } from "../actions";
 import type { ActionState } from "../_lib/staff";
 import styles from "../admin.module.css";
 import { keepValues } from "./keep-values";
@@ -50,6 +50,25 @@ export function ImportVersesForm() {
       <TextField id="worksheet" name="worksheet" type="file" label="Verse worksheet" hint="The filled Markdown table (.md): references and text in Tamil and English." accept=".md,text/markdown,text/plain" required error={state.errors?.worksheet} />
       <Result state={state} />
       <div><Button type="submit" variant="secondary" loading={pending} loadingLabel="Importing">Import as drafts</Button></div>
+    </form>
+  );
+}
+
+export function PublishDraftVersesForm({ drafts, hiddenText }: { drafts: number; hiddenText: string }) {
+  const [state, action, pending] = useActionState(publishDraftVersesAction, initial);
+  return (
+    <form action={action} className={styles.card}>
+      <p>{drafts ? `${drafts} draft ${drafts === 1 ? "verse" : "verses"}.` : "No draft verses."}{drafts && hiddenText ? ` ${hiddenText}` : ""}</p>
+      <Result state={state} />
+      {drafts ? (
+        <div>
+          {pending ? (
+            <Button variant="secondary" loading loadingLabel="Publishing">Publish all draft verses</Button>
+          ) : (
+            <ConfirmButton label="Publish all draft verses" title={`Publish ${drafts} draft ${drafts === 1 ? "verse" : "verses"}?`} message={<p>They appear on the website straight away and join the daily selection. Each can be unpublished later, one at a time.</p>} confirmLabel="Publish all" />
+          )}
+        </div>
+      ) : null}
     </form>
   );
 }
