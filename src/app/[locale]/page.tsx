@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { ButtonLink, Hero, ScheduleList } from "@/design-system/components";
+import { ButtonLink, PhotoHero, ScheduleList } from "@/design-system/components";
 import { Container, Heading, Text } from "@/design-system/primitives";
 import { t, type Locale } from "@/content/ui-strings";
 import { churchName } from "@/content/church";
 import { schedule } from "@/content/schedule";
 import { otherLocale } from "@/lib/i18n";
 import { loadHomeContent } from "@/server/cms/public-site";
+import { versePictureUrl } from "@/server/cms/verse-picture";
 import { PublicShell } from "./_components/PublicShell";
 import {
   AnnouncementEntries, Empty, MeetingCards, MinistryEntries, PageBody, PublicSection, SermonEntries, TestimonyEntries, ViewAll,
@@ -38,12 +39,13 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
   const other = otherLocale(locale);
   const L = (k: Parameters<typeof t>[0]) => t(k, locale);
   const now = new Date();
+  const picture = await versePictureUrl();
   const c = await loadHomeContent(locale);
 
   return (
     <PublicShell locale={locale} route="home" cta={{ href: "#schedule", label: L("cta.joinFriday") }}>
       <Container wide className={styles.heroWrap}>
-        <Hero headingId="hero-title" pauseLabel={L("hero.pause")} playLabel={L("hero.play")}>
+        <PhotoHero headingId="hero-title" image={{ small: "/images/church-entrance_800.webp", large: "/images/church-entrance_1600.webp" }}>
           <div className={styles.heroInner}>
             <span className={styles.altName} lang={other}>{churchName[other]}</span>
             <Heading level={1} styleAs="display-xl" tone="on-gradient" id="hero-title">
@@ -53,10 +55,10 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               {c.welcome?.summary || L("site.inPreparation")}
             </Text>
             <div className={styles.actions}>
-              <ButtonLink href="#schedule">{L("cta.joinFriday")}</ButtonLink>
+              <ButtonLink href="#schedule" variant="secondary">{L("cta.joinFriday")}</ButtonLink>
             </div>
           </div>
-        </Hero>
+        </PhotoHero>
       </Container>
 
       <PublicSection
@@ -96,7 +98,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       </PublicSection>
 
       <PublicSection id="verse" title={L("verse.today")}>
-        <VerseShowcase verse={c.verse} locale={locale} now={now} />
+        <VerseShowcase verse={c.verse} locale={locale} now={now} image={picture} />
       </PublicSection>
 
       <PublicSection id="visit" title={L("section.visit")} action={<ButtonLink href={href(locale, "contact")} variant="secondary">{L("nav.contact")}</ButtonLink>}>

@@ -110,6 +110,9 @@
      The only animated gradient. Colour comes from the five approved static presets
      (crossfaded) and the four approved hero fields (drifting). Primitives are aliased here
      because components may only read layers 2–3. */
+  --photo-surface: var(--color-text-primary);        /* [ADDITION] panel behind words on picture blocks */
+  --photo-text: var(--color-text-inverse);           /* [ADDITION] */
+  --photo-scrim: color-mix(in srgb, var(--color-text-primary) 72%, transparent); /* [ADDITION] AA for light text over any picture */
   --home-hero-surface: var(--hero-base);
   --home-hero-field-1: var(--hero-field-1);
   --home-hero-field-2: var(--hero-field-2);

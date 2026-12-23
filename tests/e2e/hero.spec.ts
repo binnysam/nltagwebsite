@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 /**
- * Homepage hero (Phase 3): the only animated gradient. Verifies Phase 1 §8 and the Phase 3
+ * Animated hero (Phase 3): the only animated gradient. On a gallery page since 23 Dec 2026. Verifies Phase 1 §8 and the Phase 3
  * motion documentation (docs/design-system/motion/motion.md) in a real browser at 390 and 1280.
  */
 
@@ -58,7 +58,7 @@ const contrast = (a: number[], b: number[]) => {
 for (const locale of ["ta", "en"] as const) {
   test.describe(`homepage hero /${locale}`, () => {
     test("animates only transform and opacity, with the two approved animations", async ({ page }) => {
-      await open(page, `/${locale}`, "no-preference");
+      await open(page, `/${locale}/design-system/hero`, "no-preference");
       await expect(hero(page)).toHaveAttribute("data-ready", "true");
       const anims = await heroAnimations(page);
       expect(anims.filter((a) => a.name.endsWith("hero-preset-crossfade"))).toHaveLength(5);
@@ -71,7 +71,7 @@ for (const locale of ["ta", "en"] as const) {
     });
 
     test("nothing else on the page animates", async ({ page }) => {
-      await open(page, `/${locale}`, "no-preference");
+      await open(page, `/${locale}/design-system/hero`, "no-preference");
       const outside = await page.evaluate(() => {
         const root = document.querySelector("[data-hero]")!;
         return document
@@ -83,7 +83,7 @@ for (const locale of ["ta", "en"] as const) {
     });
 
     test("pause control: visible, labelled in the page language, keyboard operable, remembered", async ({ page }) => {
-      await open(page, `/${locale}`, "no-preference");
+      await open(page, `/${locale}/design-system/hero`, "no-preference");
       const labels = locale === "ta"
         ? { pause: "பின்னணி அசைவை நிறுத்து", play: "பின்னணி அசைவை தொடங்கு" }
         : { pause: "Pause background animation", play: "Play background animation" };
@@ -118,7 +118,7 @@ for (const locale of ["ta", "en"] as const) {
     });
 
     test("passes axe (WCAG 2.2 AA) while moving and while paused", async ({ page }) => {
-      await open(page, `/${locale}`, "no-preference");
+      await open(page, `/${locale}/design-system/hero`, "no-preference");
       const run = async () =>
         (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map(
           (v) => `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target}`,
@@ -129,7 +129,7 @@ for (const locale of ["ta", "en"] as const) {
     });
 
     test("text keeps WCAG AA contrast at every point of the cycle", async ({ page, browser }) => {
-      await open(page, `/${locale}`, "no-preference");
+      await open(page, `/${locale}/design-system/hero`, "no-preference");
       // Hide the text and the controls so only the background behind the text is measured.
       await page.addStyleTag({ content: "[data-hero] h1, [data-hero] p, [data-hero] span[lang], [data-hero] a, [data-hero] button { color: transparent !important; background: transparent !important; border-color: transparent !important; box-shadow: none !important; }" });
       const targets = ["[data-hero] h1", "[data-hero] p", "[data-hero] span[lang]"];
@@ -167,7 +167,7 @@ for (const locale of ["ta", "en"] as const) {
 
 test.describe("homepage hero — reduced motion and no JavaScript", () => {
   test("reduced motion: still Vaigarai frame, no animations, no control", async ({ page }) => {
-    await open(page, "/ta", "reduce");
+    await open(page, "/ta/design-system/hero", "reduce");
     expect(await heroAnimations(page)).toEqual([]);
     await expect(page.locator("[data-hero-toggle]")).toBeHidden();
     await expect(page.locator('[data-hero-preset="vaigarai"]')).toHaveCSS("opacity", "1");
@@ -177,7 +177,7 @@ test.describe("homepage hero — reduced motion and no JavaScript", () => {
   });
 
   test("switching to reduced motion while the page is open stops the hero", async ({ page }) => {
-    await open(page, "/en", "no-preference");
+    await open(page, "/en/design-system/hero", "no-preference");
     expect(await heroAnimations(page)).toHaveLength(9);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect.poll(async () => (await heroAnimations(page)).length).toBe(0);
@@ -187,7 +187,7 @@ test.describe("homepage hero — reduced motion and no JavaScript", () => {
   test("without JavaScript the hero is still and all content is visible", async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
-    await page.goto("/ta");
+    await page.goto("/ta/design-system/hero");
     await expect(hero(page)).toHaveAttribute("data-ready", "false");
     await expect(page.locator("[data-hero] h1")).toHaveText("புது வாழ்வு தமிழ் AG சபை");
     await expect(page.locator("[data-hero] a")).toBeVisible();
@@ -203,7 +203,7 @@ test.describe("homepage hero — reduced motion and no JavaScript", () => {
 
 test.describe("homepage hero — performance guards", () => {
   test("pauses while scrolled out of view and resumes when back", async ({ page }) => {
-    await open(page, "/en", "no-preference");
+    await open(page, "/en/design-system/hero", "no-preference");
     await page.evaluate(() => (document.body.style.paddingBottom = "300vh"));
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(hero(page)).toHaveAttribute("data-visible", "false");
@@ -223,7 +223,7 @@ test.describe("homepage hero — performance guards", () => {
         }
       }).observe({ type: "layout-shift", buffered: true });
     });
-    await open(page, "/ta", "no-preference");
+    await open(page, "/ta/design-system/hero", "no-preference");
     const settled = await page.evaluate(() => performance.now());
     await page.waitForTimeout(2000); // hero running
     await page.locator("[data-hero-toggle]").click();
@@ -238,7 +238,7 @@ test.describe("homepage hero — performance guards", () => {
   });
 
   test("hero has no horizontal overflow and keeps the control clear of content", async ({ page }) => {
-    await open(page, "/ta", "no-preference");
+    await open(page, "/ta/design-system/hero", "no-preference");
     const width = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
     expect(width[0]).toBe(width[1]);
     const btn = (await page.locator("[data-hero-toggle]").boundingBox())!;
@@ -252,7 +252,7 @@ test.describe("homepage hero — performance guards", () => {
 
 test.describe("visual baselines", () => {
   test("hero still frame", async ({ page }) => {
-    await open(page, "/ta", "reduce");
+    await open(page, "/ta/design-system/hero", "reduce");
     await expect(hero(page)).toHaveScreenshot("hero-still.png");
   });
 });

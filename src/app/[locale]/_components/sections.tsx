@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { ButtonLink, EntryList, SectionIntro, SpecialMeetingCard, VerseCard, gradientPresets, type Entry, type GradientPreset } from "@/design-system/components";
+import { ButtonLink, EntryList, SectionIntro, SpecialMeetingCard, VerseCard, type Entry, gradientPresets, type GradientPreset } from "@/design-system/components";
 import { Container, Heading, Section, Text } from "@/design-system/primitives";
 import { t, type Locale } from "@/content/ui-strings";
 import { formatWhen, formatWhere, schedule, venueLabel } from "@/content/schedule";
-import { placeholderVerse, translationLabels, type VerseRecord } from "@/content/bible";
+import { placeholderVerse, type VerseRecord } from "@/content/bible";
 import { formatDateKey, formatKuwaitDate, formatKuwaitMeetingTime } from "@/lib/date";
 import { Markdown } from "@/lib/markdown";
 import type { PublicItem, PublicMinistry, PublicSermon, PublicTestimony, PublicVerse } from "@/server/cms/public";
@@ -154,40 +154,44 @@ export function TestimonyEntries({ items, locale, limit, full = false }: { items
  * Maps the public verse DTO to the card record. Verse wording appears only for translations whose
  * permission is Verified (enforced in public.ts); otherwise the card shows the approved placeholder.
  */
+/** Short translation names shown on the homepage card (owner decision, 23 Dec 2026). */
+const shortTranslation = { ta: "BSI", en: "NKJV" } as const;
+
 export function toVerseRecord(v: PublicVerse | null, locale: L): VerseRecord | null {
   if (!v) return null;
   const ta = v.translations.find((x) => x.locale === "ta");
   const en = v.translations.find((x) => x.locale === "en");
-  const hasText = Boolean(ta?.text || en?.text);
+  const hasText = Boolean((locale === "ta" ? ta : en)?.text);
   if (!hasText) {
     const p = placeholderVerse(locale);
     return { ...p, id: v.id, reference: { ta: ta?.reference || p.reference.ta, en: en?.reference || p.reference.en } };
   }
-  const credits = [ta?.text ? ta.creditLine : "", en?.text ? en.creditLine : ""].filter(Boolean).join(" · ");
   return {
     id: v.id,
     reference: { ta: ta?.reference || en?.reference || "", en: en?.reference || ta?.reference || "" },
     text: { ...(ta?.text ? { ta: ta.text } : {}), ...(en?.text ? { en: en.text } : {}) },
-    translation: { ta: ta?.name || translationLabels.ta, en: en?.name || translationLabels.en },
-    publisherCredit: credits,
+    translation: shortTranslation,
+    publisherCredit: (locale === "ta" ? ta : en)?.creditLine ?? "",
     isPlaceholder: false,
   };
 }
 
-const presetOf = (p: string | undefined): GradientPreset => ((gradientPresets as readonly string[]).includes(p ?? "") ? (p as GradientPreset) : "vaigarai");
-
-export function VerseShowcase({ verse, locale, now }: { verse: PublicVerse | null; locale: L; now: Date }) {
+export function VerseShowcase({ verse, locale, now, image }: { verse: PublicVerse | null; locale: L; now: Date; image: string }) {
   const record = toVerseRecord(verse, locale);
+  // The publisher's exact credit line is a condition of permission (docs/content/bible-permissions.md):
+  // it sits in small print under the card, not on it.
+  const credit = record && !record.isPlaceholder ? record.publisherCredit : "";
   return (
     <div className={styles.verse}>
       <VerseCard
-        verse={record}
+        verse={record && { ...record, publisherCredit: "" }}
         locale={locale}
+        languages={locale}
         dateLabel={formatKuwaitDate(now, locale)}
-        variant={verse?.cardVariant === "landscape" ? "landscape" : "compact"}
-        preset={presetOf(verse?.preset)}
+        image={image}
         id="todays-verse"
       />
+      {credit ? <Text variant="small" tone="secondary" lang="en">{credit}</Text> : null}
     </div>
   );
 }

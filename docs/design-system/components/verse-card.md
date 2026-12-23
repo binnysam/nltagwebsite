@@ -55,6 +55,9 @@ Square and portrait are export compositions. At phone width their metadata is ve
 - The rule and export guide are `aria-hidden`.
 - Forced-colours mode drops the gradient and grain.
 
+## Picture card (homepage, 23 Dec 2026)
+`image` prop: a picture replaces the gradient preset. Narrow: picture above the words; from 720px container width the words sit left on `--photo-scrim`. The homepage passes `languages={locale}`, short names "BSI"/"NKJV", and prints the publisher's credit line in small text **under** the card (a condition of permission, `docs/content/bible-permissions.md`). The picture is uploaded on Admin → Bible verses (Church Admin; `src/server/cms/verse-picture.ts`, served at `/verse-picture`), with `public/images/calming-the-storm_1600.webp` as the default. The verse record's card variant and preset are not used on the homepage.
+
 ## Tests
 Unit: placeholder chip, Tamil first, translations, credit, single-language modes, fallback, actions outside the node. Browser: radius 28, every text colour ink-900, static (no animation), split side-by-side only when wide, 1:1 and 4:5 ratios, axe contrast, visual baselines (compact, square, split).
 

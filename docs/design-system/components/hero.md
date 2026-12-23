@@ -2,6 +2,9 @@
 
 **Category:** organism · **Status:** implemented (Phase 3) · **Spec:** Phase 1 §3.4, §6, §8 · **Source:** `src/design-system/components/Hero/`
 
+## PhotoHero (homepage since 23 Dec 2026, owner decision)
+`<PhotoHero headingId image={{ small, large }}>`: still 16:9 picture (800w/1600w WebP, decorative), no motion control. Below 1024px the picture sits above the words on `--photo-surface`; from 1024px the words sit over the sky on `--photo-scrim`. Text is `--photo-text`. The homepage picture is `public/images/church-entrance_*.webp` from the artwork library.
+
 ## Overview
 The homepage hero is the **only animated gradient** on the site. Use it once, on the homepage. Every other gradient uses `GradientSurface` and stays still.
 

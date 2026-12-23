@@ -1,0 +1,40 @@
+/* Picture hero. All words stay on --photo-surface or --photo-scrim, never on the bare picture. */
+
+.hero {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--home-hero-radius);
+  background: var(--photo-surface);
+  color: var(--photo-text);
+}
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center bottom;
+}
+.copy { padding: var(--space-7) var(--space-5); }
+.copy > * { width: 100%; }
+.copy :is(h1, p, span[lang]) { color: var(--photo-text); }
+.copy :focus-visible { outline-color: var(--photo-text); }
+
+@media (min-width: 1024px) {
+  .picture, .copy { grid-area: 1 / 1; }
+  .picture { height: 100%; }
+  .copy > div { align-items: center; }
+  .copy {
+    position: relative;
+    align-self: start;
+    padding: var(--space-7) var(--space-8) var(--space-9);
+    text-align: center;
+    /* solid behind every line, fading out below them */
+    background: linear-gradient(to bottom, var(--photo-scrim) calc(100% - var(--space-9)), transparent);
+  }
+}
+
+@media (forced-colors: active) {
+  .hero { background: Canvas; color: CanvasText; }
+  .copy { background: Canvas; }
+}

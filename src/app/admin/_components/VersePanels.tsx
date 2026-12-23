@@ -2,7 +2,8 @@ import { Heading, Surface, Text } from "@/design-system/primitives";
 import { kuwaitDateKey } from "@/lib/date";
 import { can } from "@/server/policy/permissions";
 import { listItems, listTranslations, listVerseSchedule, type Ctx } from "@/server/cms/service";
-import { ImportVersesForm, PublishDraftVersesForm, ScheduleVerseForm, TranslationPermissionForm } from "./forms.client";
+import { ImportVersesForm, PublishDraftVersesForm, ScheduleVerseForm, TranslationPermissionForm, VersePictureForm } from "./forms.client";
+import { versePictureUrl } from "@/server/cms/verse-picture";
 import styles from "../admin.module.css";
 
 /** Bible translations (permission status) and the daily verse schedule. Changes are Church Admin only. */
@@ -16,6 +17,7 @@ export async function VersePanels({ ctx }: { ctx: Ctx }) {
     const v = verses.find((x) => x.id === id);
     return v ? v.titleEn || v.titleTa : "(unpublished verse)";
   };
+  const picture = await versePictureUrl();
   return (
     <>
       <section className={styles.section} aria-labelledby="perm-h">
@@ -35,6 +37,17 @@ export async function VersePanels({ ctx }: { ctx: Ctx }) {
           ))}
         </div>
       </section>
+      {isAdmin ? (
+        <section className={styles.section} aria-labelledby="picture-h">
+          <Heading level={2} styleAs="h3" id="picture-h">Picture behind today&apos;s verse</Heading>
+          <Text variant="small" tone="secondary" measure>The homepage shows this picture until you replace it.</Text>
+          <Surface className={styles.card}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- preview of the current homepage picture */}
+            <img src={picture} alt="Current homepage picture" className={styles.thumb} />
+            <VersePictureForm />
+          </Surface>
+        </section>
+      ) : null}
       {can(ctx.actor.principal, "content.draft.edit") ? (
         <section className={styles.section} aria-labelledby="import-h">
           <Heading level={2} styleAs="h3" id="import-h">Import verses</Heading>
