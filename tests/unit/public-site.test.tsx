@@ -144,6 +144,15 @@ describe("Bible verse mapping (permission-aware)", () => {
     expect(r.text).toEqual({ en: "[Fictional text]" });
     expect(r.publisherCredit).toBe("[EN credit]");
   });
+
+  it("homepage card: the page language only, short translation names, that translation's credit (23 Dec 2026)", () => {
+    const both = verse({ ta: "[கற்பனை]", en: "[Fictional text]" });
+    expect(toVerseRecord(both, "ta")!.publisherCredit).toBe("[TA credit]");
+    expect(toVerseRecord(both, "en")!.publisherCredit).toBe("[EN credit]");
+    expect(toVerseRecord(both, "en")!.translation).toEqual({ ta: "BSI", en: "NKJV" });
+    // Only the other language is verified → placeholder, never an empty card.
+    expect(toVerseRecord(verse({ ta: null, en: "[Fictional text]" }), "ta")!.isPlaceholder).toBe(true);
+  });
 });
 
 describe("formatters and metadata", () => {

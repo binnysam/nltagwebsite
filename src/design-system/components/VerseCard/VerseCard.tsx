@@ -23,6 +23,8 @@ export interface VerseCardProps {
   preset?: GradientPreset;
   /** Shows the 64px safe-margin guide (preview only; never exported). */
   showExportGuide?: boolean;
+  /** Picture behind the words in place of the gradient preset (homepage). */
+  image?: string;
   /** id of the card node, used by the Phase 5 PNG exporter. */
   id?: string;
 }
@@ -41,6 +43,7 @@ export function VerseCard({
   languages = "both",
   preset = "vaigarai",
   showExportGuide = false,
+  image,
   id,
 }: VerseCardProps) {
   const showTa = languages !== "en";
@@ -78,41 +81,51 @@ export function VerseCard({
     : null;
   const referenceText = verse ? (locale === "ta" ? verse.reference.ta : verse.reference.en) : null;
 
+  const content = (
+    <>
+      <div className={styles.top}>
+        <span className={styles.brand}>
+          <span lang="en">NLTAG</span>
+          <span aria-hidden="true">·</span>
+          <span>{t("verse.today", locale)}</span>
+        </span>
+        {verse?.isPlaceholder ? <span className={styles.chip}>{t("verse.placeholderChip", locale)}</span> : null}
+      </div>
+
+      {body}
+
+      <figcaption className={styles.meta}>
+        {verse ? (
+          <>
+            <span>
+              <span className={styles.reference}>{referenceText}</span>
+              {translationLine ? <span lang="en"> · {translationLine}</span> : null}
+            </span>
+            {verse.publisherCredit ? <span>{verse.publisherCredit}</span> : null}
+          </>
+        ) : null}
+        <time>{dateLabel}</time>
+      </figcaption>
+    </>
+  );
+  const shared = { id, "data-verse-card": "", "data-variant": variant, "data-composition": composition, "aria-label": t("verse.today", locale) };
+
+  if (image) {
+    return (
+      <div className={styles.frame}>
+        <figure {...shared} className={styles.photo}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- daily picture, replaced from the admin */}
+          <img className={styles.photoImage} src={image} alt="" loading="lazy" />
+          <div className={styles.photoCopy}>{content}</div>
+        </figure>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.frame}>
-      <GradientSurface
-        as="figure"
-        preset={preset}
-        id={id}
-        data-verse-card=""
-        data-variant={variant}
-        data-composition={composition}
-        aria-label={t("verse.today", locale)}
-        className={cx(styles.card, styles[variant], composition === "split" && styles.split)}
-      >
-        <div className={styles.top}>
-          <span className={styles.brand}>
-            <span lang="en">NLTAG</span>
-            <span aria-hidden="true">·</span>
-            <span>{t("verse.today", locale)}</span>
-          </span>
-          {verse?.isPlaceholder ? <span className={styles.chip}>{t("verse.placeholderChip", locale)}</span> : null}
-        </div>
-
-        {body}
-
-        <figcaption className={styles.meta}>
-          {verse ? (
-            <>
-              <span>
-                <span className={styles.reference}>{referenceText}</span>
-                {translationLine ? <span lang="en"> · {translationLine}</span> : null}
-              </span>
-              <span>{verse.publisherCredit}</span>
-            </>
-          ) : null}
-          <time>{dateLabel}</time>
-        </figcaption>
+      <GradientSurface as="figure" preset={preset} {...shared} className={cx(styles.card, styles[variant], composition === "split" && styles.split)}>
+        {content}
 
         {showExportGuide && social ? <span className={styles.exportGuide} aria-hidden="true" data-export-ignore="" /> : null}
       </GradientSurface>

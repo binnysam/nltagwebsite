@@ -12,6 +12,7 @@ import {
   transition, updateItem, uploadMedia,
 } from "@/server/cms/service";
 import { importVerses, publishDraftVerses } from "@/server/cms/verse-import";
+import { resetVersePicture, setVersePicture } from "@/server/cms/verse-picture";
 import type { ContentAction } from "@/server/cms/rules";
 import { actionCtx, errorKey, errorState, type ActionState } from "./_lib/staff";
 
@@ -156,6 +157,24 @@ export async function uploadMediaAction(prev: ActionState, fd: FormData): Promis
   try {
     await uploadMedia(ctx, { bytes: new Uint8Array(await file.arrayBuffer()) }, { ta: altTa, en: altEn });
     return { ok: true, seq, message: "Image uploaded." };
+  } catch (e) {
+    return errorState(e, seq);
+  }
+}
+
+export async function versePictureAction(prev: ActionState, fd: FormData): Promise<ActionState> {
+  const seq = prev.seq + 1;
+  const ctx = await actionCtx();
+  if (!ctx) return { ...SIGNED_OUT, seq };
+  const file = fd.get("file");
+  try {
+    if (fd.get("intent") === "reset") {
+      await resetVersePicture(ctx);
+      return { ok: true, seq, message: "The default picture is back on the homepage." };
+    }
+    if (!(file instanceof File) || file.size === 0) return { ok: false, seq, message: "Choose an image to upload.", errors: { file: "Choose an image to upload." } };
+    await setVersePicture(ctx, new Uint8Array(await file.arrayBuffer()));
+    return { ok: true, seq, message: "The homepage picture is updated." };
   } catch (e) {
     return errorState(e, seq);
   }

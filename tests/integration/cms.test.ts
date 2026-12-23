@@ -12,6 +12,7 @@ import {
   recordTestimonyPermission, scheduleVerse, setTranslationPermission, transition, updateItem, uploadMedia,
 } from "@/server/cms/service";
 import { importVerses, publishDraftVerses } from "@/server/cms/verse-import";
+import { DEFAULT_VERSE_PICTURE, readVersePicture, resetVersePicture, setVersePicture, versePictureUrl } from "@/server/cms/verse-picture";
 import {
   getDailyVerse, getPublishedPage, listPublished, listPublishedMinistries, listPublishedTestimonies, listUpcomingSpecialMeetings, queryPublishedRows,
 } from "@/server/cms/public";
@@ -256,6 +257,32 @@ describe("audit logging", () => {
     expect(all).not.toContain("198.51.100.7"); // IPs are HMAC'd
     const visible = await listAudit(ctx(ADMIN), { actionPrefix: "content." });
     expect(visible.length).toBeGreaterThan(0);
+  });
+});
+
+describe("homepage verse picture", () => {
+  it("Church Admin replaces it with a re-encoded WebP and can restore the default", async () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "nltag-picture-it-"));
+    vi.stubEnv("NLTAG_MEDIA_DIR", root);
+    try {
+      const sharp = (await import("sharp")).default;
+      const jpeg = new Uint8Array(await sharp({ create: { width: 2000, height: 1125, channels: 3, background: "#806050" } }).jpeg().toBuffer());
+      expect(await versePictureUrl()).toBe(DEFAULT_VERSE_PICTURE);
+      await expect(setVersePicture(ctx(EDITOR), jpeg)).rejects.toMatchObject({ status: 403 });
+      await expect(setVersePicture(ctx(ADMIN), new TextEncoder().encode("<svg/>"))).rejects.toMatchObject({ code: "INVALID" });
+      await expect(setVersePicture(ctx(ADMIN), new Uint8Array(2 * 1024 * 1024 + 1).fill(0xff))).rejects.toMatchObject({ code: "INVALID" });
+      await setVersePicture(ctx(ADMIN), jpeg);
+      expect(await versePictureUrl()).toMatch(/^\/verse-picture\?v=/);
+      const meta = await sharp((await readVersePicture())!).metadata();
+      expect([meta.format, meta.width]).toEqual(["webp", 1600]);
+      await expect(resetVersePicture(ctx(EDITOR))).rejects.toMatchObject({ status: 403 });
+      await resetVersePicture(ctx(ADMIN));
+      expect(await versePictureUrl()).toBe(DEFAULT_VERSE_PICTURE);
+      expect(await readVersePicture()).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

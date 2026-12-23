@@ -1,5 +1,5 @@
 /* Homepage composition (Phase 3: hero + worship schedule). Tokens only. */
-.heroWrap { padding-top: var(--space-3); }
+.heroWrap { padding-top: var(--space-6); }
 
 .heroInner {
   display: flex;

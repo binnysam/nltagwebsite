@@ -25,6 +25,8 @@
 - Gradients other than the hero never animate (`animation-name: none` is asserted on the verse card).
 
 ## Homepage hero (Phase 3)
+> Since 23 Dec 2026 (owner decision) the homepage shows the still `PhotoHero`; the animated `Hero` below is kept in the design system and tested on the gallery page `/design-system/hero`.
+
 Component spec: `components/hero.md`.
 
 | Layer | Motion | Rule |

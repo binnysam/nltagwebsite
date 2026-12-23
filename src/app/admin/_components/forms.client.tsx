@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button, CheckboxField, ConfirmButton, IsoDateField, Notice, ListboxField, TextField } from "@/design-system/components";
-import { grantRoleAction, importVersesAction, publishDraftVersesAction, scheduleVerseAction, translationPermissionAction, uploadMediaAction } from "../actions";
+import { grantRoleAction, importVersesAction, publishDraftVersesAction, scheduleVerseAction, translationPermissionAction, uploadMediaAction, versePictureAction } from "../actions";
 import type { ActionState } from "../_lib/staff";
 import styles from "../admin.module.css";
 import { keepValues } from "./keep-values";
@@ -98,6 +98,20 @@ export function MediaUploadForm() {
       </div>
       <Result state={state} />
       <div><Button type="submit" loading={pending} loadingLabel="Uploading">Upload image</Button></div>
+    </form>
+  );
+}
+
+export function VersePictureForm() {
+  const [state, action, pending] = useActionState(versePictureAction, initial);
+  return (
+    <form action={action} className={styles.card} key={state.ok ? state.seq : "form"}>
+      <TextField id="verse-file" name="file" type="file" label="New picture" hint="JPEG, PNG or WebP, up to 2 MB. A wide picture fits best; square and tall ones are shown whole. From the artwork library, use the file in the export folder." accept="image/jpeg,image/png,image/webp" error={state.errors?.file} />
+      <Result state={state} />
+      <div className={styles.filters}>
+        <Button type="submit" loading={pending} loadingLabel="Uploading">Use this picture</Button>
+        <Button type="submit" variant="secondary" name="intent" value="reset">Use the default picture</Button>
+      </div>
     </form>
   );
 }
