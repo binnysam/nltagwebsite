@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, DataTable, SelectField } from "@/design-system/components";
+import { Button, DataTable, ListboxField } from "@/design-system/components";
 import { Surface, Text } from "@/design-system/primitives";
 import { PRAYER_STATUSES, type PrayerStatus } from "@/server/db/schema";
 import { listPrayer, publicFormsEnabled } from "@/server/forms/service";
@@ -28,7 +28,7 @@ export default async function PrayerInbox({ searchParams }: { searchParams: Prom
       <PageHead title="Prayer requests" lead="Readable only by the Church Admin and the prayer team. Requests are kept until someone deletes them. Opening a request is recorded in the audit log." />
       <ResultNotice done={one(sp.done)} error={one(sp.error)} />
       <form className={styles.filters} method="get" aria-label="Filter prayer requests">
-        <SelectField id="status" name="status" label="Status" options={[{ value: "", label: "All" }, ...PRAYER_STATUSES.map((s) => ({ value: s, label: PRAYER_STATUS_LABEL[s] }))]} defaultValue={status} />
+        <ListboxField id="status" name="status" label="Status" options={[{ value: "", label: "All" }, ...PRAYER_STATUSES.map((s) => ({ value: s, label: PRAYER_STATUS_LABEL[s] }))]} defaultValue={status} />
         <span />
         <Button type="submit" variant="secondary">Apply</Button>
       </form>

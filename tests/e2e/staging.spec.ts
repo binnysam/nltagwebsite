@@ -6,6 +6,7 @@ import AxeBuilder from "@axe-core/playwright";
 import sharp from "sharp";
 import { base32Decode, freshStep, totp } from "../support/totp";
 import { canonicalProblem } from "../support/canonical";
+import { choose } from "../support/choose";
 
 /**
  * Staging QA in a real browser, against a server built and started with the staging
@@ -138,7 +139,7 @@ test.describe("forms (visitor)", () => {
     await page.goto("/en/testimonies/share");
     await page.getByLabel(/^Title/).fill("[Staging QA] Testimony");
     await page.getByLabel(/^Your testimony/).fill(`God answered our prayers during a difficult year. [Staging QA ${RUN} ${test.info().project.name}] fictional text.`);
-    await page.getByLabel(/^Show my name as/).selectOption("FIRST_NAME");
+    await choose(page.getByRole("combobox", { name: /^Show my name as/ }), "First name only");
     await page.getByLabel(/^Your name/).fill("Test Person");
     await page.getByLabel(/may publish this testimony/).check();
     await page.getByLabel(/private details about other people/).check();
@@ -226,7 +227,7 @@ test.describe("staff on staging", () => {
     for (const [email, role] of [[STAFF.editor, "CONTENT_EDITOR"], [STAFF.prayer, "PRAYER_TEAM"]] as const) {
       await page.goto("/admin/staff");
       await page.getByLabel(/^Email/).fill(email);
-      await page.getByLabel(/^Role/).selectOption(role);
+      await choose(page.getByRole("combobox", { name: /^Role/ }), ({ CONTENT_EDITOR: "Content Editor", PRAYER_TEAM: "Prayer Team", MEMBERSHIP_TEAM: "Membership Team", CHURCH_ADMIN: "Church Admin" } as Record<string, string>)[role]!);
       await page.getByRole("button", { name: /Grant/ }).click();
       await expect(page.getByRole("status").first()).toBeVisible();
     }
@@ -290,7 +291,7 @@ test.describe("staff on staging", () => {
     await expect(page.getByRole("status").first()).toContainText("Added to the gallery");
     await page.getByRole("button", { name: "Publish" }).first().click();
     await expect(page.getByRole("alert").first()).toContainText("Record the photo permission");
-    await page.getByLabel("Photo permission").first().selectOption("GRANTED");
+    await choose(page.getByRole("combobox", { name: /Photo permission/ }).first(), "Granted");
     await page.getByLabel("Where the permission is documented").first().fill("QA consent on file (fictional)");
     await page.getByRole("button", { name: "Record permission" }).first().click();
     await page.getByRole("button", { name: "Publish" }).first().click();

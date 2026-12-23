@@ -1,4 +1,5 @@
 import { t, type Locale, type UiStringKey } from "@/content/ui-strings";
+import type { PhoneFieldLabels } from "@/design-system/components/PhoneField/PhoneField.client";
 import type { DownloadLabels } from "./DownloadCopy";
 import type { FormLabels } from "./PublicForm.client";
 
@@ -39,6 +40,13 @@ const ERROR_KEYS = [
 
 export function formErrorText(locale: Locale): Record<string, string> {
   return Object.fromEntries(ERROR_KEYS.map((k) => [k, t(k, locale)]));
+}
+
+export function phoneLabels(locale: Locale): PhoneFieldLabels {
+  return {
+    country: t("membership.phone.country", locale), search: t("membership.phone.search", locale), none: t("membership.phone.none", locale),
+    incomplete: t("form.error.phoneIncomplete", locale), tooLong: t("form.error.phoneTooLong", locale), invalid: t("form.error.phone", locale),
+  };
 }
 
 export function downloadLabels(locale: Locale): DownloadLabels {

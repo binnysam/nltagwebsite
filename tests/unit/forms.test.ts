@@ -62,6 +62,11 @@ describe("prayer form validation", () => {
 
 describe("contact form validation (Name, Email, optional Phone, Subject, Message)", () => {
   const ok = { name: "Test Visitor", email: "visitor@nltag.test", subject: "Question", message: "When is the Friday service?" };
+  it("applies the chosen country's phone rules", () => {
+    expect(parseContact(fd({ ...ok, phone: "50000000", phoneCountry: "KW" }))).toMatchObject({ ok: true, data: { phone: "+965 50000000" } });
+    expect(parseContact(fd({ ...ok, phone: "5000000", phoneCountry: "KW" }))).toMatchObject({ ok: false, errors: { phone: "form.error.phoneIncomplete" } });
+    expect(parseContact(fd({ ...ok, phone: "", phoneCountry: "KW" })).ok).toBe(true);
+  });
   it("accepts the approved fields with phone optional", () => {
     expect(parseContact(fd(ok)).ok).toBe(true);
     expect(parseContact(fd({ ...ok, phone: "+965 2222 3333" })).ok).toBe(true);

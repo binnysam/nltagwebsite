@@ -1,4 +1,4 @@
-import { Button, DataTable, SelectField } from "@/design-system/components";
+import { Button, DataTable, ListboxField } from "@/design-system/components";
 import { Surface, Text } from "@/design-system/primitives";
 import { listAudit } from "@/server/cms/service";
 import { requireStaffPage } from "../_lib/staff";
@@ -30,7 +30,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     <AdminShell ctx={ctx}>
       <PageHead title="Audit log" lead="The latest 200 administrative and security events. Entries are kept for the record and cannot be edited." />
       <form className={styles.filters} method="get" aria-label="Filter the audit log">
-        <SelectField id="action" name="action" label="Show" options={FILTERS} defaultValue={filter} />
+        <ListboxField id="action" name="action" label="Show" options={FILTERS} defaultValue={filter} />
         <span />
         <Button type="submit" variant="secondary">Apply</Button>
       </form>

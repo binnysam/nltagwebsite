@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { MembershipForm } from "@/app/[locale]/membership/MembershipForm.client";
+import { EnhancedForm as MembershipForm } from "@/app/[locale]/_components/forms/EnhancedForm.client";
 import type { FieldSpec } from "@/app/[locale]/_components/forms/PublicForm.client";
 import { formErrorText, formLabels } from "@/app/[locale]/_components/forms/copy";
 import { maxNationalDigits, numberProblem, readNumber } from "@/lib/phone-country";

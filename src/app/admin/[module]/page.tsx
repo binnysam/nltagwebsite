@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { ButtonLink, SelectField, TextField, Button } from "@/design-system/components";
+import { ButtonLink, ListboxField, TextField, Button } from "@/design-system/components";
 import { Heading, Surface, Text } from "@/design-system/primitives";
 import { CONTENT_STATUSES, type ContentStatus } from "@/server/db/schema";
 import { can } from "@/server/policy/permissions";
@@ -51,7 +51,7 @@ export default async function ModuleListPage({ params, searchParams }: { params:
         <Heading level={2} styleAs="h3" id="list-h">{mod.type === "EVENT" ? "Special meetings" : `All ${mod.label.toLowerCase()}`}</Heading>
         <form className={styles.filters} method="get" role="search" aria-label={`Filter ${mod.label.toLowerCase()}`}>
           <TextField id="q" name="q" type="search" label="Search titles" defaultValue={q} />
-          <SelectField id="status" name="status" label="Status" options={statusOptions} defaultValue={status ?? ""} />
+          <ListboxField id="status" name="status" label="Status" options={statusOptions} defaultValue={status ?? ""} />
           <Button type="submit" variant="secondary">Apply filters</Button>
         </form>
         {rows.length ? (

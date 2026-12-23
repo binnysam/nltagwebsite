@@ -88,3 +88,7 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Staff date and time: two fields side by side, stacked when narrow. */
+.dateTime { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; }
+.dateTime > * { flex: 1 1 calc(var(--space-9) * 1.5); min-width: 0; }

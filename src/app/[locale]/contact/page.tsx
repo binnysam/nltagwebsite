@@ -7,8 +7,8 @@ import { formsOpenTo } from "@/server/forms/mode";
 import { formAvailable } from "@/server/forms/service";
 import { formsViewer } from "@/server/forms/viewer";
 import { contactAction } from "../form-actions";
-import { PublicForm } from "../_components/forms/PublicForm.client";
-import { formErrorText, formLabels } from "../_components/forms/copy";
+import { EnhancedForm } from "../_components/forms/EnhancedForm.client";
+import { formErrorText, formLabels, phoneLabels } from "../_components/forms/copy";
 import { MapPlaceholder } from "../_components/MapPlaceholder";
 import { t, type Locale } from "@/content/ui-strings";
 import { loadPage, RESERVED_PAGE_SLUGS } from "@/server/cms/public-site";
@@ -49,7 +49,7 @@ export default async function ContactPage({ params }: Props) {
       {formsOpenTo(viewer) ? (
       <PublicSection id="message" title={t("contactForm.title", locale)}>
         {formAvailable("contact", viewer) ? (
-          <PublicForm
+          <EnhancedForm
             id="contact"
             locale={locale}
             action={contactAction}
@@ -60,7 +60,7 @@ export default async function ContactPage({ params }: Props) {
             fields={[
               { kind: "text", name: "name", label: t("form.field.yourName", locale), required: true, maxLength: 120, autoComplete: "name" },
               { kind: "email", name: "email", label: t("auth.field.email", locale), required: true, maxLength: 254, autoComplete: "email" },
-              { kind: "tel", name: "phone", label: t("form.field.phone", locale), maxLength: 40, autoComplete: "tel" },
+              { kind: "phone", name: "phone", label: t("form.field.phone", locale), labels: phoneLabels(locale) },
               { kind: "text", name: "subject", label: t("form.field.subject", locale), required: true, maxLength: 200 },
               { kind: "textarea", name: "message", label: t("form.field.message", locale), required: true, maxLength: 5000, rows: 7 },
             ]}
