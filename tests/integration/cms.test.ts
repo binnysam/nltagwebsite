@@ -11,6 +11,7 @@ import {
   CmsError, createItem, dashboard, getItemForEdit, getMediaForStaff, grantRoleByEmail, listAudit, listItems, listStaff,
   recordTestimonyPermission, scheduleVerse, setTranslationPermission, transition, updateItem, uploadMedia,
 } from "@/server/cms/service";
+import { importVerses } from "@/server/cms/verse-import";
 import {
   getDailyVerse, getPublishedPage, listPublished, listPublishedMinistries, listPublishedTestimonies, listUpcomingSpecialMeetings, queryPublishedRows,
 } from "@/server/cms/public";
@@ -309,5 +310,27 @@ describe("dashboard", () => {
     expect(JSON.stringify(d)).not.toMatch(/@nltag\.test/);
     const [u] = await getDb().select({ n: sql<number>`COUNT(*)` }).from(user);
     expect(Number(u!.n)).toBeGreaterThan(0);
+  });
+});
+
+describe("verse worksheet import", () => {
+  const row = (n: number, ref: string) => `| ${n} | ${ref} | [ta] ${ref} | [சோதனை உரை ${n}] | [test text ${n}] | test |`;
+  const sheet = ["| # | English | Tamil | Tamil text | English text | Source |", "|---|---|---|---|---|---|", row(1, "[Import 1:1]"), row(2, "[Import 1:2]"), "| 3 | [Import 1:3] |  |  |  |  |"].join("\n");
+  const imported = async () => (await listItems(ctx(EDITOR), "VERSE", { q: "[Import" })).sort((a, b) => a.titleEn.localeCompare(b.titleEn));
+
+  it("adds filled rows as drafts, once", async () => {
+    expect(await importVerses(ctx(EDITOR), sheet)).toEqual({ created: 2, skipped: 0 });
+    expect(await importVerses(ctx(EDITOR), sheet)).toEqual({ created: 0, skipped: 2 });
+    const rows = await imported();
+    expect(rows.map((r) => r.status)).toEqual(["DRAFT", "DRAFT"]);
+    const item = await getItemForEdit(ctx(EDITOR), rows[0]!.id);
+    expect(item.detail).toMatchObject({ referenceEn: "[Import 1:1]", referenceTa: "[ta] [Import 1:1]", textTa: "[சோதனை உரை 1]", textEn: "[test text 1]" });
+  });
+
+  it("writes nothing when a row is wrong, and refuses a member", async () => {
+    const bad = [row(1, "[Import 2:1]"), "| 2 | [Import 2:2] | [ta] | text | split | [test text] | test |"].join("\n");
+    await expect(importVerses(ctx(EDITOR), bad)).rejects.toThrow(/row 2/);
+    await expect(importVerses(ctx(MEMBER), row(1, "[Import 3:1]"))).rejects.toThrow(AuthzError);
+    expect((await imported()).map((r) => r.titleEn)).toEqual(["[Import 1:1]", "[Import 1:2]"]);
   });
 });

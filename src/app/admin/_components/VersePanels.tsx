@@ -2,7 +2,7 @@ import { Heading, Surface, Text } from "@/design-system/primitives";
 import { kuwaitDateKey } from "@/lib/date";
 import { can } from "@/server/policy/permissions";
 import { listItems, listTranslations, listVerseSchedule, type Ctx } from "@/server/cms/service";
-import { ScheduleVerseForm, TranslationPermissionForm } from "./forms.client";
+import { ImportVersesForm, ScheduleVerseForm, TranslationPermissionForm } from "./forms.client";
 import styles from "../admin.module.css";
 
 /** Bible translations (permission status) and the daily verse schedule. Changes are Church Admin only. */
@@ -33,6 +33,15 @@ export async function VersePanels({ ctx }: { ctx: Ctx }) {
           ))}
         </div>
       </section>
+      {can(ctx.actor.principal, "content.draft.edit") ? (
+        <section className={styles.section} aria-labelledby="import-h">
+          <Heading level={2} styleAs="h3" id="import-h">Import verses</Heading>
+          <Text variant="small" tone="secondary" measure>
+            Adds each filled row as a draft. Verses already in the list are left unchanged, and nothing is published.
+          </Text>
+          <Surface><ImportVersesForm /></Surface>
+        </section>
+      ) : null}
       <section className={styles.section} aria-labelledby="sched-h">
         <Heading level={2} styleAs="h3" id="sched-h">Daily verse schedule</Heading>
         <Text variant="small" tone="secondary" measure>
