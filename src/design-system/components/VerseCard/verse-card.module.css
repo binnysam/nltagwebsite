@@ -145,7 +145,8 @@
   background: var(--photo-surface);
   color: var(--photo-text);
 }
-.photoImage { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+/* never cropped: the daily picture may be wide, square or tall */
+.photoImage { display: block; width: 100%; height: auto; }
 .photoCopy { display: flex; flex-direction: column; justify-content: center; gap: var(--space-5); padding: var(--verse-padding); }
 .photo .textTa, .photo .textEn { color: var(--photo-text); }
 .photo .rule { border-top-color: var(--photo-text); }
@@ -153,7 +154,7 @@
 
 @container (min-width: 720px) {
   .photo { position: relative; aspect-ratio: 16 / 9; grid-template-columns: minmax(0, 1fr); }
-  .photoImage { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+  .photoImage { position: absolute; inset: 0; height: 100%; object-fit: contain; object-position: right center; }
   .photoCopy {
     position: relative;
     padding-inline-end: 50%;

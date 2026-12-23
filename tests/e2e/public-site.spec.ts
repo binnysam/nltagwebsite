@@ -94,6 +94,17 @@ for (const locale of LOCALES) {
     }
   });
 
+  test(`/${locale}: homepage pictures load, nothing moves the hero, no overflow (23 Dec 2026)`, async ({ page }) => {
+    await page.goto(`/${locale}`, { waitUntil: "networkidle" });
+    for (const sel of ["[data-hero-photo] img", "#verse figure img"]) {
+      const img = page.locator(sel);
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth), { message: sel }).toBeGreaterThan(0);
+    }
+    await expect(page.locator("[data-hero-toggle]")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+
   test(`/${locale}: only the homepage hero animates`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(`/${locale}`, { waitUntil: "networkidle" });

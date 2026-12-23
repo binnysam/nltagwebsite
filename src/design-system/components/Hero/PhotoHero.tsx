@@ -13,8 +13,8 @@ export interface PhotoHeroProps {
 }
 
 /**
- * Homepage hero with a still picture (owner decision, 23 Dec 2026). Below 1024px the picture sits
- * above the words; from 1024px the words sit over its sky, on a scrim strong enough for AA text
+ * Homepage hero with a still picture (owner decision, 23 Dec 2026). Below 1200px the picture sits
+ * above the words; from 1200px the words sit over its sky, on a scrim strong enough for AA text
  * over any picture. Nothing moves, so there is no motion control.
  */
 export function PhotoHero({ headingId, image, className, children }: PhotoHeroProps) {

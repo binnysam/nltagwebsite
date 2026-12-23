@@ -106,7 +106,7 @@ export function VersePictureForm() {
   const [state, action, pending] = useActionState(versePictureAction, initial);
   return (
     <form action={action} className={styles.card} key={state.ok ? state.seq : "form"}>
-      <TextField id="verse-file" name="file" type="file" label="New picture" hint="A wide (landscape) JPEG, PNG or WebP, up to 2 MB. From the artwork library, use the file in the export folder." accept="image/jpeg,image/png,image/webp" error={state.errors?.file} />
+      <TextField id="verse-file" name="file" type="file" label="New picture" hint="JPEG, PNG or WebP, up to 2 MB. A wide picture fits best; square and tall ones are shown whole. From the artwork library, use the file in the export folder." accept="image/jpeg,image/png,image/webp" error={state.errors?.file} />
       <Result state={state} />
       <div className={styles.filters}>
         <Button type="submit" loading={pending} loadingLabel="Uploading">Use this picture</Button>
