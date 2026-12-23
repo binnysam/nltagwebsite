@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { publicFormsEnabled } from "@/server/forms/service";
 import { membershipConfigured } from "@/server/membership/mode";
@@ -10,6 +11,7 @@ import {
   createItem, deleteMedia, grantRoleByEmail, recordTestimonyPermission, revokeRoleFor, scheduleVerse, setTranslationPermission,
   transition, updateItem, uploadMedia,
 } from "@/server/cms/service";
+import { importVerses } from "@/server/cms/verse-import";
 import type { ContentAction } from "@/server/cms/rules";
 import { actionCtx, errorKey, errorState, type ActionState } from "./_lib/staff";
 
@@ -48,6 +50,23 @@ export async function saveContentAction(prev: ActionState, fd: FormData): Promis
     return errorState(e, seq);
   }
   redirect(`/admin/${moduleByType(type).segment}/${createdId}?done=created`);
+}
+
+export async function importVersesAction(prev: ActionState, fd: FormData): Promise<ActionState> {
+  const seq = prev.seq + 1;
+  const ctx = await actionCtx();
+  if (!ctx) return { ...SIGNED_OUT, seq };
+  const file = fd.get("worksheet");
+  if (!(file instanceof File) || !file.size || file.size > 200_000) {
+    return { ok: false, seq, message: "Choose the worksheet file (up to 200 KB).", errors: { worksheet: "Choose the worksheet file (up to 200 KB)." } };
+  }
+  try {
+    const { created, skipped } = await importVerses(ctx, await file.text());
+    revalidatePath("/admin/verses");
+    return { ok: true, seq, message: `${created} added as drafts, ${skipped} already there. Nothing was published.` };
+  } catch (e) {
+    return errorState(e, seq);
+  }
 }
 
 const WORKFLOW: readonly Exclude<ContentAction, "edit">[] = ["submit", "publish", "unpublish", "archive", "return_to_draft", "delete", "restore"];

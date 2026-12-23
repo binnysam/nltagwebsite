@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button, CheckboxField, Notice, SelectField, TextField } from "@/design-system/components";
-import { grantRoleAction, scheduleVerseAction, translationPermissionAction, uploadMediaAction } from "../actions";
+import { grantRoleAction, importVersesAction, scheduleVerseAction, translationPermissionAction, uploadMediaAction } from "../actions";
 import type { ActionState } from "../_lib/staff";
 import styles from "../admin.module.css";
 import { keepValues } from "./keep-values";
@@ -39,6 +39,17 @@ export function TranslationPermissionForm({ t, canEdit }: { t: TranslationRow; c
       </fieldset>
       <Result state={state} />
       {canEdit ? <div><Button type="submit" variant="secondary" loading={pending} loadingLabel="Saving">Save permission</Button></div> : null}
+    </form>
+  );
+}
+
+export function ImportVersesForm() {
+  const [state, action, pending] = useActionState(importVersesAction, initial);
+  return (
+    <form action={action} className={styles.card}>
+      <TextField id="worksheet" name="worksheet" type="file" label="Verse worksheet" hint="The filled Markdown table (.md): references and text in Tamil and English." accept=".md,text/markdown,text/plain" required error={state.errors?.worksheet} />
+      <Result state={state} />
+      <div><Button type="submit" variant="secondary" loading={pending} loadingLabel="Importing">Import as drafts</Button></div>
     </form>
   );
 }
