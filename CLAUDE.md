@@ -1,6 +1,6 @@
 # CLAUDE.md — NLTAG website
 
-New Life Tamil AG Church (NLTAG), Kuwait. Bilingual (Tamil default `/ta`, English `/en`) Next.js site with an LLM-readable design system. Light mode only at launch.
+New Life Tamil AG Church (NLTAG), Kuwait. Bilingual (English default `/en`, Tamil `/ta`; owner decision 23 Dec 2026) Next.js site with an LLM-readable design system. Light mode only at launch.
 
 ## Handoff — read first
 Active work: PR #12, branch `security/r4-v6.1-mailbox-first` (R4 v6.1 mailbox-first auth hardening). State, open items, test recipes, decisions and rejected approaches: **`docs/handoff/HANDOFF.md`**.

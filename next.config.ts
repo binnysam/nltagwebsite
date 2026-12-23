@@ -17,7 +17,7 @@ const config: NextConfig = {
   // Hostinger Business runs `next start` on Node.js; no static export (CMS/auth come later).
   async redirects() {
     // Tamil is the default locale (Gate 0). Temporary redirect so the default can change later.
-    return [{ source: "/", destination: "/ta", permanent: false }];
+    return [{ source: "/", destination: "/en", permanent: false }];
   },
   async headers() {
     // Account pages and the auth API are per-user: never cached, never indexed (architecture §4).

@@ -1,8 +1,8 @@
 import type { Locale } from "@/content/ui-strings";
 
 export const locales = ["ta", "en"] as const satisfies readonly Locale[];
-/** Tamil is the default locale (Gate 0). */
-export const defaultLocale: Locale = "ta";
+/** English is the default locale (owner decision, 23 Dec 2026; replaces Gate 0's Tamil default). */
+export const defaultLocale: Locale = "en";
 
 export function isLocale(value: string): value is Locale {
   return (locales as readonly string[]).includes(value);

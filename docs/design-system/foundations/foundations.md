@@ -5,7 +5,7 @@
 This file is the working summary for implementers. The Phase 1 document remains the authority; if they disagree, the Phase 1 document wins and this file is corrected.
 
 ## 1. Direction
-Warm paper surfaces and warm-charcoal ink carry every page. Colour appears only in the homepage hero (one slow animated gradient with a pause control — Phase 3), the Bible Verse Showcase Card and event artwork (static gradients with grain). Light mode only at launch; tokens remain theme-ready. Tamil is the default language.
+Warm paper surfaces and warm-charcoal ink carry every page. Colour appears only in the homepage hero (one slow animated gradient with a pause control — Phase 3), the Bible Verse Showcase Card and event artwork (static gradients with grain). Light mode only at launch; tokens remain theme-ready. English is the default language (owner decision, 23 Dec 2026); Tamil keeps full parity.
 
 ## 2. Colour
 - Page `surface-page`, cards `surface-card`, hover and subtle fills `surface-subtle`, disabled and sunken fills `surface-sunken`.
@@ -52,7 +52,7 @@ Warm paper surfaces and warm-charcoal ink carry every page. Colour appears only 
 A small set of 20×20 line icons drawn for NLTAG (`<Icon name>`): menu, close, pause, play, share, download, arrow-right. Stroke 1.6, round caps, `currentColor`. Always decorative; the control supplies the accessible name. Add icons only when a feature needs one, in the same style.
 
 ## 8. Localisation
-- Routes: `/ta/...` (default) and `/en/...`; `/` redirects to `/ta`.
+- Routes: `/en/...` (default) and `/ta/...`; `/` redirects to `/en`.
 - `<html lang>` follows the route.
 - Interface strings: `src/content/ui-strings.ts`. Existing Tamil entries were approved by the owner on 1 Nov 2026 (approval record: `docs/content/tamil-content-review.md`); new entries start as `draft-review`.
 - Church facts never live in interface strings. The schedule lives in `src/content/schedule.ts` (Gate 0) and later the CMS.
