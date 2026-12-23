@@ -55,7 +55,7 @@ export function AdminShell({ ctx, children }: { ctx: Ctx; children: ReactNode })
               {ctx.actor.name} · {role}
             </span>
             <Link href="/en/account" className={styles.topLink}>Account</Link>
-            <Link href="/ta" className={styles.topLink}>View site</Link>
+            <Link href="/en" className={styles.topLink}>View site</Link>
           </div>
         </Container>
       </header>

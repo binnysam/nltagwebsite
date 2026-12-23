@@ -221,9 +221,9 @@ test.describe("mobile menu (< 1280px)", () => {
 });
 
 test.describe("pages", () => {
-  test("/ redirects to the Tamil default locale", async ({ page }) => {
+  test("/ redirects to the English default locale", async ({ page }) => {
     const res = await page.goto("/");
-    expect(page.url()).toMatch(/\/ta$/);
+    expect(page.url()).toMatch(/\/en$/);
     expect(res?.status()).toBe(200);
   });
 

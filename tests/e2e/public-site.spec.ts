@@ -56,7 +56,7 @@ for (const locale of LOCALES) {
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://nltagkuwait.com${path}`);
       await expect(page.locator('link[rel="alternate"][hreflang="ta"]')).toHaveAttribute("href", `https://nltagkuwait.com/ta${route}`);
       await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", `https://nltagkuwait.com/en${route}`);
-      await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", `https://nltagkuwait.com/ta${route}`);
+      await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", `https://nltagkuwait.com/en${route}`);
       await expect(page.getByRole("contentinfo")).toBeVisible();
       await checkQuality(page);
       // Never a street address or private data on any public page.

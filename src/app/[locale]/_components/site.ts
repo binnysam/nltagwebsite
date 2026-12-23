@@ -69,7 +69,7 @@ export const shareImage = { url: "/og/nltag-share-1200x630.jpg", width: 1200, he
 
 /**
  * Page metadata: unique title per page and language, self canonical, hreflang ta/en and
- * x-default → /ta, Open Graph / Twitter preview tags (title, description, church name, URL, share
+ * x-default → /en, Open Graph / Twitter preview tags (title, description, church name, URL, share
  * image with the church name as alt text). Indexable on production only.
  */
 export const noindexRobots = { index: false, follow: false } as const;
@@ -97,7 +97,7 @@ export function pageMetadata(locale: Locale, route: PublicRoute, opts: { title?:
     twitter: { card: "summary_large_image", title: fullTitle, description, images: [{ url: shareImage.url, alt: churchName[locale] }] },
     alternates: {
       canonical: `/${locale}${path}`,
-      languages: { ta: `/ta${path}`, en: `/en${path}`, "x-default": `/ta${path}` },
+      languages: { ta: `/ta${path}`, en: `/en${path}`, "x-default": `/en${path}` },
     },
     robots: publicRobots(),
   };
