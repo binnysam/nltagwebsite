@@ -6,7 +6,9 @@ import { churchName } from "@/content/church";
 import { t, type Locale } from "@/content/ui-strings";
 import { otherLocale } from "@/lib/i18n";
 import { loadHomeContent } from "@/server/cms/public-site";
+import { PublicShell } from "../../_components/PublicShell";
 import styles from "../../home.module.css";
+import g from "../gallery.module.css";
 
 export const metadata: Metadata = { title: "Animated hero", robots: { index: false, follow: false, nocache: true } };
 
@@ -18,7 +20,7 @@ export default async function HeroGallery({ params }: { params: Promise<{ locale
   const other = otherLocale(locale);
   const c = await loadHomeContent(locale);
   return (
-    <main>
+    <PublicShell locale={locale} route="home" cta={{ href: "#hero-title", label: L("cta.joinFriday") }}>
       <Container wide className={styles.heroWrap}>
         <Hero headingId="hero-title" pauseLabel={L("hero.pause")} playLabel={L("hero.play")}>
           <div className={styles.heroInner}>
@@ -35,6 +37,8 @@ export default async function HeroGallery({ params }: { params: Promise<{ locale
           </div>
         </Hero>
       </Container>
-    </main>
+      {/* keeps the footer below the fold, as page content did on the homepage */}
+      <div className={g.belowFold} aria-hidden="true" />
+    </PublicShell>
   );
 }
