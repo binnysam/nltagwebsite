@@ -14,8 +14,8 @@ import { PublicShell } from "../_components/PublicShell";
 import { PageHead } from "../_components/sections";
 import type { DateFieldLabels } from "@/design-system/components";
 import type { FieldSpec, ShowWhen } from "../_components/forms/PublicForm.client";
-import { MembershipForm } from "./MembershipForm.client";
-import { downloadLabels, formErrorText, formLabels } from "../_components/forms/copy";
+import { EnhancedForm } from "../_components/forms/EnhancedForm.client";
+import { downloadLabels, formErrorText, formLabels, phoneLabels } from "../_components/forms/copy";
 import { pageMetadata } from "../_components/site";
 
 type Props = { params: Promise<{ locale: Locale }> };
@@ -49,10 +49,7 @@ export default async function MembershipPage({ params }: Props) {
   const date = (name: string, label: string, opts: { required?: boolean; partial?: boolean; autoComplete?: string; showWhen?: ShowWhen } = {}): FieldSpec => ({
     kind: "date", name, label, hint: T(opts.partial ? "membership.eventDateHint" : "membership.dateHint"), labels: dl(Boolean(opts.partial)), ...opts,
   });
-  const phone = {
-    country: T("membership.phone.country"), search: T("membership.phone.search"), none: T("membership.phone.none"),
-    incomplete: T("form.error.phoneIncomplete"), tooLong: T("form.error.phoneTooLong"), invalid: T("form.error.phone"),
-  };
+  const phone = phoneLabels(locale);
   const married: ShowWhen = { field: "marital", equals: "MARRIED" };
   const fields: FieldSpec[] = [
     { kind: "heading", label: T("membership.section.you") },
@@ -91,7 +88,7 @@ export default async function MembershipPage({ params }: Props) {
       <Container>
         <Section aria-label={T("membership.title")}>
           {available ? (
-            <MembershipForm
+            <EnhancedForm
               id="membership"
               locale={locale}
               action={membershipAction}

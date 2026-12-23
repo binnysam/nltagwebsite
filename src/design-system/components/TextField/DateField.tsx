@@ -22,7 +22,8 @@ export interface DateFieldLabels {
 
 export interface DateFieldProps {
   id: string;
-  name: string;
+  /** Left out when another input posts the value. */
+  name?: string;
   label: string;
   hint?: string;
   error?: string;
@@ -36,6 +37,8 @@ export interface DateFieldProps {
   labels: DateFieldLabels;
   /** Accept "MM/YYYY" and "YYYY" too (the calendar then offers "month only" and "year only"). */
   partial?: boolean;
+  /** Events and schedules: future dates can be picked and the calendar opens on this month. */
+  allowFuture?: boolean;
   className?: string;
 }
 
@@ -66,14 +69,16 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * (everything asked for is in the past). Works without JavaScript as a plain text field.
  * The server validates the value; the mask and calendar are conveniences.
  */
-export function DateField({ id, name, label, hint, error, requirementText, required, defaultValue = "", onValueChange, autoComplete, locale, labels, partial, className }: DateFieldProps) {
+export function DateField({ id, name, label, hint, error, requirementText, required, defaultValue = "", onValueChange, autoComplete, locale, labels, partial, allowFuture, className }: DateFieldProps) {
   const [value, setRaw] = useState(defaultValue);
   const setValue = (v: string) => { setRaw(v); onValueChange?.(v); };
   const [open, setOpen] = useState(false);
   const today = useMemo(() => new Date(), []);
   const ty = today.getFullYear(), tm = today.getMonth() + 1, td = today.getDate();
   const parsed = readDate(value);
-  const [view, setView] = useState(() => (parsed ? { y: parsed.y, m: parsed.m } : { y: ty - 30 < MIN_YEAR ? ty : ty - 30, m: 1 }));
+  const maxY = allowFuture ? ty + 10 : ty;
+  const maxM = allowFuture ? 12 : tm;
+  const [view, setView] = useState(() => (parsed ? { y: parsed.y, m: parsed.m } : allowFuture ? { y: ty, m: tm } : { y: ty - 30 < MIN_YEAR ? ty : ty - 30, m: 1 }));
   const wrap = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -114,14 +119,14 @@ export function DateField({ id, name, label, hint, error, requirementText, requi
 
   const daysInMonth = new Date(Date.UTC(view.y, view.m, 0)).getUTCDate();
   const lead = new Date(Date.UTC(view.y, view.m - 1, 1)).getUTCDay();
-  const isFuture = (y: number, m: number, d: number) => y > ty || (y === ty && (m > tm || (m === tm && d > td)));
-  const years = useMemo(() => Array.from({ length: ty - MIN_YEAR + 1 }, (_, i) => ty - i), [ty]);
-  const atEnd = view.y === ty && view.m === tm;
+  const isFuture = (y: number, m: number, d: number) => !allowFuture && (y > ty || (y === ty && (m > tm || (m === tm && d > td))));
+  const years = useMemo(() => Array.from({ length: maxY - MIN_YEAR + 1 }, (_, i) => maxY - i), [maxY]);
+  const atEnd = view.y === maxY && view.m === maxM;
   const atStart = view.y === MIN_YEAR && view.m === 1;
   const shift = (delta: number) => {
     const idx = view.y * 12 + (view.m - 1) + delta;
     const y = Math.floor(idx / 12), m = (idx % 12) + 1;
-    if (y < MIN_YEAR || y > ty || (y === ty && m > tm)) return;
+    if (y < MIN_YEAR || y > maxY || (y === maxY && m > maxM)) return;
     setView({ y, m });
   };
   const pick = (d: number) => {
@@ -142,7 +147,7 @@ export function DateField({ id, name, label, hint, error, requirementText, requi
   };
 
   const selectedHere = parsed && parsed.y === view.y && parsed.m === view.m ? parsed.d : null;
-  const monthOptions = monthNames.map((n, i) => ({ n, v: i + 1, off: view.y === ty && i + 1 > tm }));
+  const monthOptions = monthNames.map((n, i) => ({ n, v: i + 1, off: view.y === maxY && i + 1 > maxM }));
 
   return (
     <div
@@ -203,7 +208,7 @@ export function DateField({ id, name, label, hint, error, requirementText, requi
                 className={cx(fieldStyles.control, styles.pick)}
                 aria-label={labels.year}
                 value={view.y}
-                onChange={(e) => { const y = +e.target.value; setView({ y, m: y === ty && view.m > tm ? tm : view.m }); }}
+                onChange={(e) => { const y = +e.target.value; setView({ y, m: y === maxY && view.m > maxM ? maxM : view.m }); }}
               >
                 {years.map((y) => <option key={y} value={y}>{y}</option>)}
               </select>

@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import mysql from "mysql2/promise";
 import { SEED_PASSWORD, SEED_TOTP_SECRET } from "../../scripts/db/seed-constants";
 import { freshStep, totp } from "../support/totp";
+import { choose } from "../support/choose";
 
 /**
  * Phase 4c CMS admin in a real browser at 390px and 1280px: access control, the bilingual editor,
@@ -157,8 +158,9 @@ test("Content Editor: drafts and submits; no publishing, staff or audit", async 
 
   await page.goto("/admin/events/new");
   await page.locator("#f-en-title").fill(`[e2e] Editor meeting ${info.project.name}`);
-  await page.locator("#f-detail-startsAt").fill("2031-01-09T19:30");
-  await page.locator("#f-detail-locationKind").selectOption("MEMBERS_HOMES");
+  await page.locator("#f-detail-startsAt").fill("09/01/2031");
+  await page.locator("#f-detail-startsAt-time").fill("19:30");
+  await choose(page.locator("#f-detail-locationKind"), /members' homes/);
   await page.locator("#f-detail-locationText").fill("Block 1, Street 2");
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText("home address");

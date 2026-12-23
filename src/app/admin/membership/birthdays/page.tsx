@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Button, DataTable, SelectField } from "@/design-system/components";
+import { Button, DataTable, ListboxField } from "@/design-system/components";
 import { Surface, Text } from "@/design-system/primitives";
 import { birthdaysInMonth } from "@/server/membership/service";
 import { membershipConfigured } from "@/server/membership/mode";
@@ -26,7 +26,7 @@ export default async function BirthdaysPage({ searchParams }: { searchParams: Pr
     <AdminShell ctx={ctx}>
       <PageHead title="Birthdays" lead="Members who applied online, with their wives, husbands and children. Declined applications are not listed. Wishes are sent by church staff." back={{ href: "/admin/membership", label: "All applications" }} />
       <form className={styles.filters} method="get" aria-label="Choose a month">
-        <SelectField id="month" name="month" label="Month" options={MONTHS.map((m, i) => ({ value: String(i + 1), label: m }))} defaultValue={String(month)} />
+        <ListboxField id="month" name="month" label="Month" options={MONTHS.map((m, i) => ({ value: String(i + 1), label: m }))} defaultValue={String(month)} />
         <span />
         <Button type="submit" variant="secondary">Show</Button>
       </form>

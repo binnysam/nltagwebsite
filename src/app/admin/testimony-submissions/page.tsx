@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, DataTable, SelectField } from "@/design-system/components";
+import { Button, DataTable, ListboxField } from "@/design-system/components";
 import { Surface, Text } from "@/design-system/primitives";
 import { TESTIMONY_SUBMISSION_STATUSES, type TestimonySubmissionStatus } from "@/server/db/schema";
 import { listTestimonySubmissions, publicFormsEnabled } from "@/server/forms/service";
@@ -25,7 +25,7 @@ export default async function SubmissionsInbox({ searchParams }: { searchParams:
       <PageHead title="Testimony submissions" lead="Testimonies sent by visitors. Nothing is published automatically: accepting creates a draft testimony, which then goes through the normal review and a Church Admin publishes it." />
       <ResultNotice done={one(sp.done)} error={one(sp.error)} />
       <form className={styles.filters} method="get" aria-label="Filter testimony submissions">
-        <SelectField id="status" name="status" label="Status" options={[{ value: "", label: "All" }, ...TESTIMONY_SUBMISSION_STATUSES.map((s) => ({ value: s, label: SUBMISSION_STATUS_LABEL[s] }))]} defaultValue={status} />
+        <ListboxField id="status" name="status" label="Status" options={[{ value: "", label: "All" }, ...TESTIMONY_SUBMISSION_STATUSES.map((s) => ({ value: s, label: SUBMISSION_STATUS_LABEL[s] }))]} defaultValue={status} />
         <span />
         <Button type="submit" variant="secondary">Apply</Button>
       </form>

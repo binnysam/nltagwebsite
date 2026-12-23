@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, CheckboxField, ConfirmButton, Notice, SelectField, TextField } from "@/design-system/components";
+import { Button, CheckboxField, ConfirmButton, IsoDateField, Notice, ListboxField, TextField } from "@/design-system/components";
 import { grantRoleAction, importVersesAction, publishDraftVersesAction, scheduleVerseAction, translationPermissionAction, uploadMediaAction } from "../actions";
 import type { ActionState } from "../_lib/staff";
 import styles from "../admin.module.css";
@@ -78,8 +78,8 @@ export function ScheduleVerseForm({ verses, defaultDate }: { verses: { id: strin
   return (
     <form onSubmit={keepValues(action)} className={styles.card}>
       <div className={styles.fieldGrid}>
-        <TextField id="dateKey" name="dateKey" type="date" label="Date (Kuwait)" defaultValue={defaultDate} required error={state.errors?.dateKey} />
-        <SelectField id="itemId" name="itemId" label="Verse" options={[{ value: "", label: "Automatic (daily selection)" }, ...verses.map((v) => ({ value: v.id, label: v.label }))]} />
+        <IsoDateField id="dateKey" name="dateKey" label="Date (Kuwait)" defaultValue={defaultDate} required error={state.errors?.dateKey} />
+        <ListboxField id="itemId" name="itemId" label="Verse" search={{ label: "Search the list", none: "No match" }} options={[{ value: "", label: "Automatic (daily selection)" }, ...verses.map((v) => ({ value: v.id, label: v.label }))]} />
       </div>
       <Result state={state} />
       <div><Button type="submit" variant="secondary" loading={pending} loadingLabel="Saving">Save schedule</Button></div>
@@ -108,7 +108,7 @@ export function GrantRoleForm({ prayerTeam = false, membershipTeam = false }: { 
     <form onSubmit={keepValues(action)} className={styles.card}>
       <div className={styles.fieldGrid}>
         <TextField id="email" name="email" type="email" label="Email of a verified account" autoComplete="off" required error={state.errors?.email} />
-        <SelectField id="role" name="role" label="Role" options={[{ value: "CONTENT_EDITOR", label: "Content Editor" }, ...(prayerTeam ? [{ value: "PRAYER_TEAM", label: "Prayer Team" }] : []), ...(membershipTeam ? [{ value: "MEMBERSHIP_TEAM", label: "Membership Team" }] : []), { value: "CHURCH_ADMIN", label: "Church Admin" }]} />
+        <ListboxField id="role" name="role" label="Role" options={[{ value: "CONTENT_EDITOR", label: "Content Editor" }, ...(prayerTeam ? [{ value: "PRAYER_TEAM", label: "Prayer Team" }] : []), ...(membershipTeam ? [{ value: "MEMBERSHIP_TEAM", label: "Membership Team" }] : []), { value: "CHURCH_ADMIN", label: "Church Admin" }]} />
       </div>
       <Result state={state} />
       <div><Button type="submit" loading={pending} loadingLabel="Saving">Grant role</Button></div>

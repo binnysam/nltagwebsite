@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Button, ButtonLink, SelectField, TextField } from "@/design-system/components";
+import { Button, ButtonLink, ListboxField, TextField } from "@/design-system/components";
 import { Container, Section } from "@/design-system/primitives";
 import { t, type Locale } from "@/content/ui-strings";
 import { filterSermons, listQuery, paginate, readSermonFilter, SERMONS_PAGE_SIZE, speakersOf } from "@/lib/listing";
@@ -41,7 +41,7 @@ export default async function SermonsPage({ params, searchParams }: Props) {
             <form method="get" action={base} role="search" aria-label={t("sermon.search", locale)} className={speakers.length > 1 ? styles.filters : styles.filtersNarrow}>
               <TextField id="sermon-q" name="q" type="search" label={t("sermon.search", locale)} defaultValue={filter.q} maxLength={100} />
               {speakers.length > 1 ? (
-                <SelectField
+                <ListboxField
                   id="sermon-speaker"
                   name="speaker"
                   label={t("sermon.speaker", locale)}

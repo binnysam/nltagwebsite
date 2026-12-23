@@ -11,7 +11,7 @@ import { formsViewer } from "@/server/forms/viewer";
 import { testimonyAction } from "../../form-actions";
 import { PublicShell } from "../../_components/PublicShell";
 import { PageHead } from "../../_components/sections";
-import { PublicForm } from "../../_components/forms/PublicForm.client";
+import { EnhancedForm } from "../../_components/forms/EnhancedForm.client";
 import { formErrorText, formLabels } from "../../_components/forms/copy";
 import { href, pageMetadata } from "../../_components/site";
 
@@ -39,7 +39,7 @@ export default async function ShareTestimonyPage({ params }: Props) {
       <Container>
         <Section aria-label={t("testimonyForm.title", locale)}>
           {available ? (
-            <PublicForm
+            <EnhancedForm
               id="testimony"
               locale={locale}
               action={testimonyAction}

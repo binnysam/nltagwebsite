@@ -23,8 +23,10 @@ export interface ListboxFieldProps {
   hint?: string;
   error?: string;
   options: readonly ListboxOption[];
-  value: string;
-  onValueChange: (value: string) => void;
+  /** Leave out for an uncontrolled field (plain forms, server-rendered pages): it keeps its own choice. */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
   /** Adds a search box above the list (long lists). */
   search?: { label: string; none: string };
   /** What the closed control shows, if not the chosen label. */
@@ -43,8 +45,10 @@ export const useHydrated = () => useSyncExternalStore(noSubscribe, () => true, (
  * list, full keyboard use (arrows, Home, End, Enter, Escape, type to find), 44px options. The value
  * is posted by a hidden input. Without JavaScript a native select is shown instead.
  */
-export function ListboxField({ id, name, label, hint, error, options, value, onValueChange, search, display, hideLabel, className }: ListboxFieldProps) {
+export function ListboxField({ id, name, label, hint, error, options, value: controlled, defaultValue, onValueChange, search, display, hideLabel, className }: ListboxFieldProps) {
   const hydrated = useHydrated();
+  const [own, setOwn] = useState(defaultValue ?? options[0]?.value ?? "");
+  const value = controlled ?? own;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -80,7 +84,8 @@ export function ListboxField({ id, name, label, hint, error, options, value, onV
   const choose = (i: number) => {
     const o = shown[i];
     if (!o) return;
-    onValueChange(o.value);
+    setOwn(o.value);
+    onValueChange?.(o.value);
     close();
   };
 
