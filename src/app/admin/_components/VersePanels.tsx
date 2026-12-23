@@ -2,14 +2,16 @@ import { Heading, Surface, Text } from "@/design-system/primitives";
 import { kuwaitDateKey } from "@/lib/date";
 import { can } from "@/server/policy/permissions";
 import { listItems, listTranslations, listVerseSchedule, type Ctx } from "@/server/cms/service";
-import { ImportVersesForm, ScheduleVerseForm, TranslationPermissionForm } from "./forms.client";
+import { ImportVersesForm, PublishDraftVersesForm, ScheduleVerseForm, TranslationPermissionForm } from "./forms.client";
 import styles from "../admin.module.css";
 
 /** Bible translations (permission status) and the daily verse schedule. Changes are Church Admin only. */
 export async function VersePanels({ ctx }: { ctx: Ctx }) {
   const isAdmin = can(ctx.actor.principal, "content.publish");
   const today = kuwaitDateKey(new Date());
-  const [translations, scheduled, verses] = await Promise.all([listTranslations(), listVerseSchedule(ctx, today), listItems(ctx, "VERSE", { status: "PUBLISHED" })]);
+  const [translations, scheduled, verses, drafts] = await Promise.all([listTranslations(), listVerseSchedule(ctx, today), listItems(ctx, "VERSE", { status: "PUBLISHED", limit: 500 }), listItems(ctx, "VERSE", { status: "DRAFT", limit: 500 })]);
+  const unverified = translations.filter((t) => t.permissionStatus !== "VERIFIED").map((t) => t.name);
+  const hiddenText = unverified.length ? `Verse text stays hidden for ${unverified.join(" and ")} until permission is recorded above.` : "";
   const label = (id: string) => {
     const v = verses.find((x) => x.id === id);
     return v ? v.titleEn || v.titleTa : "(unpublished verse)";
@@ -40,6 +42,12 @@ export async function VersePanels({ ctx }: { ctx: Ctx }) {
             Adds each filled row as a draft. Verses already in the list are left unchanged, and nothing is published.
           </Text>
           <Surface><ImportVersesForm /></Surface>
+        </section>
+      ) : null}
+      {isAdmin ? (
+        <section className={styles.section} aria-labelledby="publish-h">
+          <Heading level={2} styleAs="h3" id="publish-h">Publish draft verses</Heading>
+          <Surface><PublishDraftVersesForm drafts={drafts.length} hiddenText={hiddenText} /></Surface>
         </section>
       ) : null}
       <section className={styles.section} aria-labelledby="sched-h">

@@ -44,7 +44,7 @@ export class CmsError extends Error {
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-async function authorize(ctx: Ctx, permission: Permission) {
+export async function authorize(ctx: Ctx, permission: Permission) {
   if (!can(ctx.actor.principal, permission)) {
     await audit({ actorUserId: ctx.actor.userId, action: "policy.deny", outcome: "DENIED", entity: "permission", reason: permission, ip: ctx.ip });
     throw new AuthzError(403);

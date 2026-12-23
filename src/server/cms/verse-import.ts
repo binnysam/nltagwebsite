@@ -1,6 +1,6 @@
 import "server-only";
 import { parseContentForm, type ContentInput } from "./schemas";
-import { CmsError, createItem, listItems, type Ctx } from "./service";
+import { authorize, CmsError, createItem, listItems, transition, type Ctx } from "./service";
 
 /**
  * Imports the church's verse worksheet (Markdown table) as DRAFT Bible verses. Columns:
@@ -51,4 +51,16 @@ export async function importVerses(ctx: Ctx, text: string): Promise<{ created: n
   const fresh = rows.filter((r) => !existing.has(r.en.title));
   for (const row of fresh) await createItem(ctx, "VERSE", row);
   return { created: fresh.length, skipped: rows.length - fresh.length };
+}
+
+/**
+ * Publishes every verse that is still a draft (Church Admin only). Each one goes through the
+ * ordinary publish step, with its own audit row, so a run that stops part-way can be repeated.
+ * Verse text still shows only for translations whose publishing permission is verified.
+ */
+export async function publishDraftVerses(ctx: Ctx): Promise<number> {
+  await authorize(ctx, "content.publish");
+  const drafts = await listItems(ctx, "VERSE", { status: "DRAFT", limit: 500 });
+  for (const v of drafts) await transition(ctx, v.id, "publish");
+  return drafts.length;
 }
