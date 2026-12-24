@@ -55,7 +55,7 @@ async function checkPage(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
   const small = await page.evaluate(() =>
     [...document.querySelectorAll("main button, main input:not([type=hidden]), main select, main a, header a, summary")]
-      .filter((el) => (el as HTMLElement).offsetParent !== null && !el.closest(".ds-visually-hidden, dialog:not([open]), td, th, article p, article li")) // inline links in prose: WCAG 2.5.8 inline exception
+      .filter((el) => (el as HTMLElement).offsetParent !== null && !el.closest(".ds-visually-hidden, dialog:not([open]), td, th, article p, article li, [contenteditable] p a, [contenteditable] li a")) // inline links in prose, also in the editor's text box (owner approval, 24 Dec 2026): WCAG 2.5.8 inline exception
       // A checkbox's target is its whole label row.
       .map((el) => (el.matches("input[type=checkbox]") ? el.closest("label") ?? el : el))
       .map((el) => ({ el: el.outerHTML.slice(0, 90), h: Math.round(el.getBoundingClientRect().height) }))
