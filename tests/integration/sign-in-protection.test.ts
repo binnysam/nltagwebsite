@@ -367,11 +367,13 @@ describe("M1 alerting and L3: bounded audit rows, one email, no account discover
     expect(await auditCount("auth.sign_in.throttled", since)).toBe(1);
     const mails = mailTo(email);
     expect(mails).toHaveLength(1);
-    // English only while the Tamil wording awaits owner approval; no link in a security alert.
-    expect(mails[0]!.subject).toBe("Repeated wrong sign-in attempts on your account");
+    // Tamil, then English, since the owner approved the Tamil (24 Dec 2026); no link in a security alert.
+    expect(mails[0]!.subject).toBe(
+      "உங்கள் கணக்கில் பலமுறை தவறான உள்நுழைவு முயற்சிகள் · Repeated wrong sign-in attempts on your account",
+    );
     expect(mails[0]!.text).not.toMatch(/https?:\/\//);
     expect(mails[0]!.text).toContain("browser you have signed in with before");
-    expect(`${mails[0]!.subject}\n${mails[0]!.text}`).not.toMatch(/[\u0B80-\u0BFF]/); // no Tamil at all, as actually sent
+    expect(mails[0]!.text).toContain("நீங்கள் முன்பு உள்நுழைந்த உலாவியிலிருந்து இன்னும் உள்நுழையலாம்"); // the approved Tamil, as actually sent
   });
 
   it("sends nothing for an address with no account, and the responses cannot tell the two apart", async () => {
