@@ -12,6 +12,7 @@ const sha = (path: string) => createHash("sha256").update(readFileSync(path)).di
 const PRIMARY = "public/brand/new-life-tamil-primary-full-color-logo.svg";
 const OUTLINED = "public/brand/new-life-tamil-primary-outlined-logo.svg";
 const MICRO = "public/brand/new-life-tamil-micro-mark-ag.svg";
+const ICON = "src/app/icon.svg";
 
 describe("church-approved logo files", () => {
   it("are byte-identical to the supplied originals", () => {
@@ -22,11 +23,14 @@ describe("church-approved logo files", () => {
     expect(sha(OUTLINED)).toBe("baa8e09591b5e9ecab25ccc57daf51658ed0bf92be4967109edb7de4695a96c4");
     expect(readFileSync(OUTLINED, "utf8")).not.toMatch(/<text|font-family/i);
   });
-  it("the site icon is the approved micro mark", () => {
-    expect(sha("src/app/icon.svg")).toBe(sha(MICRO));
+  it("the site icon is the approved micro mark in white on Deep Charcoal (owner request, 24 Dec 2026)", () => {
+    const shapes = (f: string) => [...readFileSync(f, "utf8").matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+    expect(shapes(ICON)).toHaveLength(2);
+    expect(shapes(ICON)).toEqual(shapes(MICRO));
+    expect(sha(ICON)).toBe("7964fd0c27beb93e7814f9114b3c89b08895ccf19499ce0855879432e3a007c8");
   });
   it("carry no script, event handler or external reference", () => {
-    for (const f of [PRIMARY, OUTLINED, MICRO]) {
+    for (const f of [PRIMARY, OUTLINED, MICRO, ICON]) {
       const svg = readFileSync(f, "utf8");
       expect(svg, f).not.toMatch(/<script|\son\w+=|href=|url\(|<image|<foreignObject/i);
     }
