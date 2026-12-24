@@ -135,7 +135,7 @@ Full-width flat colour area: `tone` `taupe` (openings), `strong` (header, footer
 A painted figure without background: `david`, `ruth`, `sister`, `check`. Two prepared WebP sizes each. `alt` is empty when it is decoration; `priority` only above the first scroll. The parent sets height and place.
 
 ### MediaCard (`MediaCard/`)
-Card with a 16:9 or square picture, type line, title, the same title in the other language, facts and an action word. The title is the only link and covers the whole card; the action word and play mark are hidden from screen readers. Paintings are decoration (empty alt); uploaded pictures carry the description staff wrote. `rowOnPhone` turns it into a list row on phones.
+Card with a 16:9 or square picture, type line, title, the same title in the other language, facts and an action word. The title is the only link and covers the whole card; the action word and play mark are hidden from screen readers. Paintings and the built-in songs' thumbnails are decoration (empty alt); uploaded pictures carry the description staff wrote. `rowOnPhone` turns it into a list row on phones.
 
 ### CardRail (`CardRail/`)
 One row of cards that scrolls sideways: a normal scroll area (touch, trackpad, keyboard) with two arrow buttons that appear only when there is more to see. Arrows at either end stay focusable with `aria-disabled`.

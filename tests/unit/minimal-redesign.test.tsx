@@ -3,7 +3,8 @@ import axe from "axe-core";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CardRail, ColorBand, Cutout, MediaCard, PageMotion, TrackList } from "@/design-system/components";
+import { channelSongs } from "@/content/channel-content";
+import { CardPicture, CardRail, ColorBand, Cutout, MediaCard, PageMotion, TrackList } from "@/design-system/components";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/en" }));
 
@@ -34,6 +35,23 @@ describe("MediaCard", () => {
     expect(screen.queryByRole("link")).toBeNull();
     expect(screen.getByRole("img", { name: "A test picture" })).toHaveAttribute("src", "/content-image/abc/480");
     expect(container.querySelector("img")).toHaveAttribute("loading", "lazy");
+  });
+});
+
+describe("Song thumbnails", () => {
+  const files = (el: HTMLElement) => el.querySelector("img")!.getAttribute("srcset")!.split(", ").map((x) => x.split(" ")[0]!);
+  it("every built-in song has its own square picture for cards and 16:9 picture for its page", () => {
+    const songs = channelSongs("en");
+    expect(new Set(songs.map((s) => JSON.stringify(s.picture))).size).toBe(songs.length);
+    for (const s of songs) for (const shape of ["square", "wide"] as const) {
+      const { container, unmount } = render(<CardPicture picture={s.picture} shape={shape} sizes="100vw" />);
+      expect(container.querySelector("img")).toHaveAttribute("alt", "");
+      for (const src of files(container)) {
+        expect(src).toMatch(new RegExp(`^/images/site/song-[a-z-]+-${shape}_\\d+\\.webp$`));
+        expect(publicFile(src), src).toBe(true);
+      }
+      unmount();
+    }
   });
 });
 
