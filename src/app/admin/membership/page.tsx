@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, ButtonLink, DataTable, SelectField, StatusBadge } from "@/design-system/components";
+import { Button, ButtonLink, DataTable, ListboxField, StatusBadge } from "@/design-system/components";
 import { Surface, Text } from "@/design-system/primitives";
 import { MEMBERSHIP_STATUSES, type MembershipStatus } from "@/server/db/schema";
 import { listApplications } from "@/server/membership/service";
@@ -34,7 +34,7 @@ export default async function MembershipInbox({ searchParams }: { searchParams: 
       />
       <ResultNotice done={one(sp.done)} error={one(sp.error)} />
       <form className={styles.filters} method="get" aria-label="Filter membership applications">
-        <SelectField id="status" name="status" label="Status" options={[{ value: "", label: "All" }, ...MEMBERSHIP_STATUSES.map((s) => ({ value: s, label: MEMBERSHIP_STATUS_LABEL[s] }))]} defaultValue={status} />
+        <ListboxField id="status" name="status" label="Status" options={[{ value: "", label: "All" }, ...MEMBERSHIP_STATUSES.map((s) => ({ value: s, label: MEMBERSHIP_STATUS_LABEL[s] }))]} defaultValue={status} />
         <span />
         <Button type="submit" variant="secondary">Apply</Button>
       </form>

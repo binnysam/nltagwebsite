@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { ButtonLink, ConfirmButton, Button } from "@/design-system/components";
+import { ButtonLink, ConfirmButton, Button, Notice, TextField } from "@/design-system/components";
 import { Heading, Surface, Text } from "@/design-system/primitives";
 import { can } from "@/server/policy/permissions";
 import { moduleBySegment } from "@/server/cms/registry";
@@ -7,8 +7,9 @@ import { canPerform, publishBlocker } from "@/server/cms/rules";
 import { CmsError, getItemForEdit } from "@/server/cms/service";
 import { testimonyPermissionAction, workflowAction } from "../../actions";
 import { requireStaffPage } from "../../_lib/staff";
-import { formModule, mediaChoices, toFormValues } from "../../_lib/form-values";
+import { formModule, mediaChoices, toFormValues, usesPictures } from "../../_lib/form-values";
 import { AdminShell } from "../../_components/AdminShell";
+import { ArticleEditor } from "../../_components/ArticleEditor.client";
 import { ContentForm } from "../../_components/ContentForm.client";
 import { PageHead, ResultNotice, StatusTag, when, one } from "../../_components/parts";
 import styles from "../../admin.module.css";
@@ -35,7 +36,7 @@ export default async function EditItemPage({ params, searchParams }: { params: P
   const canEdit = allowed("edit");
   const isPublisher = can(p, "content.publish");
   const blocker = item.status !== "PUBLISHED" && isPublisher ? publishBlocker(state) : null;
-  const media = mod.type === "SERMON" || mod.type === "MINISTRY" ? await mediaChoices(ctx) : [];
+  const media = usesPictures(mod.type) ? await mediaChoices(ctx) : [];
   const title = item.translations.en.title || item.translations.ta.title || `Untitled ${mod.singular}`;
   const readOnlyReason = item.deletedAt
     ? "This item is deleted. Restore it to edit."
@@ -47,6 +48,62 @@ export default async function EditItemPage({ params, searchParams }: { params: P
       <input type="hidden" name="type" value={item.type} />
     </>
   );
+
+  const moveBack = (
+    <>
+      {allowed("return_to_draft") ? (
+        <form action={workflowAction} className={styles.sendBack}>{hidden}
+          {item.status === "IN_REVIEW" ? <TextField multiline id="review-note" name="note" label="Note for the writer" requirementText="Optional" hint="What should change. Only staff see it." maxLength={500} rows={2} /> : null}
+          <Button type="submit" variant="secondary" name="action" value="return_to_draft">{item.status === "IN_REVIEW" ? "Send back" : "Return to draft"}</Button>
+        </form>
+      ) : null}
+    </>
+  );
+  const takeDown = (
+    <>
+      {allowed("unpublish") ? (
+        <form action={workflowAction}>{hidden}
+          <ConfirmButton label="Unpublish" title={`Unpublish this ${mod.singular}?`} message={<p>It is removed from the website straight away and becomes a draft. You can publish it again later.</p>} confirmLabel="Unpublish" name="action" value="unpublish" />
+        </form>
+      ) : null}
+      {allowed("archive") ? (
+        <form action={workflowAction}>{hidden}
+          <ConfirmButton label="Archive" title={`Archive this ${mod.singular}?`} message={<p>It is taken off the website and kept for the record. You can return it to draft later.</p>} confirmLabel="Archive" name="action" value="archive" />
+        </form>
+      ) : null}
+      {allowed("delete") ? (
+        <form action={workflowAction}>{hidden}
+          <ConfirmButton label="Delete" title={`Delete this ${mod.singular}?`} message={<p>It disappears from the website and from the lists. A Church Admin can restore it from the Deleted filter.</p>} confirmLabel={`Delete ${mod.singular}`} name="action" value="delete" />
+        </form>
+      ) : null}
+      {allowed("restore") ? (
+        <form action={workflowAction}>{hidden}<Button type="submit" name="action" value="restore">Restore as draft</Button></form>
+      ) : null}
+    </>
+  );
+  const noteNotice = item.reviewNote ? <Notice tone="warning" title="Sent back with a note"><p className={styles.preserve}>{item.reviewNote}</p></Notice> : null;
+
+  if (item.type === "ARTICLE") {
+    return (
+      <AdminShell ctx={ctx}>
+        <h1 className="ds-visually-hidden">{title}</h1>
+        <ArticleEditor
+          key={item.version} id={item.id} version={item.version} values={toFormValues(item)} status={<StatusTag item={item} />} published={item.status === "PUBLISHED"}
+          canSubmit={allowed("submit")} canPublish={allowed("publish")} readOnly={!canEdit} readOnlyReason={canEdit ? undefined : readOnlyReason} pictures={media}
+          notice={<><ResultNotice done={one(sp.done)} error={one(sp.error)} />{noteNotice}</>}
+        />
+        {allowed("return_to_draft") || allowed("unpublish") || allowed("archive") || allowed("delete") || allowed("restore") ? (
+          <section className={styles.section} aria-labelledby="more-h">
+            <Surface className={styles.card}>
+              <Heading level={2} styleAs="h3" id="more-h">More actions</Heading>
+              <Text variant="small" tone="secondary">Last changed {when(item.updatedAt)}{item.firstPublishedAt ? ` · First published ${when(item.firstPublishedAt)}` : ""}</Text>
+              <div className={styles.workflow}>{moveBack}{takeDown}</div>
+            </Surface>
+          </section>
+        ) : null}
+      </AdminShell>
+    );
+  }
 
   return (
     <AdminShell ctx={ctx}>
@@ -65,6 +122,7 @@ export default async function EditItemPage({ params, searchParams }: { params: P
           {item.publishAt ? <span className={styles.meta}>Publish from {when(item.publishAt)}</span> : null}
           {item.expiresAt ? <span className={styles.meta}>Expires {when(item.expiresAt)}</span> : null}
         </div>
+        {noteNotice}
         {blocker ? <Text variant="small">{blocker}</Text> : null}
         <div className={styles.workflow}>
           {allowed("submit") ? (
@@ -73,27 +131,8 @@ export default async function EditItemPage({ params, searchParams }: { params: P
           {allowed("publish") ? (
             <form action={workflowAction}>{hidden}<Button type="submit" name="action" value="publish">{item.publishAt && item.publishAt > new Date() ? "Schedule" : "Publish"}</Button></form>
           ) : null}
-          {allowed("return_to_draft") ? (
-            <form action={workflowAction}>{hidden}<Button type="submit" variant="secondary" name="action" value="return_to_draft">Return to draft</Button></form>
-          ) : null}
-          {allowed("unpublish") ? (
-            <form action={workflowAction}>{hidden}
-              <ConfirmButton label="Unpublish" title={`Unpublish this ${mod.singular}?`} message={<p>It is removed from the website straight away and becomes a draft. You can publish it again later.</p>} confirmLabel="Unpublish" name="action" value="unpublish" />
-            </form>
-          ) : null}
-          {allowed("archive") ? (
-            <form action={workflowAction}>{hidden}
-              <ConfirmButton label="Archive" title={`Archive this ${mod.singular}?`} message={<p>It is taken off the website and kept for the record. You can return it to draft later.</p>} confirmLabel="Archive" name="action" value="archive" />
-            </form>
-          ) : null}
-          {allowed("delete") ? (
-            <form action={workflowAction}>{hidden}
-              <ConfirmButton label="Delete" title={`Delete this ${mod.singular}?`} message={<p>It disappears from the website and from the lists. A Church Admin can restore it from the Deleted filter.</p>} confirmLabel={`Delete ${mod.singular}`} name="action" value="delete" />
-            </form>
-          ) : null}
-          {allowed("restore") ? (
-            <form action={workflowAction}>{hidden}<Button type="submit" name="action" value="restore">Restore as draft</Button></form>
-          ) : null}
+          {moveBack}
+          {takeDown}
           {!isPublisher && item.status === "IN_REVIEW" ? <Text variant="small" tone="secondary">Submitted. A Church Admin will review and publish it.</Text> : null}
         </div>
       </Surface>

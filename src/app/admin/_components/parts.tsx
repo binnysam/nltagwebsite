@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Notice, StatusBadge, type BadgeTone } from "@/design-system/components";
-import { Heading, Text } from "@/design-system/primitives";
+import { Heading, Icon, Text } from "@/design-system/primitives";
 import { displayStatus, type VisibilityFields } from "@/server/cms/rules";
 import { formatKuwaitDateTime } from "@/lib/date";
 import { messageFor } from "../_lib/staff";
 import styles from "../admin.module.css";
 
 const TONES: Record<ReturnType<typeof displayStatus>, BadgeTone> = {
-  Draft: "neutral", "In review": "info", Scheduled: "info", Published: "success", Expired: "warning", Archived: "neutral", Deleted: "error",
+  Draft: "neutral", "Needs changes": "warning", "In review": "info", Scheduled: "info", Published: "success", Expired: "warning", Archived: "neutral", Deleted: "error",
 };
 
 /** Status in words with a matching tone ("Scheduled" = published with a future publish time). */
@@ -23,7 +23,7 @@ export function PageHead({ title, lead, back, actions }: { title: string; lead?:
       <div className={styles.pageHeadText}>
         {back ? (
           <Link href={back.href} className={styles.eyebrowLink}>
-            ← {back.label}
+            <Icon name="arrow-left" />{back.label}
           </Link>
         ) : null}
         <Heading level={1} styleAs="h1">{title}</Heading>
@@ -49,6 +49,7 @@ export const when = (d: Date | null | undefined) => (d ? formatKuwaitDateTime(d)
 
 const DONE: Record<string, string> = {
   created: "Created as a draft.",
+  sent_back: "Sent back. The writer sees your note.",
   submit: "Submitted for review. A Church Admin can now publish it.",
   publish: "Published.",
   unpublish: "Unpublished. It is a draft again and no longer on the site.",
@@ -60,6 +61,7 @@ const DONE: Record<string, string> = {
   revoked: "Role removed.",
   status: "Status updated.",
   removed: "Deleted permanently.",
+  "picture-deleted": "The picture was deleted.",
   accepted: "Accepted. A testimony draft was created under Testimonies; it is not published.",
   added: "Added to the gallery as a draft.",
   saved: "Saved.",

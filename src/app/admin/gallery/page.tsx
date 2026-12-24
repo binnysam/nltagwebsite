@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Button, ConfirmButton, SelectField, StatusBadge, TextField } from "@/design-system/components";
+import { Button, ConfirmButton, ListboxField, StatusBadge, TextField } from "@/design-system/components";
 import { Heading, Surface, Text } from "@/design-system/primitives";
 import { PHOTO_PERMISSIONS } from "@/server/db/schema";
 import { publicFormsEnabled } from "@/server/forms/service";
@@ -38,7 +38,7 @@ export default async function GalleryAdmin({ searchParams }: { searchParams: Pro
         ) : (
           <Surface>
             <form action={galleryAddAction} className={styles.filters}>
-              <SelectField id="mediaAssetId" name="mediaAssetId" label="Image" options={library.map((m) => ({ value: m.id, label: m.altEn || m.id.slice(0, 8) }))} />
+              <ListboxField id="mediaAssetId" name="mediaAssetId" label="Image" search={{ label: "Search the list", none: "No match" }} options={library.map((m) => ({ value: m.id, label: m.altEn || m.id.slice(0, 8) }))} />
               <TextField id="captionEn" name="captionEn" label="Caption (English)" maxLength={300} />
               <TextField id="captionTa" name="captionTa" label="Caption (Tamil)" lang="ta" maxLength={300} />
               <Button type="submit" variant="secondary">Add as draft</Button>
@@ -72,7 +72,7 @@ export default async function GalleryAdmin({ searchParams }: { searchParams: Pro
                     <>
                       <form action={galleryPermissionAction} className={styles.card}>
                         <input type="hidden" name="id" value={p.id} />
-                        <SelectField id={`perm-${p.id}`} name="permission" label="Photo permission" options={PHOTO_PERMISSIONS.map((v) => ({ value: v, label: PHOTO_PERMISSION_LABEL[v] }))} defaultValue={p.permission} />
+                        <ListboxField id={`perm-${p.id}`} name="permission" label="Photo permission" options={PHOTO_PERMISSIONS.map((v) => ({ value: v, label: PHOTO_PERMISSION_LABEL[v] }))} defaultValue={p.permission} />
                         <TextField id={`note-${p.id}`} name="permissionNote" label="Where the permission is documented" hint="For example: consent forms on file. No names." defaultValue={p.permissionNote} maxLength={300} />
                         <Button type="submit" variant="secondary">Record permission</Button>
                       </form>

@@ -8,7 +8,7 @@
 | Master prompt, `LLM-DESIGN-SYSTEMS.md`, `warm-editorial-bento-ui-skill.md` | claude.ai project NLTAGWebsite. Place copies at the repository root when the repo is set up (the master prompt expects them there). |
 
 ## Gate decisions that most affect code
-- Tamil default (`/ta`), English secondary; light mode only.
+- English default (`/en`), Tamil at `/ta`; light mode only. (Owner decision 23 Dec 2026; Gate 0 had Tamil as the default.)
 - Friday-led schedule (see `src/content/schedule.ts`); NECK exactly; venue wording "NECK, Kuwait" (owner, 17 Dec 2026), no street address; Cottage Meeting hosts private.
 - Bible: BSI Tamil O.V. (New Ortho) and NKJV; placeholders until the permission is recorded in the CMS (terms: `docs/content/bible-permissions.md`).
 - Zero added recurring cost; Hostinger storage and MySQL recommended (Phase 4 approval).

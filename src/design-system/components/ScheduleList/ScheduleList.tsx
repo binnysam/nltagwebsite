@@ -9,6 +9,18 @@ export interface ScheduleListProps {
   locale: Locale;
 }
 
+/** "Every Friday, 7:15 – 9:15 AM" as two lines on wide screens: the day, then the time. The text stays whole. */
+function When({ text }: { text: string }) {
+  const at = text.indexOf(", ");
+  if (at < 0) return text;
+  return (
+    <>
+      <span className={styles.day}>{text.slice(0, at)}<span className={styles.comma}>, </span></span>
+      <span className={styles.time}>{text.slice(at + 2)}</span>
+    </>
+  );
+}
+
 /**
  * Worship schedule as an editorial list. Each row: name in the page language with the other
  * language beneath, then when and where. Data comes only from src/content/schedule.ts
@@ -28,7 +40,7 @@ export function ScheduleList({ items, locale }: ScheduleListProps) {
             </span>
             <span className={styles.when}>
               <span className="ds-visually-hidden">{t("schedule.col.when", locale)}: </span>
-              {formatWhen(item, locale)}
+              <When text={formatWhen(item, locale)} />
             </span>
             <span className={styles.where}>
               <span className="ds-visually-hidden">{t("schedule.col.where", locale)}: </span>

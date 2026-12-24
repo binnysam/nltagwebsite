@@ -1,5 +1,6 @@
 // Server-side validation of the public forms. Pure (no I/O): unit-tested directly.
 // Errors are keys of ui-strings ("form.error.*"), so the page shows them in the visitor's language.
+import { isCountry, joinNumber, numberProblem, readNumber } from "@/lib/phone-country";
 import { MAX_LINKS, countLinks } from "./protection-pure";
 
 export type FieldErrors = Record<string, FormErrorKey>;
@@ -10,6 +11,8 @@ export type FormErrorKey =
   | "form.error.email"
   | "form.error.contact"
   | "form.error.phone"
+  | "form.error.phoneIncomplete"
+  | "form.error.phoneTooLong"
   | "form.error.links"
   | "form.error.html"
   | "form.error.consent";
@@ -64,7 +67,16 @@ export function parseContact(f: FormData): Parsed<ContactInput> {
   text(errors, "name", d.name, { required: true, max: 120 });
   if (!d.email) errors.email = "form.errorRequired";
   else if (d.email.length > 254 || !EMAIL.test(d.email)) errors.email = "form.error.email";
-  if (d.phone && !PHONE.test(d.phone)) errors.phone = "form.error.phone";
+  const country = clean(f.get("phoneCountry"));
+  // Only digits, spaces, brackets, hyphens and a leading + may be read as a number.
+  if (d.phone && (isCountry(country) ? !/^\+?[0-9 ()-]+$/.test(d.phone) : !PHONE.test(d.phone))) errors.phone = "form.error.phone";
+  else if (d.phone && isCountry(country)) {
+    // The form sends a country: apply that country's rules and store "+<code> <number>".
+    const read = readNumber(d.phone, country);
+    const problem = numberProblem(read.national, read.country);
+    if (problem) errors.phone = problem === "incomplete" ? "form.error.phoneIncomplete" : problem === "tooLong" ? "form.error.phoneTooLong" : "form.error.phone";
+    else d.phone = joinNumber(read.national, read.country);
+  }
   text(errors, "subject", d.subject, { required: true, max: 200 });
   text(errors, "message", d.message, { required: true, min: 10, max: 5000, links: true });
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data: d };

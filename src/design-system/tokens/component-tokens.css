@@ -110,6 +110,10 @@
      The only animated gradient. Colour comes from the five approved static presets
      (crossfaded) and the four approved hero fields (drifting). Primitives are aliased here
      because components may only read layers 2–3. */
+  --photo-surface: var(--color-text-primary);        /* [ADDITION] panel behind words on picture blocks */
+  --photo-text: var(--color-text-inverse);           /* [ADDITION] */
+  --photo-scrim: color-mix(in srgb, var(--color-text-primary) 72%, transparent); /* [ADDITION] AA for light text over any picture */
+  --photo-lead-measure: 80ch;                         /* [ADDITION] wide lead over the picture hero */
   --home-hero-surface: var(--hero-base);
   --home-hero-field-1: var(--hero-field-1);
   --home-hero-field-2: var(--hero-field-2);
@@ -118,6 +122,56 @@
   --home-hero-radius: var(--radius-xl);
   --motion-hero-preset-cycle: calc(var(--motion-hero-cycle) * 2.5); /* [ADDITION] 120s: five presets, 24s each (≈7s crossfade) */
   --home-hero-field-opacity: 0.35;                 /* [ADDITION] fields add movement; the preset stays readable */
+
+  /* ── Minimal redesign (owner approval 24 Dec 2026) ──
+     Every value in this block is an [ADDITION], listed in docs/design-system/tokens/token-reference.md.
+     Flat colour bands, painted cut-outs and quiet white pages. No gradient. */
+  --band-surface: var(--color-text-secondary);                 /* taupe band */
+  --band-surface-strong: var(--color-text-strong-secondary);   /* header, footer, sermons band */
+  --band-text: var(--color-text-inverse);
+  --band-text-soft: color-mix(in srgb, var(--color-text-inverse) 82%, transparent); /* ≥4.5:1 on both bands */
+  --band-line: color-mix(in srgb, var(--color-text-inverse) 20%, transparent);
+  --band-glass: color-mix(in srgb, var(--color-text-inverse) 14%, transparent);
+  --band-glass-edge: color-mix(in srgb, var(--color-text-inverse) 28%, transparent);
+  --band-focus-ring: var(--focus-ring-width) solid var(--color-text-inverse);
+  --z-band-words: 1;                                           /* inside one band only: words, then figure, then cards */
+  --z-band-figure: 2;
+  --z-band-cards: 3;
+  --order: 0;                                                  /* place in a group for the staggered reveal; set inline by order() */
+  --button-height-large: 48px;
+  --button-padding-inline-large: var(--space-5);
+  --button-font-size-large: 15px;
+  --site-header-height: 68px;
+  --site-gutter: clamp(1rem, 4.17vw, 2rem);                    /* 16 → 32px */
+  --site-gap: clamp(5rem, 4.2rem + 4.76vw, 8.5rem);            /* between sections: 80 / 104 / 136px */
+  --site-band-padding: clamp(2.75rem, 2rem + 3.2vw, 4.5rem);   /* above a page title */
+  --site-measure-narrow: 560px;
+  --site-measure-lead: 660px;
+  --site-measure-text: 760px;                                  /* reading column on detail pages */
+  --site-measure-title: 900px;
+  --site-measure-media: 1000px;                                /* main picture or video on detail pages */
+  --site-form-width: 660px;
+  --site-title-tracking-en: -0.02em;
+  --font-size-verse: clamp(1.5rem, 1.2rem + 1.3vw, 2.375rem);
+  --font-size-verse-ta: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  /* Painted cut-outs: height, and how far they step over the edge of their band. */
+  --cutout-hero: 440px;         --cutout-hero-over: 92px;
+  --cutout-page: 360px;         --cutout-page-over: 64px;
+  --cutout-portrait: 300px;
+  --cutout-tall: 400px;         --cutout-tall-over: 64px;
+  --cutout-success: 230px;
+  --opening-band-height: 750px;
+  --opening-band-height-ta: 890px;
+  --page-band-height: 420px;
+  --sermon-band-height: 0px;                                   /* home: Sister Chellachy's band; phones follow the content */
+  --card-picture-wide: 16 / 9;
+  --card-width-rail: min(384px, 82vw);
+  --play-size: 44px;
+  --play-size-large: 72px;
+  --track-row-height: 80px;
+  /* Opening and scroll movement (docs/design-system/motion/motion.md, "Parallax and reveals"). */
+  --motion-reveal-distance-large: 24px;
+  --motion-opening-delay: 240ms;
 
   /* ── Gradient layer ── */
   --grain-tile-size: 220px;                        /* matches the 220×220 pre-rendered tile in --texture-grain */
@@ -130,3 +184,34 @@
   }
 }
 
+/* Minimal redesign: tablet and desktop steps of the [ADDITION] sizes above. */
+@media (min-width: 768px) {
+  :root {
+    --site-header-height: 76px;
+    --cutout-hero: 500px;       --cutout-hero-over: 104px;
+    --cutout-page: 460px;
+    --cutout-portrait: 420px;
+    --cutout-tall: 600px;
+    --cutout-success: 300px;
+    --sermon-band-height: 540px;
+    --opening-band-height: 760px;
+    --opening-band-height-ta: 820px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --site-header-height: 84px;
+    --cutout-hero: 584px;       --cutout-hero-over: 125px;
+    --cutout-page: 620px;       --cutout-page-over: 90px;
+    --cutout-portrait: 520px;
+    --cutout-tall: 796px;       --cutout-tall-over: 80px;
+    --cutout-success: 360px;
+    --sermon-band-height: 660px;
+    --opening-band-height: 800px;
+    --opening-band-height-ta: 860px;
+    --page-band-height: 580px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-reveal-distance-large: 0px; --motion-opening-delay: 0ms; }
+}

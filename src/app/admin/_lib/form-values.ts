@@ -2,6 +2,7 @@ import { utcToKuwaitLocal } from "@/lib/date";
 import type { ModuleDef } from "@/server/cms/registry";
 import type { EditableItem, Ctx } from "@/server/cms/service";
 import { listMedia } from "@/server/cms/service";
+import type { LibraryPicture } from "../_components/pictures.client";
 import type { FormModule, FormValues } from "../_components/ContentForm.client";
 
 const empty = { title: "", summary: "", bodyMd: "", seoTitle: "", seoDescription: "", state: "DRAFT" as const };
@@ -27,7 +28,18 @@ export function toFormValues(item: EditableItem): FormValues {
 
 export const formModule = (m: ModuleDef): FormModule => ({ type: m.type, singular: m.singular, slugAllowed: m.slugAllowed, slugRequired: m.slugRequired, supports: m.supports });
 
+const KIND: Record<string, string> = { "image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WebP" };
+
+/** A library picture as the staff screens show it. */
+export const toPicture = (r: Awaited<ReturnType<typeof listMedia>>[number]): LibraryPicture => ({
+  id: r.id, label: r.altEn || r.altTa || `Picture ${r.id.slice(0, 8)}`, altEn: r.altEn, altTa: r.altTa,
+  about: `${KIND[r.mimeType] ?? "Picture"} · ${Math.max(1, Math.round(r.byteSize / 1024))} KB`,
+});
+
+/** Types whose form offers a picture from the library. */
+export const usesPictures = (type: ModuleDef["type"]) => type === "SERMON" || type === "MINISTRY" || type === "SONG" || type === "ARTICLE";
+
 export async function mediaChoices(ctx: Ctx) {
   const rows = await listMedia(ctx);
-  return rows.map((r) => ({ id: r.id, label: r.altEn || r.altTa || `Image ${r.id.slice(0, 8)}` }));
+  return rows.map(toPicture);
 }

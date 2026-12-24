@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Notice } from "@/design-system/components";
-import { Container, Section } from "@/design-system/primitives";
+import { Container } from "@/design-system/primitives";
 import { t, type Locale } from "@/content/ui-strings";
 import { issueFormToken } from "@/server/forms/protection";
 import { formsOpenTo } from "@/server/forms/mode";
@@ -10,10 +10,11 @@ import { formAvailable } from "@/server/forms/service";
 import { formsViewer } from "@/server/forms/viewer";
 import { testimonyAction } from "../../form-actions";
 import { PublicShell } from "../../_components/PublicShell";
-import { PageHead } from "../../_components/sections";
-import { PublicForm } from "../../_components/forms/PublicForm.client";
+import { Block, PageBand } from "../../_components/bands";
+import { EnhancedForm } from "../../_components/forms/EnhancedForm.client";
 import { formErrorText, formLabels } from "../../_components/forms/copy";
-import { href, pageMetadata } from "../../_components/site";
+import { href, pageMetadata, routeLabel } from "../../_components/site";
+import styles from "../../_components/forms/form-page.module.css";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -35,17 +36,18 @@ export default async function ShareTestimonyPage({ params }: Props) {
   const available = formAvailable("testimony", viewer);
   return (
     <PublicShell locale={locale} route="testimonies" currentPath={href(locale, "testimonies")}>
-      <PageHead title={t("testimonyForm.title", locale)} lead={t("testimonyForm.lead", locale)} />
-      <Container>
-        <Section aria-label={t("testimonyForm.title", locale)}>
+      <PageBand title={t("testimonyForm.title", locale)} lead={t("testimonyForm.lead", locale)} />
+      <Block tight label={t("testimonyForm.title", locale)}>
+        <Container className={styles.column}>
           {available ? (
-            <PublicForm
+            <EnhancedForm
               id="testimony"
               locale={locale}
               action={testimonyAction}
               initialToken={issueFormToken("testimony")}
               labels={formLabels(locale, "testimonyForm.submit", "testimonyForm.received")}
               errorText={formErrorText(locale)}
+              next={{ href: href(locale, "testimonies"), label: routeLabel(locale, "testimonies") }}
               fields={[
                 { kind: "text", name: "title", label: t("testimonyForm.field.title", locale), required: true, maxLength: 200 },
                 { kind: "textarea", name: "body", label: t("testimonyForm.field.body", locale), required: true, maxLength: 5000, rows: 10 },
@@ -66,8 +68,8 @@ export default async function ShareTestimonyPage({ params }: Props) {
           ) : (
             <Notice tone="info" title={t("form.unavailable", locale)} />
           )}
-        </Section>
-      </Container>
+        </Container>
+      </Block>
     </PublicShell>
   );
 }

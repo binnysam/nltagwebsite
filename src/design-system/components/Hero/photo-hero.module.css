@@ -1,0 +1,48 @@
+/* Picture hero. All words stay on --photo-surface or --photo-scrim, never on the bare picture. */
+
+.hero {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--home-hero-radius);
+  background: var(--photo-surface);
+  color: var(--photo-text);
+}
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center bottom;
+}
+.copy { padding: var(--space-7) var(--space-5); }
+.copy > * { width: 100%; }
+.copy :is(h1, p, span[lang]) { color: var(--photo-text); }
+.copy :focus-visible { outline-color: var(--photo-text); }
+
+@media (min-width: 1200px) {
+  .picture, .copy { grid-area: 1 / 1; }
+  /* extra dark sky above the picture keeps the words clear of the entrance */
+  .picture {
+    align-self: end;
+    margin-top: var(--space-10);
+    mask-image: linear-gradient(to bottom, transparent, black var(--space-10)); /* no seam at the top edge */
+  }
+  /* one centred column across the sky: the fewer lines, the more of the entrance stays clear */
+  .copy > div { align-items: center; max-width: none; margin-inline: auto; }
+  .copy h1 { max-width: none; }
+  .copy p { max-width: var(--photo-lead-measure); }
+  .copy {
+    position: relative;
+    align-self: start;
+    padding: var(--space-6) var(--space-8) var(--space-8);
+    text-align: center;
+    /* solid behind every line, fading out below them */
+    background: linear-gradient(to bottom, var(--photo-scrim) calc(100% - var(--space-8)), transparent);
+  }
+}
+
+@media (forced-colors: active) {
+  .hero { background: Canvas; color: CanvasText; }
+  .copy { background: Canvas; }
+}

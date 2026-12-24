@@ -11,8 +11,11 @@ import {
   CmsError, createItem, dashboard, getItemForEdit, getMediaForStaff, grantRoleByEmail, listAudit, listItems, listStaff,
   recordTestimonyPermission, scheduleVerse, setTranslationPermission, transition, updateItem, uploadMedia,
 } from "@/server/cms/service";
+import { importVerses, publishDraftVerses } from "@/server/cms/verse-import";
+import { DEFAULT_VERSE_PICTURE, readVersePicture, resetVersePicture, setVersePicture, versePictureUrl } from "@/server/cms/verse-picture";
 import {
   getDailyVerse, getPublishedPage, listPublished, listPublishedMinistries, listPublishedTestimonies, listUpcomingSpecialMeetings, queryPublishedRows,
+  isPublicPicture, listPublishedArticles, listPublishedSongs,
 } from "@/server/cms/public";
 import { seed, SEED_PASSWORD, SEED_USERS } from "../../scripts/db/seed";
 import { clearRateLimits, headersWith, signIn } from "./helpers";
@@ -49,6 +52,13 @@ beforeEach(clearRateLimits);
 afterAll(closeDb);
 
 describe("migration 0001 (MariaDB)", () => {
+  it("0006 adds songs, articles and the review note", async () => {
+    const [rows] = (await getDb().execute(sql`SELECT table_name AS t, table_collation AS c FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('song_detail', 'article_detail')`)) as unknown as [{ t: string; c: string }[]];
+    expect(rows.map((r) => [r.t, r.c]).sort()).toEqual([["article_detail", "utf8mb4_uca1400_ai_ci"], ["song_detail", "utf8mb4_uca1400_ai_ci"]]);
+    const [note] = (await getDb().execute(sql`SELECT is_nullable AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'content_item' AND column_name = 'review_note'`)) as unknown as [{ n: string }[]];
+    expect(note.map((r) => r.n)).toEqual(["YES"]);
+  });
+
   it("creates the CMS tables with the Tamil collation and leaves identity tables untouched", async () => {
     const [rows] = (await getDb().execute(sql`SELECT table_name AS t, table_collation AS c FROM information_schema.tables WHERE table_schema = DATABASE()`)) as unknown as [{ t: string; c: string }[]];
     const tables = Object.fromEntries(rows.map((r) => [r.t, r.c]));
@@ -258,6 +268,32 @@ describe("audit logging", () => {
   });
 });
 
+describe("homepage verse picture", () => {
+  it("Church Admin replaces it with a re-encoded WebP and can restore the default", async () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "nltag-picture-it-"));
+    vi.stubEnv("NLTAG_MEDIA_DIR", root);
+    try {
+      const sharp = (await import("sharp")).default;
+      const jpeg = new Uint8Array(await sharp({ create: { width: 2000, height: 1125, channels: 3, background: "#806050" } }).jpeg().toBuffer());
+      expect(await versePictureUrl()).toBe(DEFAULT_VERSE_PICTURE);
+      await expect(setVersePicture(ctx(EDITOR), jpeg)).rejects.toMatchObject({ status: 403 });
+      await expect(setVersePicture(ctx(ADMIN), new TextEncoder().encode("<svg/>"))).rejects.toMatchObject({ code: "INVALID" });
+      await expect(setVersePicture(ctx(ADMIN), new Uint8Array(2 * 1024 * 1024 + 1).fill(0xff))).rejects.toMatchObject({ code: "INVALID" });
+      await setVersePicture(ctx(ADMIN), jpeg);
+      expect(await versePictureUrl()).toMatch(/^\/verse-picture\?v=/);
+      const meta = await sharp((await readVersePicture())!).metadata();
+      expect([meta.format, meta.width]).toEqual(["webp", 1600]);
+      await expect(resetVersePicture(ctx(EDITOR))).rejects.toMatchObject({ status: 403 });
+      await resetVersePicture(ctx(ADMIN));
+      expect(await versePictureUrl()).toBe(DEFAULT_VERSE_PICTURE);
+      expect(await readVersePicture()).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("media", () => {
   const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
   it("accepts real images only and serves them to staff", async () => {
@@ -298,6 +334,50 @@ describe("media", () => {
   });
 });
 
+describe("songs and articles (Dec 2026)", () => {
+  const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+
+  it("a song keeps its details and is public only once published", async () => {
+    const { id } = await createItem(ctx(EDITOR), "SONG", input("SONG", {
+      "en.title": "[Test song]", "ta.title": "[சோதனைப் பாடல்]", "detail.singerEn": "[Singer]", "detail.language": "TA", "detail.length": "4:46", "detail.sharedOn": "2026-12-01", "detail.videoUrl": "https://www.youtube.com/watch?v=abcdefghijk",
+    }));
+    const find = async (locale: "ta" | "en") => (await listPublishedSongs(locale)).find((x) => x.id === id);
+    expect(await find("en")).toBeUndefined();
+    await transition(ctx(ADMIN), id, "publish");
+    expect(await find("en")).toMatchObject({ title: "[Test song]", otherTitle: "[சோதனைப் பாடல்]", singer: "[Singer]", length: "4:46", sharedOn: "2026-12-01", language: "TA" });
+    expect((await find("ta"))?.title).toBe("[சோதனைப் பாடல்]");
+    await transition(ctx(ADMIN), id, "unpublish");
+    expect(await find("en")).toBeUndefined();
+  });
+
+  it("an article can be sent back with a note; the note leaves with the next step", async () => {
+    const { id } = await createItem(ctx(EDITOR), "ARTICLE", input("ARTICLE", { "en.title": "[Test article]", "detail.writer": "[Writer]" }));
+    await transition(ctx(EDITOR), id, "submit");
+    await expect(transition(ctx(EDITOR), id, "return_to_draft", "x")).rejects.toMatchObject({ status: 403 });
+    expect((await dashboard(ctx(ADMIN))).attention.map((r) => r.id)).toContain(id);
+    expect(await transition(ctx(ADMIN), id, "return_to_draft", "Please add the Tamil text.")).toBe("DRAFT");
+    expect((await getItemForEdit(ctx(EDITOR), id)).reviewNote).toBe("Please add the Tamil text.");
+    expect((await listItems(ctx(EDITOR), "ARTICLE")).find((r) => r.id === id)?.reviewNote).toBe("Please add the Tamil text.");
+    await transition(ctx(EDITOR), id, "submit");
+    expect((await getItemForEdit(ctx(EDITOR), id)).reviewNote).toBeNull();
+  });
+
+  it("a picture is public only while something published shows it, as a cover or in the text", async () => {
+    const cover = await uploadMedia(ctx(EDITOR), { bytes: png }, { ta: "", en: "[Cover]" });
+    const inside = await uploadMedia(ctx(EDITOR), { bytes: png }, { ta: "", en: "[Inside]" });
+    const { id } = await createItem(ctx(EDITOR), "ARTICLE", input("ARTICLE", {
+      "en.title": "[Picture article]", "en.bodyMd": `Text\n\n![Inside](/content-image/${inside.id}/960)`, "detail.coverAssetId": cover.id, "detail.coverAltEn": "[Cover words]",
+    }));
+    const open = async () => [await isPublicPicture(cover.id), await isPublicPicture(inside.id)];
+    expect(await open()).toEqual([false, false]);
+    await transition(ctx(ADMIN), id, "publish");
+    expect(await open()).toEqual([true, true]);
+    expect((await listPublishedArticles("en")).find((a) => a.id === id)?.picture).toEqual({ kind: "upload", assetId: cover.id, alt: "[Cover words]" });
+    await transition(ctx(ADMIN), id, "unpublish");
+    expect(await open()).toEqual([false, false]);
+  });
+});
+
 describe("dashboard", () => {
   it("counts content by status and shows admin activity to admins", async () => {
     const d = await dashboard(ctx(ADMIN));
@@ -309,5 +389,37 @@ describe("dashboard", () => {
     expect(JSON.stringify(d)).not.toMatch(/@nltag\.test/);
     const [u] = await getDb().select({ n: sql<number>`COUNT(*)` }).from(user);
     expect(Number(u!.n)).toBeGreaterThan(0);
+  });
+});
+
+describe("verse worksheet import", () => {
+  const row = (n: number, ref: string) => `| ${n} | ${ref} | [ta] ${ref} | [சோதனை உரை ${n}] | [test text ${n}] | test |`;
+  const sheet = ["| # | English | Tamil | Tamil text | English text | Source |", "|---|---|---|---|---|---|", row(1, "[Import 1:1]"), row(2, "[Import 1:2]"), "| 3 | [Import 1:3] |  |  |  |  |"].join("\n");
+  const imported = async () => (await listItems(ctx(EDITOR), "VERSE", { q: "[Import" })).sort((a, b) => a.titleEn.localeCompare(b.titleEn));
+
+  it("adds filled rows as drafts, once", async () => {
+    expect(await importVerses(ctx(EDITOR), sheet)).toEqual({ created: 2, skipped: 0 });
+    expect(await importVerses(ctx(EDITOR), sheet)).toEqual({ created: 0, skipped: 2 });
+    const rows = await imported();
+    expect(rows.map((r) => r.status)).toEqual(["DRAFT", "DRAFT"]);
+    const item = await getItemForEdit(ctx(EDITOR), rows[0]!.id);
+    expect(item.detail).toMatchObject({ referenceEn: "[Import 1:1]", referenceTa: "[ta] [Import 1:1]", textTa: "[சோதனை உரை 1]", textEn: "[test text 1]" });
+  });
+
+  it("lets only a Church Admin publish all drafts, leaving other states alone", async () => {
+    const [first, second] = await imported();
+    await transition(ctx(EDITOR), second!.id, "submit");
+    await expect(publishDraftVerses(ctx(EDITOR))).rejects.toThrow(AuthzError);
+    expect(await publishDraftVerses(ctx(ADMIN))).toBeGreaterThanOrEqual(1);
+    const rows = await imported();
+    expect(rows.map((r) => [r.id, r.status])).toEqual([[first!.id, "PUBLISHED"], [second!.id, "IN_REVIEW"]]);
+    expect(await publishDraftVerses(ctx(ADMIN))).toBe(0);
+  });
+
+  it("writes nothing when a row is wrong, and refuses a member", async () => {
+    const bad = [row(1, "[Import 2:1]"), "| 2 | [Import 2:2] | [ta] | text | split | [test text] | test |"].join("\n");
+    await expect(importVerses(ctx(EDITOR), bad)).rejects.toThrow(/row 2/);
+    await expect(importVerses(ctx(MEMBER), row(1, "[Import 3:1]"))).rejects.toThrow(AuthzError);
+    expect((await imported()).map((r) => r.titleEn)).toEqual(["[Import 1:1]", "[Import 1:2]"]);
   });
 });

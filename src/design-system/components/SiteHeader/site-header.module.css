@@ -1,11 +1,13 @@
-/* Header (§6): AG micro mark left (the home link; named "NLTAG — New Life Tamil AG Church"), Tamil-first links with 44px
-   hit areas, language switch, one ink pill CTA. White surface, shadow-1 once the page scrolls. */
+/* Header (minimal redesign, 24 Dec 2026): flat dark bar, white AG mark (the home link) and church
+   name, links with 44px hit areas, glass language switch. Below 1280px a round button opens a
+   full-screen menu with large links. Shadow-1 once the page scrolls. */
 
 .header {
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  background: var(--color-surface-card);
+  background: var(--band-surface-strong);
+  color: var(--band-text);
   transition: box-shadow var(--motion-duration-standard) var(--motion-ease-standard);
 }
 .header[data-stuck="true"] { box-shadow: var(--shadow-1); }
@@ -15,73 +17,123 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  min-height: var(--header-height);
+  height: var(--site-header-height);
+  padding-inline: var(--site-gutter);
 }
 
 .wordmark {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-3);
   min-height: var(--control-height);
   min-width: var(--control-height);
-  color: var(--color-text-primary);
+  color: inherit;
   text-decoration: none;
 }
 
-/* Church-approved AG micro mark (public/brand), shown as supplied; height from the spacing scale. */
-.mark { display: block; height: var(--space-6); width: auto; }
+/* Church-approved AG micro mark (public/brand): the supplied file, turned white for the dark bar. */
+.mark { display: block; height: var(--space-6); width: auto; filter: brightness(0) invert(1); }
+.name {
+  display: none;
+  font-family: var(--font-stack-en-body);
+  font-size: var(--button-font-size-large);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-control);
+  white-space: nowrap;
+}
+.name:lang(ta) { font-family: var(--font-stack-ta-body); font-size: var(--text-small); }
 
 .nav { display: none; }
 .navList { display: flex; align-items: center; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
 .navLink {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: var(--control-height);
   padding-inline: var(--space-3);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-small);
+  font-size: var(--button-font-size-large);
   font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
+  color: inherit;
   text-decoration: none;
   white-space: nowrap;
-  transition: color var(--motion-duration-fast) var(--motion-ease-standard),
-    background-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
-.navLink:hover { color: var(--color-text-primary); background: var(--color-surface-subtle); }
-.navLink[aria-current="page"] { color: var(--color-text-primary); }
+/* One underline for hover and the current page */
+.navLink::before {
+  content: "";
+  position: absolute;
+  inset-inline: var(--space-3);
+  bottom: var(--space-1);
+  height: var(--border-width-strong);
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.navLink:hover::before, .navLink[aria-current="page"]::before { opacity: 1; }
 
 .end { display: flex; align-items: center; gap: var(--space-2); }
-.cta { display: none; white-space: nowrap; }
 .menuButton { display: inline-flex; }
 
-/* Mobile disclosure panel */
+/* Full-screen menu */
 .panel {
-  border-top: var(--border-width-hairline) solid var(--color-border-subtle);
-  background: var(--color-surface-card);
-  box-shadow: var(--shadow-1);
-  padding-block: var(--space-3) var(--space-5);
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--site-header-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--site-gutter) var(--space-6);
+  background: var(--band-surface-strong);
 }
-.panelList { display: flex; flex-direction: column; list-style: none; margin: 0 0 var(--space-4); padding: 0; }
+.panel[hidden] { display: none; }
+.panelList { list-style: none; margin: 0; padding: 0; }
 .panelLink {
   display: flex;
   align-items: center;
-  min-height: var(--control-height-input);
-  border-bottom: var(--border-width-hairline) solid var(--color-border-subtle);
-  font-size: var(--text-body-l);
-  color: var(--color-text-primary);
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: var(--border-width-hairline) solid var(--band-line);
+  font-family: var(--font-stack-en-display);
+  font-size: var(--text-h1);
+  font-weight: var(--font-weight-display-en);
+  line-height: var(--leading-h1-en);
+  letter-spacing: var(--site-title-tracking-en);
+  color: inherit;
   text-decoration: none;
 }
-.panelLink[aria-current="page"] { font-weight: var(--font-weight-medium); }
+.panelLink:lang(ta) {
+  font-family: var(--font-stack-ta-display);
+  font-size: var(--text-h2);
+  font-weight: var(--font-weight-display-ta-small);
+  line-height: var(--leading-h2-ta);
+  letter-spacing: var(--tracking-ta);
+}
+.panelLink[aria-current="page"] > span { text-decoration: underline; text-decoration-thickness: var(--border-width-hairline); text-underline-offset: var(--space-2); }
+
+.moreList { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); list-style: none; margin: var(--space-3) 0 var(--space-5); padding: 0; }
+.moreLink { display: inline-flex; align-items: center; min-height: var(--control-height); font-size: var(--text-small); font-weight: var(--font-weight-medium); color: inherit; text-decoration: none; }
+.moreLink:hover, .moreLink[aria-current="page"] { text-decoration: underline; text-underline-offset: var(--space-1); }
+
+.panelFoot { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-4); margin-top: auto; }
+.fact { display: flex; flex-direction: column; margin: 0; }
+.factLabel { font-size: var(--text-small); color: var(--band-text-soft); }
+.factValue { font-size: var(--text-body-l); font-variant-numeric: tabular-nums; }
 
 @media (min-width: 768px) {
-  .cta { display: inline-flex; }
+  .mark { height: calc(var(--space-6) + var(--space-1)); }
+  .name { display: block; }
+  .panel { padding-block: var(--space-6) var(--space-7); }
+  .panelLink { padding-block: var(--space-4); }
+  .panelFoot { align-items: flex-start; }
 }
-/* Desktop navigation from 1280px: Tamil labels need the room (measured with draft wording). */
+/* Desktop navigation from 1280px: Tamil labels need the room. */
 @media (min-width: 1280px) {
+  .bar { padding-inline: var(--space-7); }
   .nav { display: block; }
   .menuButton, .panel { display: none; }
-  /* The approved Tamil labels plus the language switch and CTA are ~34px wider than the 1200px
-     container at the standard spacing (staging QA, Nov 2026), so the row ran into the page gutter.
-     Tamil only: one step less inline padding per link and between the bar's groups (40px). */
   .header:lang(ta) .bar { gap: var(--space-3); }
-  .header:lang(ta) .navLink { padding-inline: var(--space-2); }
+  .header:lang(ta) .navLink { padding-inline: var(--space-2); font-size: var(--text-small); }
+  .header:lang(ta) .navLink::before { inset-inline: var(--space-2); }
 }

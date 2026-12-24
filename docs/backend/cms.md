@@ -26,6 +26,8 @@ Request path: page or server action → `requireStaffPage` / `actionCtx` (accoun
 | `content_item` | one row per item: type, status, slug, visibility, featured, publish/expiry window, first/last published, `version` (optimistic concurrency), created/updated/deleted by and at |
 | `content_translation` | (item, `ta`/`en`): title, summary, Markdown body, SEO title/description, editor's state. Languages are independent |
 | `event_detail` | special meetings: starts/ends (UTC, entered in Kuwait time), location kind (`NECK`, `MEMBERS_HOMES`, `OTHER`, `TO_BE_ANNOUNCED`), place name for `OTHER` only |
+| `song_detail` (0006) | singer in both languages, language, length, date shared, https video link, cover (media) |
+| `article_detail` (0006) | topic in both languages, writer, cover (media) and its description in both languages |
 | `sermon_detail` | speaker, Bible reference, date, https video link, thumbnail (media) |
 | `ministry_detail` | image (media), public contact line + `contact_approved` |
 | `testimony_detail` | display name or anonymous; permission `NOT_RECORDED`/`GRANTED`/`WITHDRAWN` with who/when |
@@ -64,6 +66,15 @@ An item is public only when: Published, not deleted, inside its publish/expiry w
 
 Special rules: a testimony cannot be published without Granted permission, and recording Withdrawn unpublishes it at once. A ministry contact line is public only once a Church Admin approves it; any change by an editor withdraws approval. Bible verse text and credit lines are returned only for translations whose permission is Verified; downloads stay off unless also allowed. Daily verse: the scheduled verse for the Kuwait date, otherwise a deterministic pick (FNV-1a of the date over published verses sorted by id).
 
+**Sent back with a note (0006, Dec 2026):** when an admin returns an item to draft they can write a note (`content_item.review_note`, up to 500 characters). Lists show the item as "Needs changes", the writer sees the note on the edit page and the dashboard, and the note is cleared by the next step.
+
+## Articles, songs and the picture library (24 Dec 2026)
+- **Modules:** `ARTICLE` (`/admin/articles`) and `SONG` (`/admin/songs`), same workflow, permissions and audit as every other type. Public pages: `/articles`, `/articles/<slug or id>`, `/music`, `/music/<slug or id>`.
+- **Article editor** (`_components/ArticleEditor.client.tsx`): English and Tamil tabs, cover picture, formatted text, settings beside it. The text is written as formatted text and saved as the same Markdown as everywhere else (`src/lib/rich-markdown.ts`); anything pasted loses its styling. Leaving with unsaved work asks first; a stale save keeps the typed text on screen and offers to copy it.
+- **Pictures:** choose → describe in English and Tamil and confirm permission → upload. Nothing is sent before the description and permission. A cover needs a description in every language the article has a title in.
+- **Pictures inside text:** `![caption](/content-image/<id>/960)` on its own line, library pictures only.
+- **Public pictures** (`/content-image/<id>/<480|960|1600>`): resized WebP without metadata, served only while a published item shows the picture as its cover or inside its text. Originals are never public.
+
 ## Content safety
 - Server-side Zod on every write: NFC normalisation, length limits, no control characters, **no HTML tags** in any field, links only `https:`, `http:`, `mailto:` or `/path`. Video links must be https.
 - Rendering: `Markdown` builds React elements; anything that looks like HTML is shown as text. External links get `rel="noopener noreferrer"`.
@@ -83,7 +94,7 @@ Read-only. Pages never select content tables: they call the loaders in `src/serv
 | Cache | Every query (rows, event/sermon/ministry/testimony details, verse candidates and cards) is in the Next.js data cache under `cms:published`, 5 min, **expired at once** by any CMS write that can change public output (publish, unpublish, edits to published items, permissions, verse schedule). The time window is applied *after* the cache, so scheduled and expiring items switch at the right minute. Unverified verse text is removed *before* it enters the cache. |
 | `public-site.ts` | `connection()` makes public pages render per request (never prerendered at build, so no stale or build-time data). Each section degrades to its designed empty state if the database is unreachable or not configured, logging `public.content_unavailable` once per section (error name only). Merges Tamil and English special meetings for the cards. |
 
-**Routes** (`src/app/[locale]/`): `/` (homepage), `/about`, `/worship-times`, `/sermons`, `/sermons/{key}`, `/ministries`, `/testimonies`, `/testimonies/{key}`, `/contact`, and `/{slug}` for any other published page. All `noindex` until the launch gate, with canonical and hreflang (ta, en, x-default → ta) on `https://nltagkuwait.com`.
+**Routes** (`src/app/[locale]/`): `/` (homepage), `/about`, `/worship-times`, `/sermons`, `/sermons/{key}`, `/ministries`, `/testimonies`, `/testimonies/{key}`, `/contact`, and `/{slug}` for any other published page. All `noindex` until the launch gate, with canonical and hreflang (ta, en, x-default → en) on `https://nltagkuwait.com`.
 
 **Phase A additions (Nov 2026, website completion PR; Tamil for the new interface strings awaits owner approval):**
 - `/sermons/{key}` and `/testimonies/{key}`: one record's own page. `{key}` is the record's slug, otherwise its id; anything not slug- or UUID-shaped is a 404 without a query. Same visibility rules as the lists (they read the same loaders), so drafts, out-of-window items, untitled languages and testimonies without Granted permission are 404. List titles link to these pages; the sermon list keeps its "Watch the sermon" link.
@@ -124,7 +135,7 @@ Read-only. Pages never select content tables: they call the loaders in `src/serv
 | `npx playwright test accounts-gate` (accounts off) | `/admin`, previews and media return 404 |
 | `tests/integration/public-site.test.ts` (MariaDB) | Phase 5 public reads: announcements never draft/in-review/archived/deleted/future/expired; language titles; meeting order, end-time removal, venues without addresses, bilingual merge; sermon order and fields; unapproved contacts; testimony permission and anonymity; unlisted pages; cache cleared by writes; no private DTO fields |
 | `tests/unit/public-site.test.tsx` | EntryList, SiteFooter, SpecialMeetingCard options, empty states, verse permission mapping, formatters, metadata |
-| `npx playwright test public-site` | every public route × ta/en at 390 and 1280: axe WCAG 2.2 AA, 44px, no sideways scroll, one h1, noindex, hreflang, only the hero animates, empty states (no database); with `PUBLIC_E2E_SEEDED=1` after `npm run db:seed:public` (CI job `public-browser`): fixtures visible, every hidden fixture absent; screenshots at 390/768/1280 in `test-results/public-screens` |
+| `npx playwright test public-site` | every public route × ta/en at 390 and 1280: axe WCAG 2.2 AA, 44px, no sideways scroll, one h1, noindex, hreflang, only the approved movement, empty states (no database); with `PUBLIC_E2E_SEEDED=1` after `npm run db:seed:public` (CI job `public-browser`): fixtures visible, every hidden fixture absent; screenshots at 390/768/1280 in `test-results/public-screens` |
 
 Local browser setup: `.env.local` with `NLTAG_ACCOUNTS_ENABLED=1`, `BETTER_AUTH_URL=http://localhost:3100` and placeholder `SMTP_*` values pointing at nothing (production builds keep accounts off without them); then `npm run db:migrate && npm run db:seed && npm run db:seed:content && scripts/serve-gallery.sh`.
 

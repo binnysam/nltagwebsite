@@ -2,18 +2,22 @@ import { Heading, Surface, Text } from "@/design-system/primitives";
 import { kuwaitDateKey } from "@/lib/date";
 import { can } from "@/server/policy/permissions";
 import { listItems, listTranslations, listVerseSchedule, type Ctx } from "@/server/cms/service";
-import { ScheduleVerseForm, TranslationPermissionForm } from "./forms.client";
+import { ImportVersesForm, PublishDraftVersesForm, ScheduleVerseForm, TranslationPermissionForm, VersePictureForm } from "./forms.client";
+import { versePictureUrl } from "@/server/cms/verse-picture";
 import styles from "../admin.module.css";
 
 /** Bible translations (permission status) and the daily verse schedule. Changes are Church Admin only. */
 export async function VersePanels({ ctx }: { ctx: Ctx }) {
   const isAdmin = can(ctx.actor.principal, "content.publish");
   const today = kuwaitDateKey(new Date());
-  const [translations, scheduled, verses] = await Promise.all([listTranslations(), listVerseSchedule(ctx, today), listItems(ctx, "VERSE", { status: "PUBLISHED" })]);
+  const [translations, scheduled, verses, drafts] = await Promise.all([listTranslations(), listVerseSchedule(ctx, today), listItems(ctx, "VERSE", { status: "PUBLISHED", limit: 500 }), listItems(ctx, "VERSE", { status: "DRAFT", limit: 500 })]);
+  const unverified = translations.filter((t) => t.permissionStatus !== "VERIFIED").map((t) => t.name);
+  const hiddenText = unverified.length ? `Verse text stays hidden for ${unverified.join(" and ")} until permission is recorded above.` : "";
   const label = (id: string) => {
     const v = verses.find((x) => x.id === id);
     return v ? v.titleEn || v.titleTa : "(unpublished verse)";
   };
+  const picture = await versePictureUrl();
   return (
     <>
       <section className={styles.section} aria-labelledby="perm-h">
@@ -33,6 +37,32 @@ export async function VersePanels({ ctx }: { ctx: Ctx }) {
           ))}
         </div>
       </section>
+      {isAdmin ? (
+        <section className={styles.section} aria-labelledby="picture-h">
+          <Heading level={2} styleAs="h3" id="picture-h">Picture behind today&apos;s verse</Heading>
+          <Text variant="small" tone="secondary" measure>The homepage shows this picture until you replace it.</Text>
+          <Surface className={styles.card}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- preview of the current homepage picture */}
+            <img src={picture} alt="Current homepage picture" className={styles.thumb} />
+            <VersePictureForm />
+          </Surface>
+        </section>
+      ) : null}
+      {can(ctx.actor.principal, "content.draft.edit") ? (
+        <section className={styles.section} aria-labelledby="import-h">
+          <Heading level={2} styleAs="h3" id="import-h">Import verses</Heading>
+          <Text variant="small" tone="secondary" measure>
+            Adds each filled row as a draft. Verses already in the list are left unchanged, and nothing is published.
+          </Text>
+          <Surface><ImportVersesForm /></Surface>
+        </section>
+      ) : null}
+      {isAdmin ? (
+        <section className={styles.section} aria-labelledby="publish-h">
+          <Heading level={2} styleAs="h3" id="publish-h">Publish draft verses</Heading>
+          <Surface><PublishDraftVersesForm drafts={drafts.length} hiddenText={hiddenText} /></Surface>
+        </section>
+      ) : null}
       <section className={styles.section} aria-labelledby="sched-h">
         <Heading level={2} styleAs="h3" id="sched-h">Daily verse schedule</Heading>
         <Text variant="small" tone="secondary" measure>

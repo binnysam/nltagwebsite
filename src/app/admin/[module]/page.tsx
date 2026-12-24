@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
-import { ButtonLink, SelectField, TextField, Button } from "@/design-system/components";
-import { Heading, Surface, Text } from "@/design-system/primitives";
-import { CONTENT_STATUSES, type ContentStatus } from "@/server/db/schema";
+import Link from "next/link";
+import { ButtonLink, IconButton, TextField } from "@/design-system/components";
+import { Heading, Icon, Surface, Text } from "@/design-system/primitives";
+import { CONTENT_STATUSES, type ContentStatus, type ContentType } from "@/server/db/schema";
 import { can } from "@/server/policy/permissions";
 import { moduleBySegment } from "@/server/cms/registry";
 import { listItems } from "@/server/cms/service";
 import { requireStaffPage } from "../_lib/staff";
 import { AdminShell } from "../_components/AdminShell";
-import { ContentList } from "../_components/ContentList";
+import { ContentList, PictureList } from "../_components/ContentList";
 import { PageHead, ResultNotice, one } from "../_components/parts";
 import { RegularSchedule } from "../_components/RegularSchedule";
 import { VersePanels } from "../_components/VersePanels";
@@ -19,7 +20,10 @@ export async function generateMetadata({ params }: { params: Promise<{ module: s
   return { title: moduleBySegment((await params).module)?.label ?? "Not found" };
 }
 
-const STATUS_LABEL: Record<ContentStatus, string> = { DRAFT: "Drafts", IN_REVIEW: "In review", PUBLISHED: "Published and scheduled", ARCHIVED: "Archived" };
+/** Lists shown with their pictures; the others are tables. */
+const WITH_PICTURES: ReadonlySet<ContentType> = new Set(["ARTICLE", "SERMON", "SONG", "MINISTRY"]);
+
+const STATUS_LABEL: Record<ContentStatus, string> = { DRAFT: "Drafts", IN_REVIEW: "In review", PUBLISHED: "Published", ARCHIVED: "Archived" };
 
 export default async function ModuleListPage({ params, searchParams }: { params: Promise<{ module: string }>; searchParams: Search }) {
   const mod = moduleBySegment((await params).module);
@@ -33,11 +37,10 @@ export default async function ModuleListPage({ params, searchParams }: { params:
   const rows = await listItems(ctx, mod.type, { status, q });
   const filtered = Boolean(status || q);
 
-  const statusOptions = [
-    { value: "", label: "All (not deleted)" },
-    ...CONTENT_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] })),
-    ...(isAdmin ? [{ value: "DELETED", label: "Deleted" }] : []),
-  ];
+  const base = `/admin/${mod.segment}`;
+  const to = (value: string) => `${base}${value || q ? `?${new URLSearchParams({ ...(value ? { status: value } : {}), ...(q ? { q } : {}) })}` : ""}`;
+  const filters = [{ value: "", label: "All" }, ...CONTENT_STATUSES.map((s) => ({ value: s as string, label: STATUS_LABEL[s] })), ...(isAdmin ? [{ value: "DELETED", label: "Deleted" }] : [])];
+  const pictured = WITH_PICTURES.has(mod.type);
 
   return (
     <AdminShell ctx={ctx}>
@@ -49,13 +52,20 @@ export default async function ModuleListPage({ params, searchParams }: { params:
 
       <section className={styles.section} aria-labelledby="list-h">
         <Heading level={2} styleAs="h3" id="list-h">{mod.type === "EVENT" ? "Special meetings" : `All ${mod.label.toLowerCase()}`}</Heading>
-        <form className={styles.filters} method="get" role="search" aria-label={`Filter ${mod.label.toLowerCase()}`}>
-          <TextField id="q" name="q" type="search" label="Search titles" defaultValue={q} />
-          <SelectField id="status" name="status" label="Status" options={statusOptions} defaultValue={status ?? ""} />
-          <Button type="submit" variant="secondary">Apply filters</Button>
-        </form>
+        <div className={styles.listTools}>
+          <form className={styles.search} method="get" role="search" aria-label={`Search ${mod.label.toLowerCase()}`}>
+            {status ? <input type="hidden" name="status" value={status} /> : null}
+            <TextField id="q" name="q" type="search" label="Search titles" labelHidden placeholder={`Search ${mod.label.toLowerCase()}`} defaultValue={q} />
+            <IconButton type="submit" label="Search" icon={<Icon name="search" />} />
+          </form>
+          <nav aria-label="Status">
+            <ul className={styles.pills} role="list">
+              {filters.map((f) => <li key={f.value}><Link href={to(f.value)} className={styles.pill} aria-current={f.value === (status ?? "") ? "true" : undefined}>{f.label}</Link></li>)}
+            </ul>
+          </nav>
+        </div>
         {rows.length ? (
-          <ContentList rows={rows} caption={`${mod.label} list`} />
+          pictured ? <PictureList rows={rows} label={`${mod.label} list`} /> : <ContentList rows={rows} caption={`${mod.label} list`} />
         ) : (
           <Surface className={styles.empty}>
             <Text>{filtered ? "Nothing matches these filters." : `No ${mod.label.toLowerCase()} yet.`}</Text>

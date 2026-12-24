@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Button, CheckboxField, DateField, Notice, SelectField, TextField, type DateFieldLabels } from "@/design-system/components";
+import { Button, ButtonLink, CheckboxField, DateField, Notice, SelectField, TextField, type DateFieldLabels } from "@/design-system/components";
 import { Heading } from "@/design-system/primitives";
 import type { ListboxField } from "@/design-system/components/Listbox/ListboxField.client";
 import type { PhoneField, PhoneFieldLabels } from "@/design-system/components/PhoneField/PhoneField.client";
 import { spaceCountryCode } from "@/lib/phone";
 import { DownloadCopy, type DownloadLabels } from "./DownloadCopy";
+import { cx } from "@/lib/cx";
 import { initialFormState, type PublicFormState } from "./form-state";
 import styles from "./public-form.module.css";
 
@@ -30,7 +31,8 @@ export type LeafField =
   | { kind: "select"; name: string; label: string; hint?: string; options: { value: string; label: string }[]; defaultValue: string };
 
 export type FieldSpec =
-  | (LeafField & { showWhen?: ShowWhen })
+  /** `full`: the whole width of its section (`sections` layout). */
+  | (LeafField & { showWhen?: ShowWhen; full?: boolean })
   | { kind: "heading"; label: string; text?: string; showWhen?: ShowWhen }
   | {
       /** Repeated group (the children): submitted as `<name><n>` for each field, n = 1, 2, … in the order shown. */
@@ -64,11 +66,15 @@ interface FormProps {
   noNativeValidation?: boolean;
   /** Richer controls, passed in by the page that needs them so other forms do not load them. */
   widgets?: { select?: typeof ListboxField; phone?: typeof PhoneField };
+  /** `sections`: each heading beside its fields from 1024px, short fields two in a row from 768px. */
+  layout?: "column" | "sections";
 }
 
 export function PublicForm({
-  id, locale, action, initialToken, fields, labels, errorText, intro, noNativeValidation, confirmation, widgets,
+  id, locale, action, initialToken, fields, labels, errorText, intro, noNativeValidation, confirmation, widgets, layout, next,
 }: FormProps & {
+  /** Where to go after sending, when the form has no confirmation page of its own. */
+  next?: { href: string; label: string };
   /** Show success on its own page (`url`), with the sender's PDF copy when the server gave a token. */
   confirmation?: { url: string; download: DownloadLabels };
   action: (prev: PublicFormState, f: FormData) => Promise<PublicFormState>;
@@ -87,6 +93,8 @@ export function PublicForm({
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     if (state.status === "received" && confirmationUrl) window.location.assign(`${confirmationUrl}#${state.receipt ?? "sent"}`);
   }, [state.status, state.seq, state.receipt, confirmationUrl]);
+  // Sent, and nowhere else to go: the thank-you message takes the place of the form.
+  const sent = state.status === "received" && Boolean(next) && !confirmation;
   const problem =
     state.status === "invalid" ? labels.errorSummary
     : state.status === "busy" ? labels.busy
@@ -96,26 +104,41 @@ export function PublicForm({
     : null;
 
   return (
-    <div className={styles.wrap}>
+    <div className={cx(styles.wrap, layout === "sections" && styles.wide)}>
       <div ref={resultRef} tabIndex={-1} className={styles.result}>
         {state.status === "received" ? <Notice tone="success" title={labels.receivedTitle}><p>{labels.received}</p></Notice> : null}
         {/* Without JavaScript the page cannot move on, so the copy is offered here. */}
         {state.status === "received" && state.receipt && confirmation ? <DownloadCopy locale={locale} token={state.receipt} labels={confirmation.download} /> : null}
         {problem ? <Notice tone="error" title={labels.notSentTitle}><p>{problem}</p></Notice> : null}
       </div>
-      {intro ? <p className={styles.intro}>{intro}</p> : null}
+      {sent && next ? <div className={styles.actions}><ButtonLink href={next.href} large>{next.label}</ButtonLink></div> : null}
+      {intro && !sent ? <p className={styles.intro}>{intro}</p> : null}
       {/* key: a fresh, empty form (and fresh select choices) after a successful send */}
-      <FormBody
-        key={state.status === "received" ? `sent-${state.seq}` : "form"}
-        id={id} locale={locale} fields={fields} labels={labels} errorText={errorText} noNativeValidation={noNativeValidation} widgets={widgets}
-        state={state} formAction={formAction} pending={pending}
-      />
+      {sent ? null : (
+        <FormBody
+          key={state.status === "received" ? `sent-${state.seq}` : "form"}
+          id={id} locale={locale} fields={fields} labels={labels} errorText={errorText} noNativeValidation={noNativeValidation} widgets={widgets} layout={layout}
+          state={state} formAction={formAction} pending={pending}
+        />
+      )}
     </div>
   );
 }
 
+/** Splits the fields at each heading (`sections` layout), or keeps one plain list. */
+function sectionsOf(fields: FieldSpec[], layout?: "column" | "sections"): { key: string | null; items: FieldSpec[] }[] {
+  if (layout !== "sections") return [{ key: null, items: fields }];
+  const out: { key: string | null; items: FieldSpec[] }[] = [];
+  for (const f of fields) {
+    if (f.kind === "heading") out.push({ key: f.label, items: [f] });
+    else if (out.length) out.at(-1)!.items.push(f);
+    else out.push({ key: null, items: [f] });
+  }
+  return out;
+}
+
 function FormBody({
-  id, locale, fields, labels, errorText, noNativeValidation, widgets, state, formAction, pending,
+  id, locale, fields, labels, errorText, noNativeValidation, widgets, layout, state, formAction, pending,
 }: FormProps & { state: PublicFormState; formAction: (f: FormData) => void; pending: boolean }) {
   // Choices of every select, kept here so a failed send never loses them. React ignores a changed
   // defaultValue on an existing select and resets the form after each send, which put every select back
@@ -207,6 +230,40 @@ function FormBody({
     );
   };
 
+  const renderField = (f: FieldSpec) => {
+    if (f.kind === "heading") {
+      return (
+        <div key={`h-${f.label}`} className={styles.sectionHead}>
+          <Heading level={2} styleAs="h3">{f.label}</Heading>
+          {f.text ? <p className={styles.intro}>{f.text}</p> : null}
+        </div>
+      );
+    }
+    if (f.kind === "repeat") {
+      const list = rows[f.itemLabel] ?? [];
+      const setList = (next: number[]) => setRows({ ...rows, [f.itemLabel]: next });
+      return (
+        <div key={`r-${f.itemLabel}`} className={styles.repeat}>
+          {list.map((rid, idx) => (
+            <div key={rid} role="group" aria-labelledby={`${id}-item-${rid}`} className={styles.item}>
+              <p id={`${id}-item-${rid}`} className={styles.itemTitle}>{f.itemLabel.replace("{n}", String(idx + 1))}</p>
+              {f.fields.map((lf) => renderLeaf({ ...lf, name: `${lf.name}${idx + 1}` }, `${rid}`, lf.name))}
+              <div className={styles.itemActions}>
+                <Button variant="tertiary" compact onClick={() => setList(list.filter((x) => x !== rid))}>{`${f.remove} (${f.itemLabel.replace("{n}", String(idx + 1))})`}</Button>
+              </div>
+            </div>
+          ))}
+          {list.length < f.max ? (
+            <div className={styles.actions}>
+              <Button variant="secondary" onClick={() => setList([...list, nextId.current++])}>{list.length === 0 ? f.addFirst : f.addMore}</Button>
+            </div>
+          ) : null}
+        </div>
+      );
+    }
+    return layout === "sections" && f.full ? <div key={`w-${f.name}`} className={styles.full}>{renderLeaf(f)}</div> : renderLeaf(f);
+  };
+
   return (
       <form
         id={id} action={formAction} className={styles.form} noValidate={noNativeValidation}
@@ -222,43 +279,19 @@ function FormBody({
           <label htmlFor={`${id}-website`}>{labels.honeypot}</label>
           <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
         </div>
-        {fields.map((f) => {
-          if (!shown(f)) return null;
-          if (f.kind === "heading") {
-            return (
-              <div key={`h-${f.label}`} className={styles.sectionHead}>
-                <Heading level={2} styleAs="h3">{f.label}</Heading>
-                {f.text ? <p className={styles.intro}>{f.text}</p> : null}
-              </div>
-            );
-          }
-          if (f.kind === "repeat") {
-            const list = rows[f.itemLabel] ?? [];
-            const setList = (next: number[]) => setRows({ ...rows, [f.itemLabel]: next });
-            return (
-              <div key={`r-${f.itemLabel}`} className={styles.repeat}>
-                {list.map((rid, idx) => (
-                  <div key={rid} role="group" aria-labelledby={`${id}-item-${rid}`} className={styles.item}>
-                    <p id={`${id}-item-${rid}`} className={styles.itemTitle}>{f.itemLabel.replace("{n}", String(idx + 1))}</p>
-                    {f.fields.map((lf) => renderLeaf({ ...lf, name: `${lf.name}${idx + 1}` }, `${rid}`, lf.name))}
-                    <div className={styles.itemActions}>
-                      <Button variant="tertiary" compact onClick={() => setList(list.filter((x) => x !== rid))}>{`${f.remove} (${f.itemLabel.replace("{n}", String(idx + 1))})`}</Button>
-                    </div>
-                  </div>
-                ))}
-                {list.length < f.max ? (
-                  <div className={styles.actions}>
-                    <Button variant="secondary" onClick={() => setList([...list, nextId.current++])}>{list.length === 0 ? f.addFirst : f.addMore}</Button>
-                  </div>
-                ) : null}
-              </div>
-            );
-          }
-          return renderLeaf(f);
+        {sectionsOf(fields.filter(shown), layout).map(({ key: sectionKey, items }) => {
+          if (sectionKey === null) return items.map(renderField);
+          const [head, ...rest] = items;
+          return (
+            <div key={sectionKey} className={styles.section}>
+              {renderField(head!)}
+              <div className={styles.fields}>{rest.map(renderField)}</div>
+            </div>
+          );
         })}
         <p className={styles.privacy}><Link href={`/${locale}/privacy`}>{labels.privacyLink}</Link></p>
         <div className={styles.actions}>
-          <Button type="submit" loading={pending} loadingLabel={labels.pending}>{labels.submit}</Button>
+          <Button type="submit" large loading={pending} loadingLabel={labels.pending}>{labels.submit}</Button>
         </div>
       </form>
   );

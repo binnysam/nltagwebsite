@@ -18,7 +18,7 @@ type Submit = (locale: "ta" | "en", f: FormData, now: number, viewer: Principal)
 
 const KEEP: Record<string, readonly string[]> = {
   prayer: ["name", "contact", "body"],
-  contact: ["name", "email", "phone", "subject", "message"],
+  contact: ["name", "email", "phone", "phoneCountry", "subject", "message"],
   testimony: ["title", "body", "display", "name", "contact"],
   membership: [
     "name", "gender", "marital", "homeAddress", "kuwaitResidence", "phoneHome", "phoneMobile", "phoneHomeCountry", "phoneMobileCountry", "email", "birth", "salvation", "baptized", "holySpirit", "spouseName", "spouseMarriage", "spouseBirth",

@@ -1,3 +1,4 @@
+import { PhotoHero } from "@/design-system/components/Hero";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -286,5 +287,33 @@ describe("Phase 4c form and admin components", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Delete page" }));
     expect(onSubmit).toHaveBeenCalledOnce();
     await expectNoA11yViolations(container);
+  });
+});
+
+describe("picture blocks (23 Dec 2026)", () => {
+  it("PhotoHero: decorative picture in two widths, labelled by its heading, no motion control", () => {
+    const { container } = render(
+      <PhotoHero headingId="h" image={{ small: "/s.webp", large: "/l.webp" }}>
+        <h1 id="h">Title</h1>
+      </PhotoHero>,
+    );
+    const img = container.querySelector("img")!;
+    expect(img).toHaveAttribute("alt", "");
+    expect(img.getAttribute("srcset")).toBe("/s.webp 800w, /l.webp 1600w");
+    expect(container.querySelector("section")).toHaveAttribute("aria-labelledby", "h");
+    expect(container.querySelector("button")).toBeNull();
+  });
+
+  it("VerseCard with a picture: one language, short translation name, no gradient", () => {
+    const record = { id: "v", reference: { ta: "[நூல் 1:1]", en: "[Book 1:1]" }, text: { ta: "[கற்பனை]", en: "[Fictional]" }, translation: { ta: "BSI", en: "NKJV" }, publisherCredit: "", isPlaceholder: false };
+    for (const [locale, name, text] of [["en", "NKJV", "[Fictional]"], ["ta", "BSI", "[கற்பனை]"]] as const) {
+      const { container, unmount } = render(<VerseCard verse={record} locale={locale} languages={locale} dateLabel="d" image="/p.webp" />);
+      const quotes = container.querySelectorAll("blockquote");
+      expect([...quotes].map((q) => [q.lang, q.textContent])).toEqual([[locale, text]]);
+      expect(container.querySelector("figcaption")!.textContent).toContain(`· ${name}`);
+      expect(container.querySelector("img")).toHaveAttribute("src", "/p.webp");
+      expect(container.querySelector("[data-preset]")).toBeNull();
+      unmount();
+    }
   });
 });

@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, CheckboxField, Notice, SelectField, TextField } from "@/design-system/components";
-import { grantRoleAction, scheduleVerseAction, translationPermissionAction, uploadMediaAction } from "../actions";
+import { Button, CheckboxField, ConfirmButton, IsoDateField, Notice, ListboxField, TextField } from "@/design-system/components";
+import { grantRoleAction, importVersesAction, publishDraftVersesAction, scheduleVerseAction, translationPermissionAction, versePictureAction } from "../actions";
 import type { ActionState } from "../_lib/staff";
 import styles from "../admin.module.css";
 import { keepValues } from "./keep-values";
@@ -43,13 +43,43 @@ export function TranslationPermissionForm({ t, canEdit }: { t: TranslationRow; c
   );
 }
 
+export function ImportVersesForm() {
+  const [state, action, pending] = useActionState(importVersesAction, initial);
+  return (
+    <form action={action} className={styles.card}>
+      <TextField id="worksheet" name="worksheet" type="file" label="Verse worksheet" hint="The filled Markdown table (.md): references and text in Tamil and English." accept=".md,text/markdown,text/plain" required error={state.errors?.worksheet} />
+      <Result state={state} />
+      <div><Button type="submit" variant="secondary" loading={pending} loadingLabel="Importing">Import as drafts</Button></div>
+    </form>
+  );
+}
+
+export function PublishDraftVersesForm({ drafts, hiddenText }: { drafts: number; hiddenText: string }) {
+  const [state, action, pending] = useActionState(publishDraftVersesAction, initial);
+  return (
+    <form action={action} className={styles.card}>
+      <p>{drafts ? `${drafts} draft ${drafts === 1 ? "verse" : "verses"}.` : "No draft verses."}{drafts && hiddenText ? ` ${hiddenText}` : ""}</p>
+      <Result state={state} />
+      {drafts ? (
+        <div>
+          {pending ? (
+            <Button variant="secondary" loading loadingLabel="Publishing">Publish all draft verses</Button>
+          ) : (
+            <ConfirmButton label="Publish all draft verses" title={`Publish ${drafts} draft ${drafts === 1 ? "verse" : "verses"}?`} message={<p>They appear on the website straight away and join the daily selection. Each can be unpublished later, one at a time.</p>} confirmLabel="Publish all" />
+          )}
+        </div>
+      ) : null}
+    </form>
+  );
+}
+
 export function ScheduleVerseForm({ verses, defaultDate }: { verses: { id: string; label: string }[]; defaultDate: string }) {
   const [state, action, pending] = useActionState(scheduleVerseAction, initial);
   return (
     <form onSubmit={keepValues(action)} className={styles.card}>
       <div className={styles.fieldGrid}>
-        <TextField id="dateKey" name="dateKey" type="date" label="Date (Kuwait)" defaultValue={defaultDate} required error={state.errors?.dateKey} />
-        <SelectField id="itemId" name="itemId" label="Verse" options={[{ value: "", label: "Automatic (daily selection)" }, ...verses.map((v) => ({ value: v.id, label: v.label }))]} />
+        <IsoDateField id="dateKey" name="dateKey" label="Date (Kuwait)" defaultValue={defaultDate} required error={state.errors?.dateKey} />
+        <ListboxField id="itemId" name="itemId" label="Verse" search={{ label: "Search the list", none: "No match" }} options={[{ value: "", label: "Automatic (daily selection)" }, ...verses.map((v) => ({ value: v.id, label: v.label }))]} />
       </div>
       <Result state={state} />
       <div><Button type="submit" variant="secondary" loading={pending} loadingLabel="Saving">Save schedule</Button></div>
@@ -57,17 +87,16 @@ export function ScheduleVerseForm({ verses, defaultDate }: { verses: { id: strin
   );
 }
 
-export function MediaUploadForm() {
-  const [state, action, pending] = useActionState(uploadMediaAction, initial);
+export function VersePictureForm() {
+  const [state, action, pending] = useActionState(versePictureAction, initial);
   return (
     <form action={action} className={styles.card} key={state.ok ? state.seq : "form"}>
-      <TextField id="file" name="file" type="file" label="Image" hint="JPEG, PNG or WebP, up to 2 MB. Only upload images the church has permission to use." accept="image/jpeg,image/png,image/webp" required error={state.errors?.file} />
-      <div className={styles.fieldGrid}>
-        <TextField id="altEn" name="altEn" label="Description (English)" hint="What the image shows, for people using screen readers." maxLength={300} />
-        <TextField id="altTa" name="altTa" label="Description (Tamil)" lang="ta" maxLength={300} />
-      </div>
+      <TextField id="verse-file" name="file" type="file" label="New picture" hint="JPEG, PNG or WebP, up to 2 MB. A wide picture fits best; square and tall ones are shown whole. From the artwork library, use the file in the export folder." accept="image/jpeg,image/png,image/webp" error={state.errors?.file} />
       <Result state={state} />
-      <div><Button type="submit" loading={pending} loadingLabel="Uploading">Upload image</Button></div>
+      <div className={styles.filters}>
+        <Button type="submit" loading={pending} loadingLabel="Uploading">Use this picture</Button>
+        <Button type="submit" variant="secondary" name="intent" value="reset">Use the default picture</Button>
+      </div>
     </form>
   );
 }
@@ -78,7 +107,7 @@ export function GrantRoleForm({ prayerTeam = false, membershipTeam = false }: { 
     <form onSubmit={keepValues(action)} className={styles.card}>
       <div className={styles.fieldGrid}>
         <TextField id="email" name="email" type="email" label="Email of a verified account" autoComplete="off" required error={state.errors?.email} />
-        <SelectField id="role" name="role" label="Role" options={[{ value: "CONTENT_EDITOR", label: "Content Editor" }, ...(prayerTeam ? [{ value: "PRAYER_TEAM", label: "Prayer Team" }] : []), ...(membershipTeam ? [{ value: "MEMBERSHIP_TEAM", label: "Membership Team" }] : []), { value: "CHURCH_ADMIN", label: "Church Admin" }]} />
+        <ListboxField id="role" name="role" label="Role" options={[{ value: "CONTENT_EDITOR", label: "Content Editor" }, ...(prayerTeam ? [{ value: "PRAYER_TEAM", label: "Prayer Team" }] : []), ...(membershipTeam ? [{ value: "MEMBERSHIP_TEAM", label: "Membership Team" }] : []), { value: "CHURCH_ADMIN", label: "Church Admin" }]} />
       </div>
       <Result state={state} />
       <div><Button type="submit" loading={pending} loadingLabel="Saving">Grant role</Button></div>

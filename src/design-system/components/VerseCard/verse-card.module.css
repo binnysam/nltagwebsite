@@ -133,3 +133,32 @@
 
 /* Actions sit outside the card node so they are never exported (§7.2) */
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+
+/* Picture card (homepage, 23 Dec 2026). Narrow: picture above the words. Wide: words on the left
+   over a scrim, picture showing on the right. Words never sit on the bare picture. */
+.photo {
+  display: grid;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--verse-radius);
+  box-shadow: var(--verse-shadow);
+  background: var(--photo-surface);
+  color: var(--photo-text);
+}
+/* never cropped: the daily picture may be wide, square or tall */
+.photoImage { display: block; width: 100%; height: auto; }
+.photoCopy { display: flex; flex-direction: column; justify-content: center; gap: var(--space-5); padding: var(--verse-padding); }
+.photo .textTa, .photo .textEn { color: var(--photo-text); }
+.photo .rule { border-top-color: var(--photo-text); }
+.photo .chip { color: var(--color-text-primary); background: var(--color-surface-card); }
+
+@container (min-width: 720px) {
+  .photo { position: relative; aspect-ratio: 16 / 9; grid-template-columns: minmax(0, 1fr); }
+  .photoImage { position: absolute; inset: 0; height: 100%; object-fit: contain; object-position: right center; }
+  .photoCopy {
+    position: relative;
+    padding-inline-end: 50%;
+    background: linear-gradient(to right, var(--photo-scrim) 50%, transparent 75%);
+  }
+  .photo .textEn { font-size: var(--text-h3); }
+}

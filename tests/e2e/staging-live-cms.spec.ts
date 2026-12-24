@@ -2,6 +2,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from "@pla
 import AxeBuilder from "@axe-core/playwright";
 import sharp from "sharp";
 import { base32Decode, freshStep, totp } from "../support/totp";
+import { choose } from "../support/choose";
 
 /**
  * Live CMS acceptance on https://staging.nltagkuwait.com (Nov 2026). Runs only against the staging
@@ -321,12 +322,12 @@ test("special meetings (events): draft → review → publish → public → unp
   await author.locator("#f-ta-title").fill(`${MARK} சோதனைக் கூட்டம்`);
   await author.locator("#f-en-title").fill(`${MARK} Test meeting`);
   await author.locator("#f-detail-startsAt").fill("2031-01-09T19:30");
-  await author.locator("#f-detail-locationKind").selectOption("MEMBERS_HOMES");
+  await choose(author.locator("#f-detail-locationKind"), /members' homes/);
   await author.locator("#f-detail-locationText").fill("Block 1, Street 2");
   await author.getByRole("button", { name: "Save draft" }).click();
   await expect(author.locator("main").getByRole("alert")).toContainText("home address");
   await author.locator("#f-detail-locationText").fill("");
-  await author.locator("#f-detail-locationKind").selectOption("NECK");
+  await choose(author.locator("#f-detail-locationKind"), "NECK");
   await author.getByRole("button", { name: "Save draft" }).click();
   await author.waitForURL(/\/admin\/events\/[0-9a-f-]{36}/);
   const id = new URL(author.url()).pathname.split("/").pop()!;

@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import mysql from "mysql2/promise";
 import { SEED_PASSWORD, SEED_TOTP_SECRET } from "../../scripts/db/seed-constants";
 import { freshStep, totp } from "../support/totp";
+import { choose } from "../support/choose";
 
 /**
  * Phase 4c CMS admin in a real browser at 390px and 1280px: access control, the bilingual editor,
@@ -157,8 +158,9 @@ test("Content Editor: drafts and submits; no publishing, staff or audit", async 
 
   await page.goto("/admin/events/new");
   await page.locator("#f-en-title").fill(`[e2e] Editor meeting ${info.project.name}`);
-  await page.locator("#f-detail-startsAt").fill("2031-01-09T19:30");
-  await page.locator("#f-detail-locationKind").selectOption("MEMBERS_HOMES");
+  await page.locator("#f-detail-startsAt").fill("09/01/2031");
+  await page.locator("#f-detail-startsAt-time").fill("19:30");
+  await choose(page.locator("#f-detail-locationKind"), /members' homes/);
   await page.locator("#f-detail-locationText").fill("Block 1, Street 2");
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText("home address");
@@ -173,9 +175,79 @@ test("Content Editor: drafts and submits; no publishing, staff or audit", async 
   await shot(page, "editor-event-submitted", info.project.name);
 });
 
+test("article: upload a picture, write, send for review, send back with a note, publish (24 Dec 2026)", async ({ browser, page }, info) => {
+  test.setTimeout(120_000);
+  const title = `[e2e] Article ${info.project.name} ${Date.now()}`;
+  const alt = `[e2e] Test picture ${Date.now()}`;
+  await signIn(page, "editor.b@nltag.test");
+
+  // Upload: a file that is not a picture is refused in words; nothing is sent without a description and permission.
+  await page.goto("/admin/media");
+  await page.getByRole("button", { name: "Upload pictures" }).click();
+  await page.locator("input[type=file]").setInputFiles(["public/images/site/david-wide_480.webp", "package.json"]);
+  await expect(page.getByText("This is not a picture. Use JPEG, PNG or WebP.")).toBeVisible();
+  await checkPage(page);
+  await page.getByRole("button", { name: "Continue with 1" }).click();
+  await page.getByRole("button", { name: "Add to library" }).click();
+  await expect(page.getByText("Describe the picture in English.")).toBeVisible();
+  await page.getByLabel(/Description \(English\)/).fill(alt);
+  await page.getByLabel(/Description \(Tamil\)/).fill("[e2e] சோதனை படம்");
+  await page.getByLabel(/has permission/).check();
+  await checkPage(page);
+  await page.getByRole("button", { name: "Add to library" }).click();
+  await expect(page.getByText("1 picture added")).toBeVisible();
+
+  // Write.
+  await page.goto("/admin/articles/new");
+  await page.locator("#f-en-title").fill(title);
+  await page.getByRole("button", { name: "Choose a picture" }).click();
+  await page.getByRole("button", { name: alt }).click();
+  await expect(page.locator("#f-detail-coverAltEn")).toHaveValue(alt);
+  await page.locator("#f-en-bodyMd").click();
+  await page.keyboard.type("Plain ");
+  await page.keyboard.press("ControlOrMeta+b");
+  await page.keyboard.type("bold");
+  await checkPage(page);
+  // Leaving with unsaved work asks first.
+  await page.getByRole("link", { name: "Articles", exact: true }).locator("visible=true").last().click();
+  await expect(page.getByRole("dialog", { name: "Leave without saving?" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await page.waitForURL(/\/admin\/articles\/[0-9a-f-]{36}/);
+  const url = page.url().split("?")[0]!;
+  await page.getByRole("button", { name: "Send for review" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Send for review" }).click();
+  await page.waitForURL(/done=submit/);
+  await checkPage(page);
+  await shot(page, "article-in-review", info.project.name);
+
+  // A Church Admin sends it back with a note, the writer sees it, then it is published.
+  const context = await browser.newContext({ viewport: page.viewportSize() });
+  const admin = await context.newPage();
+  await signIn(admin, "admin.a@nltag.test");
+  await admin.goto(url);
+  await admin.getByLabel(/Note for the writer/).fill("[e2e] Please check the first line.");
+  await admin.getByRole("button", { name: "Send back" }).click();
+  await admin.waitForURL(/done=sent_back/);
+  await page.goto(url);
+  await expect(page.getByText("[e2e] Please check the first line.")).toBeVisible();
+  await expect(page.getByText("Needs changes")).toBeVisible();
+  await expect(page.locator("#f-en-bodyMd strong, #f-en-bodyMd b")).toHaveText("bold");
+  await admin.goto(url);
+  await admin.getByRole("button", { name: "Publish" }).click();
+  await admin.getByRole("dialog").getByRole("button", { name: "Publish" }).click();
+  await admin.waitForURL(/done=publish/);
+  await admin.goto("/en/articles");
+  await admin.getByRole("link", { name: title }).click();
+  await expect(admin.getByRole("heading", { level: 1 })).toHaveText(title);
+  const cover = admin.getByRole("img", { name: alt });
+  await expect.poll(() => cover.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  await context.close();
+});
+
 test("module lists, filters, empty states and admin-only pages are accessible", async ({ page }, info) => {
   await signIn(page, "admin.a@nltag.test");
-  for (const path of ["/admin/pages", "/admin/events", "/admin/sermons", "/admin/ministries", "/admin/testimonies", "/admin/verses", "/admin/media", "/admin/staff", "/admin/audit", "/admin/review"]) {
+  for (const path of ["/admin/pages", "/admin/events", "/admin/articles", "/admin/articles/new", "/admin/sermons", "/admin/songs", "/admin/songs/new", "/admin/ministries", "/admin/testimonies", "/admin/verses", "/admin/media", "/admin/staff", "/admin/audit", "/admin/review"]) {
     const res = await page.goto(path);
     expect(res!.status(), path).toBe(200);
     await checkPage(page);

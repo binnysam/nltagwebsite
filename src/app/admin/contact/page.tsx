@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, DataTable, SelectField } from "@/design-system/components";
+import { Button, DataTable, ListboxField } from "@/design-system/components";
 import { Surface, Text } from "@/design-system/primitives";
 import { CONTACT_STATUSES, type ContactStatus } from "@/server/db/schema";
 import { listContact, publicFormsEnabled } from "@/server/forms/service";
@@ -25,7 +25,7 @@ export default async function ContactInbox({ searchParams }: { searchParams: Pro
       <PageHead title="Contact messages" lead="Messages sent through the website's contact form. Reply from the church mailbox using the sender's email address." />
       <ResultNotice done={one(sp.done)} error={one(sp.error)} />
       <form className={styles.filters} method="get" aria-label="Filter contact messages">
-        <SelectField id="status" name="status" label="Status" options={[{ value: "", label: "All" }, ...CONTACT_STATUSES.map((s) => ({ value: s, label: CONTACT_STATUS_LABEL[s] }))]} defaultValue={status} />
+        <ListboxField id="status" name="status" label="Status" options={[{ value: "", label: "All" }, ...CONTACT_STATUSES.map((s) => ({ value: s, label: CONTACT_STATUS_LABEL[s] }))]} defaultValue={status} />
         <span />
         <Button type="submit" variant="secondary">Apply</Button>
       </form>

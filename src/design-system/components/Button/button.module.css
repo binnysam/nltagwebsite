@@ -32,6 +32,7 @@
 .button:active:not([aria-disabled="true"]) { transform: scale(var(--motion-scale-press)); }
 
 .compact { padding-inline: var(--button-padding-inline-compact); }
+.large { min-height: var(--button-height-large); padding-inline: var(--button-padding-inline-large); font-size: var(--button-font-size-large); }
 .fullWidth { width: 100%; }
 
 /* Primary: ink-900 → hover ink-800 → pressed ink-1000 */
@@ -66,6 +67,14 @@
   color: var(--color-text-on-gradient);
 }
 .glass:hover { background: var(--color-surface-card); }
+
+/* Inverse and band: only on the dark colour bands (minimal redesign). Flat fills, no backdrop blur. */
+.inverse { background: var(--color-surface-card); color: var(--color-text-primary); }
+.inverse:hover { background: var(--color-surface-subtle); }
+.inverse:active { background: var(--color-surface-sunken); }
+.band { background: var(--band-glass); border-color: var(--band-glass-edge); color: var(--band-text); }
+.band:hover { border-color: var(--band-text); }
+.inverse:focus-visible, .band:focus-visible { outline: var(--band-focus-ring); }
 
 /* Disabled: paper-200 fill, ink-400 text. aria-disabled keeps the control focusable for links. */
 .button:disabled,

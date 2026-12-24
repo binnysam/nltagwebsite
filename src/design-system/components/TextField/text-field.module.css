@@ -5,13 +5,17 @@
 .field { display: flex; flex-direction: column; gap: var(--space-2); }
 
 .label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
   font-size: var(--text-small);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-small-en);
   color: var(--color-text-primary);
 }
 .label:lang(ta) { line-height: var(--leading-small-ta); }
-.requirement { font-weight: var(--font-weight-body); color: var(--color-text-secondary); }
+.requirement { flex: none; font-weight: var(--font-weight-body); color: var(--color-text-secondary); }
 
 .control {
   width: 100%;
@@ -108,3 +112,21 @@ select.control {
   cursor: pointer;
 }
 .checkbox:disabled, .checkbox:disabled + span { cursor: not-allowed; color: var(--color-text-disabled); }
+
+/* File choice: the whole 48px field is the target; the button sits centred inside it, styled like a secondary button. */
+input.control[type="file"] { display: block; height: var(--control-height-input); padding: calc(var(--space-3) / 2 - var(--border-width-hairline)) var(--space-2); line-height: calc(var(--control-height-input) - var(--space-3)); cursor: pointer; }
+/* A file input counts as "read-only" to the browser; it is not a locked field. */
+input.control[type="file"]:read-only:not(:disabled) { background: var(--color-surface-card); }
+input.control[type="file"]::file-selector-button {
+  height: calc(var(--control-height-input) - var(--space-3));
+  margin-inline-end: var(--space-3);
+  padding-inline: var(--space-4);
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+input.control[type="file"]:hover::file-selector-button { border-color: var(--color-border-control-hover); }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { Button, CheckboxField, Notice, SelectField, TextField } from "@/design-system/components";
+import { Button, CheckboxField, IsoDateField, Notice, ListboxField, TextField } from "@/design-system/components";
 import { Surface } from "@/design-system/primitives";
 import { saveContentAction } from "../actions";
 import { keepValues } from "./keep-values";
@@ -97,12 +97,12 @@ export function ContentForm({
                 <TextField id={fid("slug")} name="slug" label="Address (slug)" requirementText={mod.slugRequired ? "Required" : "Optional"} hint="Lower-case letters, numbers and hyphens. Same for both languages, e.g. about-us." defaultValue={values.slug} error={err("slug")} autoComplete="off" spellCheck={false} />
               ) : null}
               {mod.supports.visibility ? (
-                <SelectField id={fid("visibility")} name="visibility" label="Visibility" hint="Unlisted pages work by their address but are left out of menus and the sitemap." defaultValue={values.visibility} options={[{ value: "PUBLIC", label: "Public" }, { value: "UNLISTED", label: "Unlisted" }]} />
+                <ListboxField id={fid("visibility")} name="visibility" label="Visibility" hint="Unlisted pages work by their address but are left out of menus and the sitemap." defaultValue={values.visibility} options={[{ value: "PUBLIC", label: "Public" }, { value: "UNLISTED", label: "Unlisted" }]} />
               ) : null}
               {mod.supports.schedule ? (
                 <>
-                  <TextField id={fid("publishAt")} name="publishAt" type="datetime-local" label="Publish from (Kuwait time)" requirementText="Optional" hint="Leave empty to show as soon as it is published." defaultValue={values.publishAt} error={err("publishAt")} />
-                  <TextField id={fid("expiresAt")} name="expiresAt" type="datetime-local" label="Expires (Kuwait time)" requirementText="Optional" defaultValue={values.expiresAt} error={err("expiresAt")} />
+                  <IsoDateField id={fid("publishAt")} name="publishAt" withTime label="Publish from (Kuwait time)" requirementText="Optional" hint="Leave empty to show as soon as it is published." defaultValue={values.publishAt} error={err("publishAt")} />
+                  <IsoDateField id={fid("expiresAt")} name="expiresAt" withTime label="Expires (Kuwait time)" requirementText="Optional" defaultValue={values.expiresAt} error={err("expiresAt")} />
                 </>
               ) : null}
             </div>
@@ -132,7 +132,7 @@ export function ContentForm({
                       <TextField multiline id={fid(`${l}.seoDescription`)} name={`${l}.seoDescription`} lang={lang} label="SEO description" requirementText="Optional" hint="About 150 characters." defaultValue={t.seoDescription} error={err(`${l}.seoDescription`)} maxLength={320} rows={2} />
                     </>
                   ) : null}
-                  <SelectField id={fid(`${l}.state`)} name={`${l}.state`} label="This language is" defaultValue={t.state === "EMPTY" ? "DRAFT" : t.state} options={[{ value: "DRAFT", label: "Still being written" }, { value: "READY", label: "Ready for review" }]} />
+                  <ListboxField id={fid(`${l}.state`)} name={`${l}.state`} label="This language is" defaultValue={t.state === "EMPTY" ? "DRAFT" : t.state} options={[{ value: "DRAFT", label: "Still being written" }, { value: "READY", label: "Ready for review" }]} />
                 </fieldset>
               </Surface>
             );
@@ -166,9 +166,9 @@ function TypeDetails({
         <Surface className={styles.card}>
           <h2 className={styles.cardTitle}>Date, time and place</h2>
           <div className={styles.fieldGrid}>
-            <TextField id={fid("detail.startsAt")} name="detail.startsAt" type="datetime-local" label="Starts (Kuwait time)" requirementText="Required" defaultValue={str("startsAt")} error={err("detail.startsAt")} />
-            <TextField id={fid("detail.endsAt")} name="detail.endsAt" type="datetime-local" label="Ends (Kuwait time)" requirementText="Optional" defaultValue={str("endsAt")} error={err("detail.endsAt")} />
-            <SelectField
+            <IsoDateField id={fid("detail.startsAt")} name="detail.startsAt" withTime label="Starts (Kuwait time)" requirementText="Required" defaultValue={str("startsAt")} error={err("detail.startsAt")} />
+            <IsoDateField id={fid("detail.endsAt")} name="detail.endsAt" withTime label="Ends (Kuwait time)" requirementText="Optional" defaultValue={str("endsAt")} error={err("detail.endsAt")} />
+            <ListboxField
               id={fid("detail.locationKind")} name="detail.locationKind" label="Where" defaultValue={str("locationKind") || "TO_BE_ANNOUNCED"}
               options={[{ value: "TO_BE_ANNOUNCED", label: "To be announced" }, { value: "NECK", label: "NECK" }, { value: "MEMBERS_HOMES", label: "Church members' homes (no address shown)" }, { value: "OTHER", label: "Another place" }]}
             />
@@ -183,9 +183,24 @@ function TypeDetails({
           <div className={styles.fieldGrid}>
             <TextField id={fid("detail.speaker")} name="detail.speaker" label="Speaker" defaultValue={str("speaker")} error={err("detail.speaker")} maxLength={200} />
             <TextField id={fid("detail.bibleReference")} name="detail.bibleReference" label="Bible reference" hint="For example John 3:16. Reference only, no verse text." defaultValue={str("bibleReference")} error={err("detail.bibleReference")} maxLength={120} />
-            <TextField id={fid("detail.sermonDate")} name="detail.sermonDate" type="date" label="Sermon date" defaultValue={str("sermonDate")} error={err("detail.sermonDate")} />
+            <IsoDateField id={fid("detail.sermonDate")} name="detail.sermonDate" label="Sermon date" defaultValue={str("sermonDate")} error={err("detail.sermonDate")} />
             <TextField id={fid("detail.videoUrl")} name="detail.videoUrl" type="url" label="Video link" hint="A https:// link to the church's own video (YouTube). The video is linked, never downloaded or re-hosted." defaultValue={str("videoUrl")} error={err("detail.videoUrl")} />
-            <SelectField id={fid("detail.thumbnailAssetId")} name="detail.thumbnailAssetId" label="Thumbnail" hint="Upload images in Media first." defaultValue={str("thumbnailAssetId")} options={mediaOptions} />
+            <ListboxField id={fid("detail.thumbnailAssetId")} name="detail.thumbnailAssetId" label="Thumbnail" search={{ label: "Search the list", none: "No match" }} hint="Upload images in Media first." defaultValue={str("thumbnailAssetId")} options={mediaOptions} />
+          </div>
+        </Surface>
+      );
+    case "SONG":
+      return (
+        <Surface className={styles.card}>
+          <h2 className={styles.cardTitle}>Song details</h2>
+          <div className={styles.fieldGrid}>
+            <TextField id={fid("detail.singerEn")} name="detail.singerEn" label="Singer (English)" requirementText="Optional" defaultValue={str("singerEn")} error={err("detail.singerEn")} maxLength={200} />
+            <TextField id={fid("detail.singerTa")} name="detail.singerTa" lang="ta" label="Singer (Tamil)" requirementText="Optional" defaultValue={str("singerTa")} error={err("detail.singerTa")} maxLength={200} />
+            <ListboxField id={fid("detail.language")} name="detail.language" label="Language" defaultValue={str("language") || "TA"} options={[{ value: "TA", label: "Tamil" }, { value: "ML", label: "Malayalam" }, { value: "TA_ML", label: "Tamil and Malayalam" }, { value: "EN", label: "English" }, { value: "HI", label: "Hindi" }]} />
+            <TextField id={fid("detail.length")} name="detail.length" label="Length" requirementText="Optional" hint="Minutes and seconds, for example 4:46." defaultValue={str("length")} error={err("detail.length")} maxLength={8} />
+            <IsoDateField id={fid("detail.sharedOn")} name="detail.sharedOn" label="Date shared" defaultValue={str("sharedOn")} error={err("detail.sharedOn")} />
+            <TextField id={fid("detail.videoUrl")} name="detail.videoUrl" type="url" label="Video link" hint="A https:// link to the church's own video (YouTube). The video is linked, never downloaded or re-hosted." defaultValue={str("videoUrl")} error={err("detail.videoUrl")} />
+            <ListboxField id={fid("detail.coverAssetId")} name="detail.coverAssetId" label="Picture" search={{ label: "Search the list", none: "No match" }} hint="Upload pictures in Media first. Without one, the website shows a church painting." defaultValue={str("coverAssetId")} options={mediaOptions} />
           </div>
         </Surface>
       );
@@ -194,7 +209,7 @@ function TypeDetails({
         <Surface className={styles.card}>
           <h2 className={styles.cardTitle}>Ministry details</h2>
           <div className={styles.fieldGrid}>
-            <SelectField id={fid("detail.imageAssetId")} name="detail.imageAssetId" label="Image" hint="Upload images in Media first." defaultValue={str("imageAssetId")} options={mediaOptions} />
+            <ListboxField id={fid("detail.imageAssetId")} name="detail.imageAssetId" label="Image" search={{ label: "Search the list", none: "No match" }} hint="Upload images in Media first." defaultValue={str("imageAssetId")} options={mediaOptions} />
             <TextField id={fid("detail.contactText")} name="detail.contactText" label="Public contact line" requirementText="Optional" hint="Shown only after a Church Admin approves it. Changing it withdraws approval." defaultValue={str("contactText")} error={err("detail.contactText")} maxLength={300} />
           </div>
           <CheckboxField id={fid("detail.contactApproved")} name="detail.contactApproved" label="Contact line approved for publication" defaultChecked={d.contactApproved === true} disabled={!isPublisher} hint={isPublisher ? undefined : "Church Admin only."} />
@@ -216,8 +231,8 @@ function TypeDetails({
             <p>Verse text is stored for later. The website shows it only after the publisher&apos;s permission for that translation is recorded under Bible verses → Translations.</p>
           </Notice>
           <div className={styles.fieldGrid}>
-            <SelectField id={fid("detail.cardVariant")} name="detail.cardVariant" label="Card variant" defaultValue={str("cardVariant") || "compact"} options={[{ value: "compact", label: "Compact" }, { value: "landscape", label: "Landscape" }, { value: "square", label: "Square (social)" }, { value: "portrait", label: "Portrait (social)" }]} />
-            <SelectField id={fid("detail.preset")} name="detail.preset" label="Background" defaultValue={str("preset") || "vaigarai"} options={[{ value: "vaigarai", label: "Vaigarai" }, { value: "manal", label: "Manal" }, { value: "kadal", label: "Kadal" }, { value: "andhi", label: "Andhi" }, { value: "thalir", label: "Thalir" }]} />
+            <ListboxField id={fid("detail.cardVariant")} name="detail.cardVariant" label="Card variant" defaultValue={str("cardVariant") || "compact"} options={[{ value: "compact", label: "Compact" }, { value: "landscape", label: "Landscape" }, { value: "square", label: "Square (social)" }, { value: "portrait", label: "Portrait (social)" }]} />
+            <ListboxField id={fid("detail.preset")} name="detail.preset" label="Background" defaultValue={str("preset") || "vaigarai"} options={[{ value: "vaigarai", label: "Vaigarai" }, { value: "manal", label: "Manal" }, { value: "kadal", label: "Kadal" }, { value: "andhi", label: "Andhi" }, { value: "thalir", label: "Thalir" }]} />
           </div>
           <div className={styles.languages}>
             <div className={styles.fieldset}>

@@ -43,6 +43,13 @@
       "when": 1797837522695,
       "tag": "0005_membership",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1798106224656,
+      "tag": "0006_songs_articles",
+      "breakpoints": true
     }
   ]
 }

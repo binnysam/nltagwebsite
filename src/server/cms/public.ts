@@ -1,11 +1,12 @@
 import "server-only";
-import { and, eq, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, like, lt, or, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { kuwaitDateKey } from "@/lib/date";
+import { paintingFor, type CardPicture } from "@/content/paintings";
 import { getDb } from "../db/client";
 import {
-  bibleTranslation, contentItem, contentTranslation, eventDetail, ministryDetail, sermonDetail, testimonyDetail,
-  verseDetail, verseSchedule, verseText, type ContentLocale, type ContentType, type EventLocation,
+  articleDetail, bibleTranslation, contentItem, contentTranslation, eventDetail, mediaAsset, ministryDetail, sermonDetail, songDetail, testimonyDetail,
+  verseDetail, verseSchedule, verseText, type ContentLocale, type ContentType, type EventLocation, type SongLanguage,
 } from "../db/schema";
 import { PUBLIC_CONTENT_TAG } from "./cache";
 import { isPubliclyVisible, pickDailyVerse } from "./rules";
@@ -107,13 +108,44 @@ const eventDetails = cached(
   (rows) => rows.map((d) => ({ ...d, startsAt: new Date(d.startsAt), endsAt: toDate(d.endsAt) })),
 );
 
+/** Card picture columns: the uploaded picture's id and descriptions, or nulls. */
+const cover = { assetId: mediaAsset.id, altTa: mediaAsset.altTa, altEn: mediaAsset.altEn };
+
+const songDetails = cached(
+  "cms-public-song-details",
+  async () =>
+    getDb()
+      .select({
+        itemId: songDetail.itemId, singerTa: songDetail.singerTa, singerEn: songDetail.singerEn, language: songDetail.language,
+        length: songDetail.length, sharedOn: songDetail.sharedOn, videoUrl: songDetail.videoUrl, ...cover,
+      })
+      .from(songDetail)
+      .innerJoin(contentItem, eq(contentItem.id, songDetail.itemId))
+      .leftJoin(mediaAsset, and(eq(mediaAsset.id, songDetail.coverAssetId), isNull(mediaAsset.deletedAt)))
+      .where(publishedIds("SONG")),
+  (rows) => rows,
+);
+
+const articleDetails = cached(
+  "cms-public-article-details",
+  async () =>
+    getDb()
+      .select({ itemId: articleDetail.itemId, topicTa: articleDetail.topicTa, topicEn: articleDetail.topicEn, writer: articleDetail.writer, ...cover, coverAltTa: articleDetail.coverAltTa, coverAltEn: articleDetail.coverAltEn })
+      .from(articleDetail)
+      .innerJoin(contentItem, eq(contentItem.id, articleDetail.itemId))
+      .leftJoin(mediaAsset, and(eq(mediaAsset.id, articleDetail.coverAssetId), isNull(mediaAsset.deletedAt)))
+      .where(publishedIds("ARTICLE")),
+  (rows) => rows,
+);
+
 const sermonDetails = cached(
   "cms-public-sermon-details",
   async () =>
     getDb()
-      .select({ itemId: sermonDetail.itemId, speaker: sermonDetail.speaker, bibleReference: sermonDetail.bibleReference, sermonDate: sermonDetail.sermonDate, videoUrl: sermonDetail.videoUrl })
+      .select({ itemId: sermonDetail.itemId, speaker: sermonDetail.speaker, bibleReference: sermonDetail.bibleReference, sermonDate: sermonDetail.sermonDate, videoUrl: sermonDetail.videoUrl, ...cover })
       .from(sermonDetail)
       .innerJoin(contentItem, eq(contentItem.id, sermonDetail.itemId))
+      .leftJoin(mediaAsset, and(eq(mediaAsset.id, sermonDetail.thumbnailAssetId), isNull(mediaAsset.deletedAt)))
       .where(publishedIds("SERMON")),
   (rows) => rows,
 );
@@ -122,9 +154,10 @@ const ministryDetails = cached(
   "cms-public-ministry-details",
   async () =>
     getDb()
-      .select({ itemId: ministryDetail.itemId, contactText: ministryDetail.contactText, contactApproved: ministryDetail.contactApproved })
+      .select({ itemId: ministryDetail.itemId, contactText: ministryDetail.contactText, contactApproved: ministryDetail.contactApproved, ...cover })
       .from(ministryDetail)
       .innerJoin(contentItem, eq(contentItem.id, ministryDetail.itemId))
+      .leftJoin(mediaAsset, and(eq(mediaAsset.id, ministryDetail.imageAssetId), isNull(mediaAsset.deletedAt)))
       .where(publishedIds("MINISTRY")),
   (rows) => rows,
 );
@@ -187,18 +220,88 @@ export interface PublicSermon extends PublicItem {
   /** "YYYY-MM-DD" (Kuwait date as entered) or null. */
   sermonDate: string | null;
   videoUrl: string;
+  /** The same sermon's title in the other language ("" when it has none). */
+  otherTitle: string;
+  /** Length in whole minutes, when known. */
+  minutes: number | null;
+  picture: CardPicture;
+  /** Moments in the video, in seconds from the start. */
+  chapters: { at: number; label: string }[];
+}
+
+export type { SongLanguage };
+
+export interface PublicSong extends PublicItem {
+  otherTitle: string;
+  singer: string;
+  language: SongLanguage;
+  /** "4:46" or "". */
+  length: string;
+  /** "YYYY-MM-DD" or null. */
+  sharedOn: string | null;
+  videoUrl: string;
+  picture: CardPicture;
+}
+
+export interface PublicArticle extends PublicItem {
+  otherTitle: string;
+  topic: string;
+  writer: string;
+  picture: CardPicture;
+}
+
+/** The uploaded picture of a record, or its steady church painting. */
+const pictureOf = (id: string, d: { assetId: string | null; altTa: string | null; altEn: string | null } | undefined, locale: ContentLocale): CardPicture =>
+  d?.assetId ? { kind: "upload", assetId: d.assetId, alt: (locale === "ta" ? d.altTa || d.altEn : d.altEn || d.altTa) ?? "" } : paintingFor(id);
+
+/** Items of one type with the same items' titles in the other language. */
+async function withOtherTitles(type: ContentType, locale: ContentLocale, now: Date) {
+  const [items, others] = await Promise.all([listPublished(type, locale, now), listPublished(type, locale === "ta" ? "en" : "ta", now)]);
+  const titles = new Map(others.map((o) => [o.id, o.title]));
+  return items.map((i) => ({ ...i, otherTitle: titles.get(i.id) ?? "" }));
+}
+
+const day = (v: unknown) => (v ? String(v).slice(0, 10) : null);
+
+/** Newest song first. */
+export async function listPublishedSongs(locale: ContentLocale, now = new Date()): Promise<PublicSong[]> {
+  const items = await withOtherTitles("SONG", locale, now);
+  if (!items.length) return [];
+  const byId = new Map((await songDetails()).map((d) => [d.itemId, d]));
+  return items
+    .map((i) => {
+      const d = byId.get(i.id);
+      return {
+        ...i, singer: (locale === "ta" ? d?.singerTa || d?.singerEn : d?.singerEn || d?.singerTa) ?? "", language: d?.language ?? "TA",
+        length: d?.length ?? "", sharedOn: day(d?.sharedOn), videoUrl: d?.videoUrl ?? "", picture: pictureOf(i.id, d, locale),
+      };
+    })
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || (b.sharedOn ?? "").localeCompare(a.sharedOn ?? ""));
+}
+
+/** Featured first, then newest article first. */
+export async function listPublishedArticles(locale: ContentLocale, now = new Date()): Promise<PublicArticle[]> {
+  const items = await withOtherTitles("ARTICLE", locale, now);
+  if (!items.length) return [];
+  const byId = new Map((await articleDetails()).map((d) => [d.itemId, d]));
+  return items.map((i) => {
+    const d = byId.get(i.id);
+    return { ...i, topic: (locale === "ta" ? d?.topicTa || d?.topicEn : d?.topicEn || d?.topicTa) ?? "", writer: d?.writer ?? "", picture: pictureOf(i.id, d && { assetId: d.assetId, altTa: d.coverAltTa || d.altTa, altEn: d.coverAltEn || d.altEn }, locale) };
+  });
 }
 
 /** Newest sermon first (by sermon date, then publication). */
 export async function listPublishedSermons(locale: ContentLocale, now = new Date()): Promise<PublicSermon[]> {
-  const items = await listPublished("SERMON", locale, now);
+  const items = await withOtherTitles("SERMON", locale, now);
   if (!items.length) return [];
   const byId = new Map((await sermonDetails()).map((d) => [d.itemId, d]));
   return items
     .map((i) => {
       const d = byId.get(i.id);
-      const date = d?.sermonDate ? String(d.sermonDate).slice(0, 10) : null;
-      return { ...i, speaker: d?.speaker ?? "", bibleReference: d?.bibleReference ?? "", sermonDate: date, videoUrl: d?.videoUrl ?? "" };
+      return {
+        ...i, speaker: d?.speaker ?? "", bibleReference: d?.bibleReference ?? "", sermonDate: day(d?.sermonDate), videoUrl: d?.videoUrl ?? "",
+        minutes: null, picture: pictureOf(i.id, d, locale), chapters: [],
+      };
     })
     .sort((a, b) => Number(b.featured) - Number(a.featured) || (b.sermonDate ?? "").localeCompare(a.sermonDate ?? ""));
 }
@@ -206,16 +309,18 @@ export async function listPublishedSermons(locale: ContentLocale, now = new Date
 export interface PublicMinistry extends PublicItem {
   /** Public contact line, only once a Church Admin approved it. */
   contact: string;
+  otherTitle: string;
+  picture: CardPicture;
 }
 
 export async function listPublishedMinistries(locale: ContentLocale, now = new Date()): Promise<PublicMinistry[]> {
-  const items = await listPublished("MINISTRY", locale, now);
+  const items = await withOtherTitles("MINISTRY", locale, now);
   if (!items.length) return [];
   const byId = new Map((await ministryDetails()).map((d) => [d.itemId, d]));
   return items
     .map((i) => {
       const d = byId.get(i.id);
-      return { ...i, contact: d?.contactApproved ? d.contactText : "" };
+      return { ...i, contact: d?.contactApproved ? d.contactText : "", picture: pictureOf(i.id, d, locale) };
     })
     .sort((a, b) => a.title.localeCompare(b.title, locale));
 }
@@ -293,4 +398,49 @@ export async function getDailyVerse(now = new Date()): Promise<PublicVerse | nul
   if (!chosen) return null;
   const card = await verseCard(chosen.id);
   return { id: chosen.id, dateKey, ...card };
+}
+
+/** One earlier day of the verse list: the reference only, never the verse text. */
+export interface PastVerse {
+  dateKey: string;
+  reference: string;
+}
+
+/**
+ * Verses the church chose for the days before today, newest first (verse_schedule). Days without a
+ * chosen verse are left out: they are not invented afterwards.
+ */
+export async function listEarlierVerses(locale: ContentLocale, limit = 3, now = new Date()): Promise<PastVerse[]> {
+  const rows = await getDb()
+    .select({ dateKey: verseSchedule.dateKey, reference: verseText.reference, locale: bibleTranslation.locale, publishAt: contentItem.publishAt, expiresAt: contentItem.expiresAt })
+    .from(verseSchedule)
+    .innerJoin(contentItem, eq(contentItem.id, verseSchedule.itemId))
+    .innerJoin(verseText, eq(verseText.itemId, verseSchedule.itemId))
+    .innerJoin(bibleTranslation, eq(bibleTranslation.id, verseText.translationId))
+    .where(and(publishedIds("VERSE"), lt(verseSchedule.dateKey, kuwaitDateKey(now)), eq(bibleTranslation.locale, locale), sql`${verseText.reference} <> ''`))
+    .orderBy(desc(verseSchedule.dateKey))
+    .limit(limit);
+  return rows.map((r) => ({ dateKey: String(r.dateKey).slice(0, 10), reference: r.reference }));
+}
+
+/**
+ * True while a picture belongs to published, publicly visible content (sermon, song, article or
+ * ministry), as its cover or inside its text. The public picture route serves nothing else from the media library.
+ */
+export async function isPublicPicture(assetId: string, now = new Date()): Promise<boolean> {
+  const db = getDb();
+  const uses = await Promise.all([
+    db.select({ id: sermonDetail.itemId }).from(sermonDetail).where(eq(sermonDetail.thumbnailAssetId, assetId)),
+    db.select({ id: ministryDetail.itemId }).from(ministryDetail).where(eq(ministryDetail.imageAssetId, assetId)),
+    db.select({ id: songDetail.itemId }).from(songDetail).where(eq(songDetail.coverAssetId, assetId)),
+    db.select({ id: articleDetail.itemId }).from(articleDetail).where(eq(articleDetail.coverAssetId, assetId)),
+    db.select({ id: contentTranslation.itemId }).from(contentTranslation).where(and(like(contentTranslation.bodyMd, `%/content-image/${assetId}/%`), sql`${contentTranslation.title} <> ''`)),
+  ]);
+  const ids = uses.flat().map((u) => u.id);
+  if (!ids.length) return false;
+  const items = await db
+    .select({ type: contentItem.type, status: contentItem.status, deletedAt: contentItem.deletedAt, publishAt: contentItem.publishAt, expiresAt: contentItem.expiresAt })
+    .from(contentItem)
+    .where(inArray(contentItem.id, ids));
+  return items.some((i) => isPubliclyVisible(i, now));
 }

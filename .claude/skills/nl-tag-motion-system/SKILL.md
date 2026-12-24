@@ -18,7 +18,8 @@ Calm, purposeful motion that never distracts from worship or reading.
 - Hero motion starts only after hydration (no JavaScript → still), pauses off screen and when the viewer pauses it, and is a still Vaigarai frame under reduced motion.
 - Animate `transform` and `opacity` only. No `filter: blur()` animation; hero fields carry their soft edge in `radial-gradient(closest-side, …)`.
 - Over the moving hero, glass uses `--color-glass-fill-solid` and no `backdrop-filter`.
-- No parallax, scroll-jacking, bounce, or looping motion outside the hero. No exceptions: the loading indicator is a static ring beside its label (owner decision, Phase 2 review). A unit test fails on any `@keyframes` outside `Hero/hero.module.css`, and on any hero keyframe that changes something other than opacity or transform.
+- Public pages open, reveal and drift only through `data-opening`, `data-reveal` and `data-parallax` (`PageMotion`, `styles/motion.css`; owner approval 24 Dec 2026). Don't add new values, scroll listeners or libraries without approval.
+- No scroll-jacking, bounce, or looping motion outside the hero. The loading indicator is a static ring beside its label (owner decision, Phase 2 review). A unit test fails on any `@keyframes` outside `Hero/hero.module.css` and `styles/motion.css`, and on any keyframe that changes something other than opacity or transform.
 - Hero must have a visible pause control (WCAG 2.2.2), hidden when reduced motion is on (hero is then static).
 - Reveals start from a visible state; content never waits on JavaScript or an observer.
 - Stagger at most 4 items, 60ms apart.

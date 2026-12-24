@@ -1,4 +1,7 @@
-/* Account and sign-in pages: one narrow editorial column on paper (page-composition: lists before grids). */
+/* Account and sign-in pages: one white sheet on the taupe band (redesign, 24 Dec 2026). */
+.band { min-height: calc(100dvh - var(--site-header-height)); padding-block: var(--space-7); background: var(--band-surface); }
+.sheet { width: fit-content; min-width: min(100%, calc(var(--layout-content) / 2.5)); max-width: 100%; margin-inline: auto; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-surface-card); }
+@media (min-width: 768px) { .band { padding-block: var(--space-9); } .sheet { padding: var(--space-7); } }
 .column {
   max-width: var(--measure-en);
 }

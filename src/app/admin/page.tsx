@@ -51,6 +51,7 @@ export default async function DashboardPage() {
       <PageHead
         title="Dashboard"
         lead={isAdmin ? "Everything waiting for you, and what is coming up. Times are Kuwait time." : "Your drafts and what is coming up. A Church Admin publishes submitted content. Times are Kuwait time."}
+        actions={can(ctx.actor.principal, "content.draft.edit") ? <ButtonLink href="/admin/articles/new">New article</ButtonLink> : undefined}
       />
 
       <section aria-labelledby="stats-h">
@@ -70,7 +71,7 @@ export default async function DashboardPage() {
       <section className={styles.section} aria-labelledby="quick-h">
         <Heading level={2} styleAs="h3" id="quick-h">Quick actions</Heading>
         <div className={styles.workflow}>
-          <ButtonLink href="/admin/announcements/new">New announcement</ButtonLink>
+          <ButtonLink href="/admin/announcements/new" variant="secondary">New announcement</ButtonLink>
           <ButtonLink href="/admin/events/new" variant="secondary">New special meeting</ButtonLink>
           <ButtonLink href="/admin/sermons/new" variant="secondary">New sermon</ButtonLink>
           <ButtonLink href="/admin/pages/new" variant="secondary">New page</ButtonLink>
@@ -79,6 +80,21 @@ export default async function DashboardPage() {
       </section>
 
       <div className={`${styles.twoCol} ${styles.section}`}>
+        <section aria-labelledby="attention-h">
+          <Surface className={styles.card}>
+            <Heading level={2} styleAs="h3" id="attention-h">Needs your attention</Heading>
+            {data.attention.length === 0 ? <Text>Nothing is waiting for you.</Text> : null}
+            <ul className={styles.plainList}>
+              {data.attention.map((r) => (
+                <li key={r.id}>
+                  <Link className={styles.rowLink} href={`/admin/${moduleByType(r.type).segment}/${r.id}`}><Titles ta={r.titleTa} en={r.titleEn} /></Link>
+                  <StatusTag item={r} now={now} />
+                </li>
+              ))}
+            </ul>
+          </Surface>
+        </section>
+
         <section aria-labelledby="upcoming-h">
           <Surface className={styles.card}>
             <Heading level={2} styleAs="h3" id="upcoming-h">Coming up</Heading>
@@ -103,32 +119,6 @@ export default async function DashboardPage() {
             </ul>
             <Text variant="small" tone="secondary">Regular meetings for the next 7 days (approved Gate 0 schedule) and the next special meetings.</Text>
           </Surface>
-        </section>
-
-        <section>
-          <DataTable caption="Content by type">
-            <thead>
-              <tr>
-                <th scope="col">Type</th>
-                <th scope="col">Published</th>
-                <th scope="col">In review</th>
-                <th scope="col">Drafts</th>
-              </tr>
-            </thead>
-            <tbody>
-              {MODULES.map((m) => {
-                const c = data.counts[m.type];
-                return (
-                  <tr key={m.type}>
-                    <th scope="row"><Link className={styles.rowLink} href={`/admin/${m.segment}`}>{m.label}</Link></th>
-                    <td>{c?.PUBLISHED ?? 0}</td>
-                    <td>{c?.IN_REVIEW ?? 0}</td>
-                    <td>{c?.DRAFT ?? 0}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </DataTable>
         </section>
       </div>
 
@@ -163,6 +153,32 @@ export default async function DashboardPage() {
             </tbody>
           </DataTable>
         )}
+      </section>
+
+      <section className={styles.section}>
+        <DataTable caption="Content by type">
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">Published</th>
+              <th scope="col">In review</th>
+              <th scope="col">Drafts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {MODULES.map((m) => {
+              const c = data.counts[m.type];
+              return (
+                <tr key={m.type}>
+                  <th scope="row"><Link className={styles.rowLink} href={`/admin/${m.segment}`}>{m.label}</Link></th>
+                  <td>{c?.PUBLISHED ?? 0}</td>
+                  <td>{c?.IN_REVIEW ?? 0}</td>
+                  <td>{c?.DRAFT ?? 0}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </DataTable>
       </section>
 
       {data.adminActivity ? (

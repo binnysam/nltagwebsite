@@ -1,7 +1,7 @@
 /* Text styles (§4.3). English values by default; :lang(ta) switches family, size, line height
    and removes tracking. Tamil never takes negative tracking or uppercase transforms. */
 
-.displayXl, .displayL, .h1, .h2, .h3 {
+.displayXl, .displayL, .title, .h1, .h2, .h3 {
   font-family: var(--font-stack-en-display);
   color: var(--color-text-primary);
   text-wrap: balance;
@@ -18,6 +18,13 @@
   font-weight: var(--font-weight-display-en);
   line-height: var(--leading-display-en);
   letter-spacing: var(--tracking-display-en);
+}
+/* Section title of the minimal pages: 28 → 40px, light */
+.title {
+  font-size: var(--text-h1);
+  font-weight: var(--font-weight-display-en);
+  line-height: var(--leading-h1-en);
+  letter-spacing: var(--site-title-tracking-en);
 }
 .h1 {
   font-size: var(--text-h1);
@@ -38,7 +45,7 @@
   letter-spacing: var(--tracking-h3-en);
 }
 
-.displayXl:lang(ta), .displayL:lang(ta), .h1:lang(ta), .h2:lang(ta), .h3:lang(ta) {
+.displayXl:lang(ta), .displayL:lang(ta), .title:lang(ta), .h1:lang(ta), .h2:lang(ta), .h3:lang(ta) {
   font-family: var(--font-stack-ta-display);
   letter-spacing: var(--tracking-ta);
   text-transform: none;
@@ -53,7 +60,7 @@
   font-weight: var(--font-weight-display-ta-large);
   line-height: var(--leading-display-l-ta);
 }
-.h1:lang(ta) { font-weight: var(--font-weight-display-ta-small); line-height: var(--leading-h1-ta); }
+.title:lang(ta), .h1:lang(ta) { font-weight: var(--font-weight-display-ta-small); line-height: var(--leading-h1-ta); }
 .h2:lang(ta) { font-weight: var(--font-weight-display-ta-small); line-height: var(--leading-h2-ta); }
 .h3:lang(ta) { font-weight: var(--font-weight-display-ta-small); line-height: var(--leading-h3-ta); }
 
@@ -81,6 +88,7 @@
 .secondary { color: var(--color-text-secondary); }
 .strongSecondary { color: var(--color-text-strong-secondary); }
 .onGradient { color: var(--color-text-on-gradient); }
+.inherit { color: inherit; }
 
 /* Weight */
 .medium { font-weight: var(--font-weight-medium); }

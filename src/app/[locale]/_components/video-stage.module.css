@@ -1,0 +1,13 @@
+/* 16:9 player area with a painting until the visitor presses play. */
+.frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-xl); background: var(--band-surface); }
+.frame:focus { outline: none; }
+.facade { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.facade:focus-visible { outline: var(--focus-ring); outline-offset: calc(var(--focus-ring-offset) * -3); border-radius: var(--radius-xl); }
+.picture { width: 100%; height: 100%; object-fit: cover; }
+.mark {
+  position: absolute; inset: 0; display: grid; place-items: center; width: var(--play-size-large); height: var(--play-size-large); margin: auto;
+  border-radius: var(--radius-pill); background: var(--color-surface-card); color: var(--color-text-primary);
+}
+.facade:hover .mark { background: var(--color-surface-sunken); }
+.player { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.notice { margin: var(--space-3) 0 0; color: var(--color-text-secondary); font-size: var(--text-small); text-align: center; }

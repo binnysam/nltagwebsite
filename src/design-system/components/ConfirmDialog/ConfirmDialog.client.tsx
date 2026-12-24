@@ -15,6 +15,10 @@ export interface ConfirmButtonProps {
   confirmLabel: string;
   variant?: Exclude<ButtonVariant, "glass">;
   compact?: boolean;
+  /** Words of the button that closes the dialog. */
+  cancelLabel?: string;
+  /** Red confirm button, for what cannot be undone. */
+  danger?: boolean;
   /** Name/value sent with the form when confirmed (e.g. action=delete). */
   name?: string;
   value?: string;
@@ -25,7 +29,7 @@ export interface ConfirmButtonProps {
  * <dialog>: focus moves into it, Tab stays inside, Escape and Cancel close it and return focus
  * to the trigger. Without JavaScript the trigger stays a plain button and nothing is submitted.
  */
-export function ConfirmButton({ label, title, message, confirmLabel, variant = "secondary", compact, name, value }: ConfirmButtonProps) {
+export function ConfirmButton({ label, title, message, confirmLabel, variant = "secondary", compact, cancelLabel = "Cancel", danger, name, value }: ConfirmButtonProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   return (
@@ -38,9 +42,9 @@ export function ConfirmButton({ label, title, message, confirmLabel, variant = "
         <div id={`${id}-m`} className={styles.message}>{message}</div>
         <div className={styles.actions}>
           <Button variant="secondary" onClick={() => ref.current?.close()} autoFocus>
-            Cancel
+            {cancelLabel}
           </Button>
-          <Button variant="primary" type="submit" name={name} value={value} onClick={() => ref.current?.close()}>
+          <Button variant="primary" className={danger ? styles.danger : undefined} type="submit" name={name} value={value} onClick={() => ref.current?.close()}>
             {confirmLabel}
           </Button>
         </div>

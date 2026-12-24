@@ -1,15 +1,18 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { publicFormsEnabled } from "@/server/forms/service";
 import { membershipConfigured } from "@/server/membership/mode";
 import { CONTENT_TYPES, STAFF_ROLES, TESTIMONY_PERMISSIONS, type ContentType, type StaffRole } from "@/server/db/schema";
 import { moduleByType } from "@/server/cms/registry";
-import { dateKeySchema, normalizeText, parseContentForm, translationPermissionSchema } from "@/server/cms/schemas";
+import { dateKeySchema, normalizeText, parseContentForm, reviewNoteSchema, translationPermissionSchema } from "@/server/cms/schemas";
 import {
   createItem, deleteMedia, grantRoleByEmail, recordTestimonyPermission, revokeRoleFor, scheduleVerse, setTranslationPermission,
   transition, updateItem, uploadMedia,
 } from "@/server/cms/service";
+import { importVerses, publishDraftVerses } from "@/server/cms/verse-import";
+import { resetVersePicture, setVersePicture } from "@/server/cms/verse-picture";
 import type { ContentAction } from "@/server/cms/rules";
 import { actionCtx, errorKey, errorState, type ActionState } from "./_lib/staff";
 
@@ -34,20 +37,66 @@ export async function saveContentAction(prev: ActionState, fd: FormData): Promis
     const n = Object.keys(parsed.errors).length;
     return { ok: false, seq, message: `${n} ${n === 1 ? "field needs" : "fields need"} attention. Nothing was saved.`, errors: parsed.errors };
   }
-  const id = str(fd, "id");
-  let createdId: string | null = null;
+  // What to do after saving: stay, open the preview, or move the item on in the workflow.
+  const intent = str(fd, "intent");
+  let id = str(fd, "id");
+  let done = id ? "" : "created";
+  let version: number;
   try {
     if (!id) {
-      createdId = (await createItem(ctx, type, parsed.data)).id;
+      ({ id, version } = await createItem(ctx, type, parsed.data));
     } else {
-      const version = Number(str(fd, "version"));
-      const r = await updateItem(ctx, id, version, parsed.data);
-      return { ok: true, seq, message: "Saved.", version: r.version };
+      ({ version } = await updateItem(ctx, id, Number(str(fd, "version")), parsed.data));
     }
   } catch (e) {
     return errorState(e, seq);
   }
-  redirect(`/admin/${moduleByType(type).segment}/${createdId}?done=created`);
+  const item = `/admin/${moduleByType(type).segment}/${id}`;
+  if (intent === "preview") redirect(`/admin/preview/${id}`);
+  if (intent === "submit" || intent === "publish") {
+    // The text is saved by now; if the next step is refused, the item page says why.
+    let refused: string | null = null;
+    try {
+      await transition(ctx, id, intent);
+      done = intent;
+    } catch (e) {
+      refused = errorKey(e);
+    }
+    if (refused) redirect(`${item}?error=${refused}`);
+  }
+  if (done && intent !== "leave") redirect(`${item}?done=${done}`);
+  return { ok: true, seq, message: "Saved.", version, id };
+}
+
+export async function importVersesAction(prev: ActionState, fd: FormData): Promise<ActionState> {
+  const seq = prev.seq + 1;
+  const ctx = await actionCtx();
+  if (!ctx) return { ...SIGNED_OUT, seq };
+  const file = fd.get("worksheet");
+  if (!(file instanceof File) || !file.size || file.size > 200_000) {
+    return { ok: false, seq, message: "Choose the worksheet file (up to 200 KB).", errors: { worksheet: "Choose the worksheet file (up to 200 KB)." } };
+  }
+  try {
+    const { created, skipped } = await importVerses(ctx, await file.text());
+    revalidatePath("/admin/verses");
+    return { ok: true, seq, message: `${created} added as drafts, ${skipped} already there. Nothing was published.` };
+  } catch (e) {
+    return errorState(e, seq);
+  }
+}
+
+export async function publishDraftVersesAction(prev: ActionState): Promise<ActionState> {
+  const seq = prev.seq + 1;
+  const ctx = await actionCtx();
+  if (!ctx) return { ...SIGNED_OUT, seq };
+  try {
+    const n = await publishDraftVerses(ctx);
+    revalidatePath("/admin/verses");
+    return { ok: true, seq, message: `${n} ${n === 1 ? "verse" : "verses"} published.` };
+  } catch (e) {
+    revalidatePath("/admin/verses");
+    return errorState(e, seq);
+  }
 }
 
 const WORKFLOW: readonly Exclude<ContentAction, "edit">[] = ["submit", "publish", "unpublish", "archive", "return_to_draft", "delete", "restore"];
@@ -59,9 +108,11 @@ export async function workflowAction(fd: FormData) {
   const action = str(fd, "action") as Exclude<ContentAction, "edit">;
   if (!ctx || !isType(type) || !WORKFLOW.includes(action)) redirect("/admin");
   const segment = moduleByType(type).segment;
-  let target = `/admin/${segment}/${id}?done=${action}`;
+  const note = reviewNoteSchema.safeParse(str(fd, "note"));
+  if (!note.success) redirect(`/admin/${segment}/${id}?error=invalid`);
+  let target = `/admin/${segment}/${id}?done=${action === "return_to_draft" && note.data ? "sent_back" : action}`;
   try {
-    await transition(ctx, id, action);
+    await transition(ctx, id, action, note.data);
     if (action === "delete") target = `/admin/${segment}?done=deleted`;
   } catch (e) {
     target = `/admin/${segment}/${id}?error=${errorKey(e)}`;
@@ -120,9 +171,29 @@ export async function uploadMediaAction(prev: ActionState, fd: FormData): Promis
   const altEn = normalizeText(fd.get("altEn")).slice(0, 300);
   const altTa = normalizeText(fd.get("altTa")).slice(0, 300);
   if (/<[a-z!/?]/i.test(altEn + altTa)) return { ok: false, seq, message: "HTML is not allowed in descriptions." };
+  if (!altEn && !altTa) return { ok: false, seq, message: "Describe the picture first." };
+  if (fd.get("permission") !== "on") return { ok: false, seq, message: "Confirm that the church may use this picture." };
   try {
-    await uploadMedia(ctx, { bytes: new Uint8Array(await file.arrayBuffer()) }, { ta: altTa, en: altEn });
-    return { ok: true, seq, message: "Image uploaded." };
+    const { id } = await uploadMedia(ctx, { bytes: new Uint8Array(await file.arrayBuffer()) }, { ta: altTa, en: altEn });
+    return { ok: true, seq, message: "Picture added.", id };
+  } catch (e) {
+    return errorState(e, seq);
+  }
+}
+
+export async function versePictureAction(prev: ActionState, fd: FormData): Promise<ActionState> {
+  const seq = prev.seq + 1;
+  const ctx = await actionCtx();
+  if (!ctx) return { ...SIGNED_OUT, seq };
+  const file = fd.get("file");
+  try {
+    if (fd.get("intent") === "reset") {
+      await resetVersePicture(ctx);
+      return { ok: true, seq, message: "The default picture is back on the homepage." };
+    }
+    if (!(file instanceof File) || file.size === 0) return { ok: false, seq, message: "Choose an image to upload.", errors: { file: "Choose an image to upload." } };
+    await setVersePicture(ctx, new Uint8Array(await file.arrayBuffer()));
+    return { ok: true, seq, message: "The homepage picture is updated." };
   } catch (e) {
     return errorState(e, seq);
   }
@@ -131,7 +202,7 @@ export async function uploadMediaAction(prev: ActionState, fd: FormData): Promis
 export async function deleteMediaAction(fd: FormData) {
   const ctx = await actionCtx();
   if (!ctx) redirect("/admin");
-  let target = "/admin/media?done=deleted";
+  let target = "/admin/media?done=picture-deleted";
   try {
     await deleteMedia(ctx, str(fd, "id"));
   } catch (e) {

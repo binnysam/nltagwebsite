@@ -32,3 +32,4 @@ Bible text may be published on the site only within the terms below. Every publi
 - Combined across the site, stay well under both limits (1,000 Tamil, 500 English). Keep a running count of published verses of each translation.
 - Verse wording is typed or pasted from the printed edition by the church and checked against it. Never from memory, never generated.
 - The verse text itself is not committed to the repository.
+- First 50 verses (23 Dec 2026, owner decision): the text was copied from tamil-bible.com and biblehub.com/nkjv instead of typed, and the owner confirmed in chat that it was checked against the printed editions.

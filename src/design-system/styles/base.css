@@ -6,7 +6,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: var(--header-height);
+  scroll-padding-top: var(--site-header-height);
 }
 
 body {
@@ -46,6 +46,8 @@ a { color: inherit; }
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
+/* On the dark colour bands, header and footer the ring is white (blue-700 is too close to them) */
+[data-on-dark] :focus-visible { outline: var(--band-focus-ring); }
 :focus:not(:focus-visible) { outline: none; }
 
 /* Utilities */

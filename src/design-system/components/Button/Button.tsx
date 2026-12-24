@@ -4,12 +4,15 @@ import { cx } from "@/lib/cx";
 import { Spinner } from "@/design-system/primitives";
 import styles from "./button.module.css";
 
-export type ButtonVariant = "primary" | "secondary" | "tertiary" | "glass";
+/** `inverse` (white) and `band` (glass) sit only on the dark colour bands. */
+export type ButtonVariant = "primary" | "secondary" | "tertiary" | "glass" | "inverse" | "band";
 
 interface CommonProps {
   variant?: ButtonVariant;
   /** Narrower padding (16px). Height stays 44px. */
   compact?: boolean;
+  /** 48px high with wider padding, for the main actions of a page or section. */
+  large?: boolean;
   fullWidth?: boolean;
   /** Icon placed before the label. Decorative; the label names the action. */
   icon?: ReactNode;
@@ -26,18 +29,18 @@ export interface ButtonProps extends CommonProps, Omit<ButtonHTMLAttributes<HTML
   loadingLabel?: string;
 }
 
-function classes({ variant = "primary", compact, fullWidth }: CommonProps, className?: string) {
-  return cx(styles.button, styles[variant], compact && styles.compact, fullWidth && styles.fullWidth, className);
+function classes({ variant = "primary", compact, large, fullWidth }: CommonProps, className?: string) {
+  return cx(styles.button, styles[variant], compact && styles.compact, large && styles.large, fullWidth && styles.fullWidth, className);
 }
 
 /** Action button. Use ButtonLink when the control navigates. */
 export function Button({
-  variant, compact, fullWidth, icon, loading, loadingLabel, disabled, className, children, type = "button", onClick, ...rest
+  variant, compact, large, fullWidth, icon, loading, loadingLabel, disabled, className, children, type = "button", onClick, ...rest
 }: ButtonProps) {
   return (
     <button
       type={type}
-      className={classes({ variant, compact, fullWidth, children }, className)}
+      className={classes({ variant, compact, large, fullWidth, children }, className)}
       disabled={disabled}
       aria-busy={loading || undefined}
       onClick={loading ? undefined : onClick}
@@ -60,8 +63,8 @@ export interface ButtonLinkProps extends CommonProps, Omit<AnchorHTMLAttributes<
 }
 
 /** Navigation styled as a button (e.g. "Join us this Friday"). Internal hrefs use next/link. */
-export function ButtonLink({ variant, compact, fullWidth, icon, href, className, children, ...rest }: ButtonLinkProps) {
-  const cls = classes({ variant, compact, fullWidth, children }, className);
+export function ButtonLink({ variant, compact, large, fullWidth, icon, href, className, children, ...rest }: ButtonLinkProps) {
+  const cls = classes({ variant, compact, large, fullWidth, children }, className);
   const content = (
     <>
       {icon}

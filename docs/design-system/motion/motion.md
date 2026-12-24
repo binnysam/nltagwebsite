@@ -20,11 +20,30 @@
 ## Rules
 - Under `prefers-reduced-motion: reduce` every duration, distance, lift, and scale resolve to zero/neutral (verified in the browser suite).
 - Only `transform` and `opacity` animate; colour changes use the fast duration.
-- No parallax, scroll-jacking, bounce, or looping motion outside the hero. The loading indicator is static (owner decision, Phase 2 review). `npm run test` fails if any `@keyframes` appears outside `Hero/hero.module.css`, if the hero declares anything but its two animations, or if those change anything but `opacity` and `transform`; the browser suite fails if anything outside the hero animates on the homepage.
+- No scroll-jacking, bounce, or looping motion outside the hero. Parallax is allowed only as described in "Parallax and reveals" (owner approval, 24 Dec 2026). The loading indicator is static (owner decision, Phase 2 review). `npm run test` fails if any `@keyframes` appears outside `Hero/hero.module.css` and `styles/motion.css`, or if they change anything but `opacity` and `transform`; the browser suite fails if a homepage animation repeats or changes anything else.
 - Content is visible without JavaScript and before any reveal.
 - Gradients other than the hero never animate (`animation-name: none` is asserted on the verse card).
 
+## Parallax and reveals (public site, owner approval 24 Dec 2026)
+Files: `src/design-system/styles/motion.css` (opening, reveals) and `components/PageMotion/PageMotion.client.tsx` (scroll). Mark elements with data attributes; never write scroll code in a page.
+
+| Attribute | Movement |
+|---|---|
+| `data-opening`, `data-opening="figure"` | Once, on arrival: fade and rise 24px, 560ms; the figure starts 240ms later |
+| `data-reveal`, `data-reveal="card"` | Once, when a block that started below the screen arrives: fade and rise 16px (cards 24px), staggered by `order(n)` |
+| `data-parallax="lead"` | Opening words drift down at 30% of the scroll and fade by 420px |
+| `data-parallax="figure"` | Opening figure moves 10% slower than the page, at most 90px |
+| `data-parallax="rise"` | A portrait rises 56px into its band |
+| `data-parallax="drift"` | A standing figure slides 90px while its band crosses the screen |
+
+- `data-parallax-area` marks the band that drives `rise` and `drift`. Under 561px every distance is halved.
+- Only what starts below the screen is ever hidden, so a page is complete without JavaScript and before hydration.
+- Reduced motion: no opening, no reveals, no parallax; turning it on while a page is open stops everything at once.
+- Never on text people are reading, forms, admin or account pages.
+
 ## Homepage hero (Phase 3)
+> The homepage has shown a still picture since 23 Dec 2026 and the taupe band with David since the redesign of 24 Dec 2026 (owner decisions); the animated `Hero` below is kept in the design system and tested on the gallery page `/design-system/hero`.
+
 Component spec: `components/hero.md`.
 
 | Layer | Motion | Rule |

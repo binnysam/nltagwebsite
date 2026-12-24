@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
-  Button, ButtonLink, GradientSurface, IconButton, MembershipStatusBadge, ScheduleList, SectionIntro,
+  Button, ButtonLink, CardRail, ColorBand, Cutout, MediaCard, TrackList, GradientSurface, IconButton, MembershipStatusBadge, ScheduleList, SectionIntro,
   SiteHeader, SiteFooter, EntryList, SpecialMeetingCard, StatusBadge, TextField, VerseCard, VerseCardActions, gradientPresets,
   type MembershipStatus, SelectField, CheckboxField, Notice, DataTable, ConfirmButton,
 } from "@/design-system/components";
 import { Container, Heading, Icon, Text } from "@/design-system/primitives";
 import { schedule } from "@/content/schedule";
 import { placeholderVerse } from "@/content/bible";
+import { painting } from "@/content/paintings";
 import { t, type Locale } from "@/content/ui-strings";
 import { formatKuwaitDate } from "@/lib/date";
 import g from "./gallery.module.css";
@@ -282,6 +283,36 @@ export default async function DesignSystemGallery({ params }: { params: Promise<
             </div>
           </section>
 
+          {/* Minimal redesign (24 Dec 2026): colour bands, painted figures, cards, song rail, track rows */}
+          <section id="bands" className={g.block} aria-labelledby="h-bands" data-testid="bands">
+            <Heading level={2} id="h-bands" className={g.blockTitle} lang="en">Colour bands and painted figures</Heading>
+            {(["taupe", "strong", "subtle"] as const).map((tone) => (
+              <ColorBand key={tone} as="div" tone={tone} className={g.band}>
+                <Heading level={3} tone="inherit">[Band: {tone}]</Heading>
+                {tone === "subtle" ? null : (
+                  <div className={g.row}><ButtonLink href="#bands" variant="inverse" large>[Main action]</ButtonLink><ButtonLink href="#bands" variant="band" large>[Second action]</ButtonLink></div>
+                )}
+              </ColorBand>
+            ))}
+            <div className={g.figures}>{(["david", "ruth", "sister", "check"] as const).map((n) => <Cutout key={n} name={n} alt="" />)}</div>
+          </section>
+          <section id="media-cards" className={g.block} aria-labelledby="h-media-cards" data-testid="media-cards">
+            <Heading level={2} id="h-media-cards" className={g.blockTitle} lang="en">Media cards</Heading>
+            <CardRail heading={<Heading level={3}>[Song rail]</Heading>} label="[Songs]" earlierLabel="[Earlier]" moreLabel="[More]">
+              {(["david", "lamb", "storm", "hill"] as const).map((n) => (
+                <li key={n}><MediaCard shape="square" picture={painting(n)} type="[Type]" title={{ text: "[Title]", lang: "en" }} subtitle={{ text: "[தலைப்பு]", lang: "ta" }} details="[Length]" href="#media-cards" action="[Play]" play /></li>
+              ))}
+            </CardRail>
+            <div className={g.pair}>
+              <MediaCard picture={painting("house")} type="[Type]" title={{ text: "[Title]", lang: "en" }} description="[Summary]" details="[Length]" href="#media-cards" action="[Watch]" play />
+              <MediaCard picture={painting("sower")} title={{ text: "[Card without a page]", lang: "en" }} description="[Text]" />
+            </div>
+          </section>
+          <section id="tracks" className={g.block} aria-labelledby="h-tracks" data-testid="tracks">
+            <Heading level={2} id="h-tracks" className={g.blockTitle} lang="en">Track rows</Heading>
+            <TrackList label="[Tracks]" items={[{ id: "1", title: "[Title]", detail: "[Date]", length: "1:04", href: "#tracks" }, { id: "2", title: "[Second title]", length: "2:26", href: "#tracks" }]} />
+          </section>
+
           {/* Entry list (Phase 5) */}
           <section id="entries" className={g.block} aria-labelledby="h-entries" data-testid="entry-list">
             <Heading level={2} id="h-entries" className={g.blockTitle} lang="en">Entry list</Heading>
@@ -295,7 +326,7 @@ export default async function DesignSystemGallery({ params }: { params: Promise<
           </section>
         </Container>
       </main>
-      <SiteFooter locale={locale} name={{ ta: "[சபையின் பெயர்]", en: "[Church name]" }} navItems={[{ href: `/${locale}`, label: "[Link]" }, { href: `/${locale}/design-system`, label: "[Link two]" }]} note="[Footer note]" />
+      <SiteFooter locale={locale} name={{ ta: "[சபையின் பெயர்]", en: "[Church name]" }} groups={[{ title: "[Group]", items: [{ href: `/${locale}`, label: "[Link]" }, { href: `/${locale}/design-system`, label: "[Link two]" }] }]} legal={[]} note="[Footer note]" />
     </>
   );
 }

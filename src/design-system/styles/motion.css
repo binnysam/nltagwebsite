@@ -1,0 +1,25 @@
+/* Opening and scroll reveals (owner approval 24 Dec 2026; docs/design-system/motion/motion.md).
+   Opacity and transform only, once, never looping. Without JavaScript nothing is ever hidden:
+   PageMotion marks only blocks that start below the screen. Reduced motion shows everything. */
+
+@keyframes site-open {
+  from { opacity: 0; transform: translateY(var(--motion-reveal-distance-large)); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-opening] {
+    animation: site-open var(--motion-duration-slow) var(--motion-ease-enter) both;
+    animation-delay: calc(var(--order) * var(--motion-stagger));
+  }
+  [data-opening="figure"] { animation-delay: var(--motion-opening-delay); }
+
+  [data-reveal="wait"], [data-reveal="wait-card"] { opacity: 0; transform: translateY(var(--motion-distance-standard)); }
+  [data-reveal="wait-card"] { transform: translateY(var(--motion-reveal-distance-large)); }
+  [data-reveal="in"], [data-reveal="in-card"] {
+    transition: opacity var(--motion-duration-slow) var(--motion-ease-enter),
+      transform var(--motion-duration-slow) var(--motion-ease-enter);
+    transition-delay: calc(var(--order) * var(--motion-stagger));
+  }
+  [data-reveal="in-card"] { transition-duration: var(--motion-duration-emphasis); }
+}

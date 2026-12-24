@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/design-system/components";
+import { Button, type ButtonVariant } from "@/design-system/components";
 
 /**
  * Share this page: the device share sheet where the browser has one, otherwise copies the link and
  * says so in a polite live region. Rendered only once JavaScript runs, so there is never a dead
  * button without it. Shares the canonical page address only (no tracking parameters).
  */
-export function ShareButton({ path, title, label, copiedLabel }: { path: string; title: string; label: string; copiedLabel: string }) {
+export function ShareButton({ path, title, label, copiedLabel, variant = "secondary" }: { path: string; title: string; label: string; copiedLabel: string; variant?: ButtonVariant }) {
   const [ready, setReady] = useState(false);
   const [copied, setCopied] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- hydration flag: render only in the browser
@@ -31,7 +31,7 @@ export function ShareButton({ path, title, label, copiedLabel }: { path: string;
 
   return (
     <>
-      <Button variant="secondary" onClick={share} data-share="">{label}</Button>
+      <Button variant={variant} large onClick={share} data-share="">{label}</Button>
       <span role="status" aria-live="polite" className={copied ? undefined : "ds-visually-hidden"}>{copied ? copiedLabel : ""}</span>
     </>
   );

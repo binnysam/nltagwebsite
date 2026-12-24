@@ -221,14 +221,14 @@ test.describe("mobile menu (< 1280px)", () => {
 });
 
 test.describe("pages", () => {
-  test("/ redirects to the Tamil default locale", async ({ page }) => {
+  test("/ redirects to the English default locale", async ({ page }) => {
     const res = await page.goto("/");
-    expect(page.url()).toMatch(/\/ta$/);
+    expect(page.url()).toMatch(/\/en$/);
     expect(res?.status()).toBe(200);
   });
 
-  test("pre-launch pages are noindex", async ({ page }) => {
-    await page.goto("/ta");
+  test("the gallery is noindex (public pages are indexed since the launch, 10 Dec 2026)", async ({ page }) => {
+    await page.goto("/ta/design-system");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
 

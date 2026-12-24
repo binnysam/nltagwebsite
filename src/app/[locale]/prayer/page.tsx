@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Notice } from "@/design-system/components";
-import { Container, Section } from "@/design-system/primitives";
+import { Container } from "@/design-system/primitives";
 import { t, type Locale } from "@/content/ui-strings";
 import { issueFormToken } from "@/server/forms/protection";
 import { formsOpenTo } from "@/server/forms/mode";
@@ -10,10 +10,11 @@ import { formAvailable } from "@/server/forms/service";
 import { formsViewer } from "@/server/forms/viewer";
 import { prayerAction } from "../form-actions";
 import { PublicShell } from "../_components/PublicShell";
-import { PageHead } from "../_components/sections";
+import { Block, PageBand } from "../_components/bands";
 import { PublicForm } from "../_components/forms/PublicForm.client";
 import { formErrorText, formLabels } from "../_components/forms/copy";
-import { pageMetadata } from "../_components/site";
+import { href, pageMetadata } from "../_components/site";
+import styles from "../_components/forms/form-page.module.css";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -35,9 +36,9 @@ export default async function PrayerPage({ params }: Props) {
   const available = formAvailable("prayer", viewer);
   return (
     <PublicShell locale={locale} route="prayer">
-      <PageHead title={t("prayer.title", locale)} lead={t("prayer.lead", locale)} />
-      <Container>
-        <Section aria-label={t("prayer.title", locale)}>
+      <PageBand title={t("prayer.title", locale)} lead={t("prayer.lead", locale)} />
+      <Block tight label={t("prayer.title", locale)}>
+        <Container className={styles.column}>
           {available ? (
             <PublicForm
               id="prayer"
@@ -46,6 +47,7 @@ export default async function PrayerPage({ params }: Props) {
               initialToken={issueFormToken("prayer")}
               labels={formLabels(locale, "prayer.submit", "prayer.received")}
               errorText={formErrorText(locale)}
+              next={{ href: href(locale, "home"), label: t("cta.backHome", locale) }}
               fields={[
                 { kind: "textarea", name: "body", label: t("prayer.field.body", locale), required: true, maxLength: 2000, rows: 7 },
                 { kind: "text", name: "name", label: t("form.field.yourName", locale), hint: t("form.field.nameHint", locale), maxLength: 120, autoComplete: "name" },
@@ -57,8 +59,8 @@ export default async function PrayerPage({ params }: Props) {
           ) : (
             <Notice tone="info" title={t("form.unavailable", locale)} />
           )}
-        </Section>
-      </Container>
+        </Container>
+      </Block>
     </PublicShell>
   );
 }
