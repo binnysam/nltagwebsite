@@ -11,7 +11,7 @@ import type { Locale } from "./ui-strings";
  *
  * Titles, singers, lengths and dates are those of the channel; `sharedOn` is the day a video was
  * published there, not the day a message was preached. English summaries are part of the approved
- * design; the Tamil summaries are drafts for the owner's review, like `draft-review` strings.
+ * design; the Tamil was approved by the owner on 24 Dec 2026 (`channelApprovedTamil`).
  * No lyrics (permission needed), no health or family details, no YouTube pictures: cards show
  * church paintings and nothing loads from YouTube before a visitor presses play.
  */
