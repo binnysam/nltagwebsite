@@ -15,6 +15,7 @@ import {
   d9ApprovedTamil,
   membershipApprovedTamil,
   membershipUatApprovedTamil,
+  redesignApprovedTamil,
 } from "@/content/tamil-approvals";
 
 /**
@@ -231,102 +232,104 @@ const MEMBERSHIP_APPROVED: Record<string, string> = {
   "form.error.date": "சரியான தேதியை உள்ளிடவும், எடுத்துக்காட்டு: 21/12/2026.",
 };
 
-const PENDING = [
-  "auth.google",
-  "auth.or",
-  "email.signInThrottled.subject",
-  "email.signInThrottled.body",
-  // Membership application form (21 Dec 2026): Tamil written by Claude, awaiting the owner.
-  // Minimal redesign (24 Dec 2026): drafts, waiting for the owner's approval.
-  "nav.music",
-  "nav.articles",
-  "footer.church",
-  "footer.watch",
-  "footer.worship",
-  "footer.touch",
-  "footer.directions",
-  "footer.privacy",
-  "cta.contactUs",
-  "cta.backHome",
-  "cta.back",
-  "join.lead",
-  "home.lead",
-  "home.watchSermons",
-  "home.history.title",
-  "home.history.lead",
-  "home.history.action",
-  "home.sermons.title",
-  "home.sermons.lead",
-  "home.sermons.testimony",
-  "home.music.title",
-  "home.schedule.title",
-  "home.ministries.title",
-  "card.sermon",
-  "card.inTamil",
-  "card.musicVideo",
-  "card.article",
-  "card.watch",
-  "card.play",
-  "card.read",
-  "card.minutes",
-  "rail.earlier",
-  "rail.more",
-  "music.viewAll",
-  "music.lead",
-  "music.songs",
-  "music.playNewest",
-  "music.channel",
-  "music.playlist",
-  "music.playAll",
-  "song.sungBy",
-  "song.field.sungBy",
-  "song.field.language",
-  "song.field.shared",
-  "song.language.TA",
-  "song.language.ML",
-  "song.language.EN",
-  "song.language.HI",
-  "song.language.TA_ML",
-  "sermons.lead",
-  "sermons.all",
-  "sermons.none.title",
-  "sermons.none.body",
-  "sermons.showAll",
-  "sermon.more",
-  "sermon.chapters",
-  "ministries.lead",
-  "ministries.serve.title",
-  "ministries.serve.lead",
-  "testimonies.eyebrow",
-  "testimonies.living.title",
-  "testimonies.living.lead",
-  "testimonies.part",
-  "testimonies.watchFirst",
-  "testimonies.share.lead",
-  "testimonies.more",
-  "articles.lead",
-  "articles.next",
-  "articles.empty",
-  "verse.downloadPicture",
-  "verse.earlier",
-  "gallery.youtube",
-  "worship.special.empty",
-  "about.fact.began.value",
-  "about.fact.began.label",
-  "about.fact.camp.value",
-  "about.fact.camp.label",
-  "about.fact.neck.label",
-  "about.founder.eyebrow",
-  "about.founder.title",
-  "about.founder.lead",
-  "about.founder.action",
-  "about.join.title",
-  "about.join.lead",
-  "about.join.leadShort",
-  "membership.section.faith",
-  "membership.section.youHint",
-  "membership.section.faithHint",
-];
+/** Nothing is awaiting review since the owner approved the 92 redesign drafts on 24 Dec 2026. */
+const PENDING: string[] = [];
+
+/** Those 92, written out from the sheet the owner approved, so a change in either place fails. */
+const REDESIGN_APPROVED: Record<string, string> = {
+  "auth.google": "Google மூலம் தொடரவும்",
+  "auth.or": "அல்லது",
+  "email.signInThrottled.subject": "உங்கள் கணக்கில் பலமுறை தவறான உள்நுழைவு முயற்சிகள்",
+  "email.signInThrottled.body": "யாரோ தவறான கடவுச்சொல்லுடன் உங்கள் கணக்கில் பலமுறை உள்நுழைய முயன்றுள்ளனர். அதனால், நீங்கள் இதுவரை பயன்படுத்தாத உலாவிகளிலிருந்து வரும் உள்நுழைவு முயற்சிகள் சிறிது நேரம் மெதுவாக்கப்பட்டுள்ளன. நீங்கள் முன்பு உள்நுழைந்த உலாவியிலிருந்து இன்னும் உள்நுழையலாம். உங்கள் கடவுச்சொல்லும், சபை நிர்வாகிகளுக்கு அங்கீகரிப்புச் செயலியின் குறியீடும் தொடர்ந்து தேவைப்படும். இது நீங்கள் இல்லையென்றால், உள்நுழைந்த பின் உங்கள் கடவுச்சொல்லை மாற்றுவதைக் கருத்தில் கொள்ளுங்கள்.",
+  "nav.music": "பாடல்கள்",
+  "nav.articles": "கட்டுரைகள்",
+  "footer.church": "சபை",
+  "footer.watch": "காண்க",
+  "footer.worship": "ஆராதனை",
+  "footer.touch": "தொடர்புக்கு",
+  "footer.directions": "வழியைக் காண்க",
+  "footer.privacy": "தனியுரிமை",
+  "cta.contactUs": "தொடர்பு கொள்ள",
+  "cta.backHome": "முகப்புக்குத் திரும்பவும்",
+  "cta.back": "{page}: திரும்பிச் செல்லவும்",
+  "join.lead": "சபை ஆராதனை: {when}, {where}.",
+  "home.lead": "தேவனை ஆராதிக்கவும், அவருடைய வார்த்தையைக் கற்றுக்கொள்ளவும், விசுவாசத்தில் ஒன்றாக வளரவும் கூடிவருகிற தமிழ் பேசும் சபைக் குடும்பம் நாங்கள்.",
+  "home.watchSermons": "தேவ செய்திகளைப் பார்க்க",
+  "home.history.title": "எங்கள் வரலாறு",
+  "home.history.lead": "தமிழில் ஆராதிக்க வேண்டும் என்ற வாஞ்சையினால், குவைத்தில் நியூ லைஃப் தமிழ் ஏ.ஜி. சபை 2005 ஜூலை 10 அன்று அதிகாரப்பூர்வமாகத் தொடங்கப்பட்டது.",
+  "home.history.action": "வரலாற்றை வாசிக்க",
+  "home.sermons.title": "சகோதரி செல்லாச்சி அவர்களின் தேவ செய்திகள்",
+  "home.sermons.lead": "எங்கள் சபை ஸ்தாபகர் சபைக் குடும்பத்திற்காகத் தமிழில் பதிவு செய்த தேவ செய்திகள்.",
+  "home.sermons.testimony": "அவருடைய சாட்சி",
+  "home.music.title": "எங்கள் சபைக் குடும்பத்தின் பாடல்கள்",
+  "home.schedule.title": "ஆராதனை அட்டவணை",
+  "home.ministries.title": "எங்களோடு இணைந்து ஊழியம் செய்யுங்கள்",
+  "card.sermon": "தேவ செய்தி",
+  "card.inTamil": "தமிழில்",
+  "card.musicVideo": "பாடல் காணொளி",
+  "card.article": "கட்டுரை",
+  "card.watch": "பார்க்க",
+  "card.play": "இயக்கு",
+  "card.read": "வாசிக்க",
+  "card.minutes": "{n} நிமிடங்கள்",
+  "rail.earlier": "முந்தைய பாடல்கள்",
+  "rail.more": "மேலும் பாடல்கள்",
+  "music.viewAll": "அனைத்துப் பாடல்களும்",
+  "music.lead": "எங்கள் சபைக் குடும்பமும் ஞாயிறு பள்ளிப் பிள்ளைகளும் பாடிய ஆராதனைப் பாடல்கள்.",
+  "music.songs": "பாடல்கள்",
+  "music.playNewest": "புதிய பாடலை இயக்கு",
+  "music.channel": "YouTube சேனல்",
+  "music.playlist": "காணொளித் தொகுப்பு",
+  "music.playAll": "அனைத்தையும் இயக்கு",
+  "song.sungBy": "பாடியவர்: {name}",
+  "song.field.sungBy": "பாடியவர்",
+  "song.field.language": "மொழி",
+  "song.field.shared": "பகிர்ந்த நாள்",
+  "song.language.TA": "தமிழ்",
+  "song.language.ML": "மலையாளம்",
+  "song.language.EN": "ஆங்கிலம்",
+  "song.language.HI": "இந்தி",
+  "song.language.TA_ML": "தமிழ், மலையாளம்",
+  "sermons.lead": "எங்கள் சபைக் குடும்பத்தின் தமிழ் தேவ செய்திகள்.",
+  "sermons.all": "அனைத்தும்",
+  "sermons.none.title": "தேவ செய்திகள் எதுவும் கிடைக்கவில்லை",
+  "sermons.none.body": "“{q}” என்பதற்குப் பொருந்துவது எதுவும் இல்லை. சிறிய சொல்லை முயற்சிக்கவும், அல்லது அனைத்து தேவ செய்திகளையும் பாருங்கள்.",
+  "sermons.showAll": "அனைத்து தேவ செய்திகளையும் காண்க",
+  "sermon.more": "மேலும் தேவ செய்திகள்",
+  "sermon.chapters": "இந்தச் செய்தியில்",
+  "ministries.lead": "சபைக் குடும்பத்தின் ஒவ்வொரு பிரிவினருக்குமான ஜெபம், ஆராதனை, போதனை.",
+  "ministries.serve.title": "நீங்களும் ஊழியம் செய்ய விரும்புகிறீர்களா?",
+  "ministries.serve.lead": "எந்த ஊழியத்தில் உங்களுக்கு விருப்பம் என்று சொல்லுங்கள்; நாங்கள் உங்களைத் தொடர்புகொள்வோம்.",
+  "testimonies.eyebrow": "சாட்சி",
+  "testimonies.living.title": "ஒரு ஜீவனுள்ள சாட்சி",
+  "testimonies.living.lead": "சகோதரி செல்லாச்சி அவர்கள் தம்முடைய சாட்சியை மூன்று பகுதிகளாகச் சொல்கிறார்கள்.",
+  "testimonies.part": "பகுதி {n}",
+  "testimonies.watchFirst": "பகுதி 1-ஐப் பார்க்க",
+  "testimonies.share.lead": "எந்தச் சாட்சியும் வெளியிடப்படுவதற்கு முன் சபை அதை வாசிக்கும்.",
+  "testimonies.more": "மேலும் சாட்சிகள்",
+  "articles.lead": "எங்கள் சபைக் குடும்பத்தின் வரலாறு, போதனை மற்றும் செய்திகள்.",
+  "articles.next": "அடுத்து வாசிக்க",
+  "articles.empty": "கட்டுரைகள் விரைவில் இங்கே இடம்பெறும்.",
+  "verse.downloadPicture": "படத்தைப் பதிவிறக்கு",
+  "verse.earlier": "முந்தைய வசனங்கள்",
+  "gallery.youtube": "அதுவரை எங்கள் காணொளிகளை YouTube-இல் பார்க்கலாம்.",
+  "worship.special.empty": "அடுத்த கூட்டம் அதன் நாள், பேச்சாளர், இடம் ஆகிய விவரங்களுடன் இங்கே இடம்பெறும்.",
+  "about.fact.began.value": "2005 ஜூலை 10",
+  "about.fact.began.label": "சபை அதிகாரப்பூர்வமாகத் தொடங்கப்பட்ட நாள்",
+  "about.fact.camp.value": "40-க்கும் மேற்பட்டோர்",
+  "about.fact.camp.label": "முகாம் ஊழியத்தில் கிறிஸ்துவை ஏற்றுக்கொண்ட தமிழ் சகோதரர்கள்",
+  "about.fact.neck.label": "புதிய சபைக்காக நேஷனல் இவாஞ்சலிக்கல் சர்ச் குவைத்தில் ஓர் அறை ஒழுங்குசெய்யப்பட்டது",
+  "about.founder.eyebrow": "எங்கள் ஸ்தாபகர்",
+  "about.founder.title": "சகோதரி செல்லாச்சி பேபி ஜோபு அவர்களை நினைவுகூருகிறோம்",
+  "about.founder.lead": "அவர்கள் சபையின் ஆரம்ப வரலாற்றைப் பகிர்ந்துகொண்டதோடு, விசுவாசிகள் தாழ்மையுடன் ஊழியம் செய்யவும் ஒருமனதாயிருக்கவும் ஊக்குவித்தார்கள்.",
+  "about.founder.action": "அவருடைய சாட்சியைக் கேளுங்கள்",
+  "about.join.title": "எங்கள் சபைக் குடும்பத்தில் இணையுங்கள்",
+  "about.join.lead": "வெள்ளிக்கிழமை எங்களோடு ஆராதிக்க வாருங்கள், அல்லது உறுப்பினராக விண்ணப்பியுங்கள்.",
+  "about.join.leadShort": "வெள்ளிக்கிழமை எங்களோடு ஆராதிக்க வாருங்கள்.",
+  "membership.section.faith": "உங்கள் விசுவாச வாழ்க்கை",
+  "membership.section.youHint": "விருப்பத்திற்குரிய புலங்களை நீங்கள் காலியாக விடலாம்.",
+  "membership.section.faithHint": "முழுத் தேதி நினைவில் இல்லையென்றால், மாதமும் ஆண்டும் போதும்.",
+};
 
 /**
  * Website completion Phase A (PR #25), approved by the owner on 9 Nov 2026 exactly as proposed.
@@ -457,10 +460,10 @@ const APPROVED_AS_RECOMMENDED: [string, string][] = [
 ];
 
 describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
-  it("approves 283 items: 22 owner-supplied, 26 recommended (1 Nov), 15 Phase 5, 38 Phase 4b and 45 Phase 6b (2 Nov), 13 Phase A (9 Nov), 4 SEO descriptions (10 Nov), 56 website-completion strings 8 R4 D9 set-password strings (10 Dec) 46 membership application strings (21 Dec) and 10 membership form strings (22 Dec)", () => {
+  it("approves 375 items: 22 owner-supplied, 26 recommended (1 Nov), 15 Phase 5, 38 Phase 4b and 45 Phase 6b (2 Nov), 13 Phase A (9 Nov), 4 SEO descriptions (10 Nov), 56 website-completion strings 8 R4 D9 set-password strings (10 Dec) 46 membership application strings (21 Dec) 10 membership form strings (22 Dec) and 92 redesign strings (24 Dec)", () => {
     const items = reviewItems();
-    expect(items.filter((i) => i.status === "confirmed")).toHaveLength(283);
-    // Only the two Google sign-in strings remain under review.
+    expect(items.filter((i) => i.status === "confirmed")).toHaveLength(375);
+    expect(items.filter((i) => i.source === "redesign-approved")).toHaveLength(92);
     expect(items.filter((i) => i.status !== "confirmed").map((i) => i.id).sort()).toEqual([...PENDING].sort());
     for (const i of items.filter((x) => x.status !== "confirmed")) expect(i.status, i.id).toBe("draft-review");
     expect(items.filter((i) => i.source === "owner-supplied")).toHaveLength(22);
@@ -528,6 +531,20 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
       }
     }
     for (const id of PENDING) expect(uiStrings[id as keyof typeof uiStrings].taStatus, id).toBe("draft-review");
+  });
+
+  it("reproduces every redesign string exactly (owner approval, 24 Dec 2026)", () => {
+    expect(Object.keys(REDESIGN_APPROVED)).toHaveLength(92);
+    expect(redesignApprovedTamil).toEqual(REDESIGN_APPROVED);
+    const byId = Object.fromEntries(reviewItems().map((i) => [i.id, i]));
+    for (const [id, ta] of Object.entries(REDESIGN_APPROVED)) {
+      const v = uiStrings[id as keyof typeof uiStrings];
+      expect(v.ta, id).toBe(ta);
+      expect(v.taStatus, id).toBe("confirmed");
+      expect(byId[id]?.source, id).toBe("redesign-approved");
+      expect(ta, id).toBe(ta.normalize("NFC"));
+      expect(ta, id).toBe(ta.trim());
+    }
   });
 
   it("reproduces every Phase 5 approved string exactly (owner sign-off, 2 Nov 2026)", () => {
@@ -642,7 +659,7 @@ describe("Tamil approval record (owner sign-off, 1 Nov 2026)", () => {
       "(22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings) **and on 2026-12-10** (8 R4 D9 set-password strings) **and on 2026-12-21** (46 membership application strings)",
     );
     expect(pending).toBe(PENDING.length);
-    expect(md).toContain(`283 of ${reviewItems().length} items approved; ${PENDING.length} still awaiting review`);
+    expect(md).toContain(`375 of ${reviewItems().length} items approved; none awaiting review`);
     for (const line of md.split("\n").filter((l) => l.includes("draft-review") && l.startsWith("| "))) {
       expect(PENDING).toContain(line.split("|")[1]!.trim());
     }
