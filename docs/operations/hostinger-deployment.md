@@ -33,4 +33,5 @@ Domain, HTTPS certificate, nameservers, MX `mx1/mx2.hostinger.com`, SPF, DKIM `h
 ## History
 - 2 Nov 2026: new site replaced the old trial app (report in the claude.ai project: `NLTAG-PRODUCTION-REPLACEMENT-REPORT.md`). First release deployed from a `git archive` of `main` because Hostinger's GitHub link only reached another account.
 - 2 Nov 2026: Hostinger's GitHub connection moved to `binnysam`; auto-deploy from `main` set up and verified with this document's commit.
-- 2 Nov 2026: Phase 4c merged (#4, #5); media folder verified across a fresh rebuild. Migrations `0001`/`0002` not applied to production.
+- 2 Nov 2026: Phase 4c merged (#4, #5); media folder verified across a fresh rebuild. Migrations `0001`/`0002` were applied to production later that day.
+- 24 Dec 2026: minimal redesign merged and deployed (PR #70) with migration `0006_songs_articles` in the same build; `__drizzle_migrations` has 7 rows (`0000`–`0006`). The migration variable was removed afterwards.

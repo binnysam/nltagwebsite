@@ -7,26 +7,21 @@ For Church Admins and Content Editors. The admin is at **nltagkuwait.com/admin**
 - **Church Admin** does everything an editor can, and publishes, unpublishes, archives, deletes and restores content, records permissions, manages staff roles and reads the audit log.
 
 ## Writing in two languages
-Every form has a **Tamil** and an **English** column (stacked on phones). Fill one or both. A language appears on the website only if it has a title. Use *This language is* to mark a language "Ready for review" for whoever publishes.
+Every form shows one language at a time. Use the **English | தமிழ்** switch above the title to change language; nothing you typed is lost. Fill one or both. A language appears on the website only if it has a title. Use *This language is* to mark a language "Ready for review" for whoever publishes.
 
-Text uses simple Markdown:
-```
-## Heading         ### Smaller heading
-**bold**           *italic*
-- list item        1. numbered item
-> quotation        [link text](https://example.org)
-```
-HTML is not accepted. If something is wrong, the form lists each problem with a link to the field; nothing you typed is lost.
+Format the text with the buttons above it: heading, bold, italic, list, quote, link and picture (testimonies have no picture button). Text pasted from another program keeps its words and loses its styling. If something is wrong, the form lists each problem with a link to the field, and opens the right language; nothing you typed is lost.
+
+Sermons, music, ministries and articles have a picture at the top: *Choose a picture* opens the picture library, where you can also upload a new one. The details of the item (date, speaker, video link …) and its settings are beside the text on a computer and below it on a phone. If you leave with unsaved changes, the page asks first.
 
 ## Publishing workflow
-1. **Save draft** — nothing is public.
-2. **Submit for review** (editors) — the item appears under *Dashboard → Review submitted content*.
-3. **Publish** (Church Admin) — live straight away, or at *Publish from* if set (shown as *Scheduled*). Announcements stop showing at *Expires*.
-4. **Unpublish** returns it to draft; **Archive** keeps it off the site for the record; **Delete** hides it everywhere (admins can restore it from the *Deleted* filter). Each of these asks for confirmation.
+1. **Save draft** — nothing is public. On something already published the button is *Save changes*, and the change is live straight away.
+2. **Send for review** (editors) — the item appears under *Dashboard → Review submitted content*.
+3. **Publish** (Church Admin) — saves your changes and asks first, naming the languages that will appear; then live straight away, or at *Publish from* if set (shown as *Scheduled*). Announcements stop showing at *Expires*.
+4. Under *More actions*: **Unpublish** returns it to draft; **Archive** keeps it off the site for the record; **Delete** hides it everywhere (admins can restore it from the *Deleted* filter). Each of these asks for confirmation.
 
-Use **Preview** to see both languages as they will read. Previews are visible only to signed-in staff.
+Use **Preview** to see the text as it will read, one language at a time. Previews are visible only to signed-in staff.
 
-If someone else saved the same item while you were editing, your save is refused: reload, then make your change again.
+If someone else saved the same item while you were editing, your save is refused: copy your text with the button in the message, reload, then make your change again.
 
 ## Modules
 - **Pages** — each has an address (slug), e.g. `about-us` → `/ta/about-us` and `/en/about-us`; SEO title and description; Published pages that are *Public* appear in the website's footer menu (in each language that has a title); *Unlisted* pages are left out of menus but can still be opened by their address. Use this for pages such as history, vision and mission or leadership once the church has written them. Three addresses are special on the website: **`welcome`** (its summary is the line under the church name at the top of the homepage — make it *Unlisted*), **`about`** (the homepage introduction and the About page) and **`contact`** (shown under "Visit us" on the homepage and on the Contact page: phone, email or directions exactly as the church wants them public — never a member's address).

@@ -6,13 +6,14 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Button, Dialog } from "@/design-system/components";
 import { Markdown } from "@/lib/markdown";
 import { richToMarkdown } from "@/lib/rich-markdown";
-import { addressFrom, editorErrors, langOfError } from "@/app/admin/_components/ArticleEditor.client";
+import { addressFrom, ContentEditor, editorErrors, langOfError, type FormValues } from "@/app/admin/_components/ContentEditor.client";
 import { fileProblem } from "@/app/admin/_components/pictures.client";
+import { MODULES } from "@/server/cms/registry";
 import { displayStatus } from "@/server/cms/rules";
 import { parseContentForm } from "@/server/cms/schemas";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
-vi.mock("@/app/admin/actions", () => ({}));
+vi.mock("@/app/admin/actions", () => ({ saveContentAction: vi.fn() }));
 
 /** Fictional test content only. */
 const PICTURE = "0659b97f-0e12-407d-bc30-063e32d11cc6";
@@ -121,5 +122,71 @@ describe("Dialog", () => {
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(onClose).toHaveBeenCalledOnce();
+  });
+});
+
+describe("one editor for every content type (owner decision, 24 Dec 2026)", () => {
+  const blank = { title: "", summary: "", bodyMd: "", seoTitle: "", seoDescription: "", state: "DRAFT" as const };
+  const show = (mod: (typeof MODULES)[number], over: Partial<FormValues> = {}) =>
+    render(
+      <ContentEditor
+        mod={mod} status={<span>Draft</span>} published={false} canSubmit canPublish isPublisher readOnly={false} pictures={[]}
+        values={{ slug: "", visibility: "PUBLIC", featured: false, publishAt: "", expiresAt: "", ta: { ...blank }, en: { ...blank }, detail: { anonymous: true }, ...over }}
+      />,
+    );
+  /** Every detail field the server reads, by type: none may go missing from a form. */
+  const DETAIL: Record<string, string[]> = {
+    PAGE: [], ANNOUNCEMENT: [],
+    EVENT: ["startsAt", "endsAt", "locationKind", "locationText"],
+    SERMON: ["speaker", "bibleReference", "sermonDate", "videoUrl", "thumbnailAssetId"],
+    SONG: ["singerTa", "singerEn", "language", "length", "sharedOn", "videoUrl", "coverAssetId"],
+    ARTICLE: ["topicTa", "topicEn", "writer", "coverAltTa", "coverAltEn", "coverAssetId"],
+    MINISTRY: ["imageAssetId", "contactText"],
+    TESTIMONY: ["authorDisplayName", "anonymous"],
+    VERSE: ["cardVariant", "preset", "referenceTa", "textTa", "referenceEn", "textEn"],
+  };
+
+  it.each(MODULES.map((m) => [m.type, m] as const))("%s: posts every field, one language on screen, no axe violations", async (type, mod) => {
+    const { container } = show(mod);
+    const keys = new Set([...new FormData(container.querySelector("form")!).keys()]);
+    const want = [
+      "type", ...(["en", "ta"] as const).flatMap((l) => [`${l}.title`, `${l}.state`, ...(mod.supports.summary ? [`${l}.summary`] : []), ...(mod.supports.body ? [`${l}.bodyMd`] : []), ...(mod.supports.seo ? [`${l}.seoTitle`, `${l}.seoDescription`] : [])]),
+      ...(mod.slugAllowed ? ["slug"] : []), ...(mod.supports.visibility ? ["visibility"] : []), ...(mod.supports.schedule ? ["publishAt", "expiresAt"] : []),
+      ...DETAIL[type]!.map((k) => `detail.${k}`),
+    ];
+    expect([...keys].sort()).toEqual(want.sort());
+    expect(screen.getByRole("tab", { name: "English" })).toHaveAttribute("aria-selected", "true");
+    expect(container.querySelector("#panel-ta")).not.toBeVisible();
+    await userEvent.click(screen.getByRole("tab", { name: "தமிழ்" }));
+    expect(container.querySelector("#panel-ta")).toBeVisible();
+    expect(container.querySelector("#panel-en")).not.toBeVisible();
+    const result = await axe.run(container, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } });
+    expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+  });
+
+  it("suggests an address only for types whose page uses it, not for meetings", async () => {
+    const mod = (t: string) => MODULES.find((m) => m.type === t)!;
+    const typed = async (t: string) => {
+      const { container, unmount } = show(mod(t));
+      await userEvent.type(container.querySelector("#f-en-title")!, "Hope Today");
+      const v = container.querySelector<HTMLInputElement>("#f-slug")!.value;
+      unmount();
+      return v;
+    };
+    expect(await typed("SERMON")).toBe("hope-today");
+    expect(await typed("EVENT")).toBe("");
+  });
+
+  it("a testimony has no picture tool: the website never serves pictures inside one", () => {
+    const { unmount } = show(MODULES.find((m) => m.type === "TESTIMONY")!);
+    expect(screen.queryByRole("button", { name: /picture/i })).toBeNull();
+    unmount();
+    show(MODULES.find((m) => m.type === "ANNOUNCEMENT")!);
+    expect(screen.getByRole("button", { name: /picture/i })).toBeInTheDocument();
+  });
+
+  it("opens on Tamil when only Tamil is written", () => {
+    show(MODULES.find((m) => m.type === "TESTIMONY")!, { ta: { ...blank, title: "சோதனை" } });
+    expect(screen.getByRole("tab", { name: "தமிழ்" })).toHaveAttribute("aria-selected", "true");
   });
 });

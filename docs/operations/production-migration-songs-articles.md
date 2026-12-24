@@ -1,6 +1,6 @@
 # Production migration: songs, articles and review notes (`0006_songs_articles`)
 
-**Status: prepared, NOT run.** Runs only after the owner's explicit approval in writing.
+**Status: applied to production on 24 Dec 2026** with the owner's approval, in the build that deployed PR #70 (backup taken first; `__drizzle_migrations` went from 6 to 7 rows). The temporary build variable was removed afterwards. The steps below are kept as the record.
 
 **Order matters:** this version of the website reads the new column and tables. Apply the migration in the same build that deploys it (the build script migrates before it builds), never deploy without it.
 

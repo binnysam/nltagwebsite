@@ -6,7 +6,7 @@ import { Icon, type IconName } from "@/design-system/primitives";
 import { Markdown, safeHref } from "@/lib/markdown";
 import { richToMarkdown } from "@/lib/rich-markdown";
 import { PicturePicker, staffPicture, type LibraryPicture } from "./pictures.client";
-import styles from "./article-editor.module.css";
+import styles from "./content-editor.module.css";
 
 type Tool = "heading" | "bold" | "italic" | "list" | "quote" | "link" | "image";
 const TOOLS: { tool: Tool; label: string }[] = [
@@ -17,12 +17,12 @@ const TOOLS: { tool: Tool; label: string }[] = [
 const run = (command: string, value?: string) => document.execCommand(command, false, value);
 
 /**
- * Text of an article, written as it will look: headings, bold, italic, lists, quotes, links and
+ * Text of a content item, written as it will look: headings, bold, italic, lists, quotes, links and
  * library pictures. It posts Markdown (src/lib/rich-markdown.ts), which the server checks and the
  * website renders with its own safe renderer; pasted text arrives without its styling.
  */
 export function RichText({ id, name, label, lang, defaultValue, error, pictures, readOnly }: {
-  id: string; name: string; label: string; lang?: "ta"; defaultValue: string; error?: string; pictures: LibraryPicture[]; readOnly?: boolean;
+  id: string; name: string; label: string; lang?: "ta"; defaultValue: string; error?: string; pictures?: LibraryPicture[]; readOnly?: boolean;
 }) {
   const [value, setValue] = useState(defaultValue);
   const [on, setOn] = useState<Partial<Record<Tool, boolean>>>({});
@@ -129,7 +129,7 @@ export function RichText({ id, name, label, lang, defaultValue, error, pictures,
       <input type="hidden" name={name} value={value} />
       <div className={styles.richBox} data-invalid={error ? "" : undefined}>
         <div role="toolbar" aria-label={`${label}: tools`} aria-controls={id} className={styles.richTools}>
-          {TOOLS.map(({ tool, label: words }) => (
+          {TOOLS.filter((t) => pictures || t.tool !== "image").map(({ tool, label: words }) => (
             <button
               key={tool} type="button" aria-label={words} title={words} aria-pressed={tool === "image" ? undefined : Boolean(on[tool])} disabled={readOnly}
               onMouseDown={(e) => e.preventDefault()} onClick={() => use(tool)}
@@ -150,12 +150,12 @@ export function RichText({ id, name, label, lang, defaultValue, error, pictures,
       <Dialog open={ask === "link"} onClose={() => setAsk(null)} title="Add a link">
         <LinkFields error={linkError} onAdd={addLink} onCancel={() => setAsk(null)} />
       </Dialog>
-      <PicturePicker open={ask === "image"} onClose={() => setAsk(null)} pictures={pictures} onPick={addPicture} />
+      {pictures ? <PicturePicker open={ask === "image"} onClose={() => setAsk(null)} pictures={pictures} onPick={addPicture} /> : null}
     </div>
   );
 }
 
-/** Not a <form>: this sits inside the article's own form. */
+/** Not a <form>: this sits inside the editor's own form. */
 function LinkFields({ error, onAdd, onCancel }: { error: string; onAdd: (href: string, words: string) => void; onCancel: () => void }) {
   const [href, setHref] = useState("");
   const [words, setWords] = useState("");
