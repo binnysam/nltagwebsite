@@ -1,6 +1,6 @@
 # Production migration: CMS tables (`0001_cms_content` + `0002_media_file_storage`)
 
-**Status: prepared, NOT run.** Runs only after the owner's explicit approval in writing. Accounts stay off (`NLTAG_ACCOUNTS_ENABLED=0`) before and after; the public site does not read these tables yet.
+**Status: applied to production on 2 Nov 2026** with the owner's approval. §1 (backup) and §2 (one build with the flag) stay the procedure for every later migration, each needing the owner's explicit approval in writing. The rest describes the state before that run: Accounts stay off (`NLTAG_ACCOUNTS_ENABLED=0`) before and after; the public site does not read these tables yet.
 
 ## What changes
 Database `u339364475_nltag` (MariaDB 11.8.9 on 127.0.0.1). Already applied: `0000_identity_access_audit` (Phase 4b). This run applies two files, in order, in one build:
