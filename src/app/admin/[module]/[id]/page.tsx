@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { ButtonLink, ConfirmButton, Button, Notice, TextField } from "@/design-system/components";
+import { ConfirmButton, Button, Notice, TextField } from "@/design-system/components";
 import { Heading, Surface, Text } from "@/design-system/primitives";
 import { can } from "@/server/policy/permissions";
 import { moduleBySegment } from "@/server/cms/registry";
@@ -9,9 +9,8 @@ import { testimonyPermissionAction, workflowAction } from "../../actions";
 import { requireStaffPage } from "../../_lib/staff";
 import { formModule, mediaChoices, toFormValues, usesPictures } from "../../_lib/form-values";
 import { AdminShell } from "../../_components/AdminShell";
-import { ArticleEditor } from "../../_components/ArticleEditor.client";
-import { ContentForm } from "../../_components/ContentForm.client";
-import { PageHead, ResultNotice, StatusTag, when, one } from "../../_components/parts";
+import { ContentEditor } from "../../_components/ContentEditor.client";
+import { ResultNotice, StatusTag, when, one } from "../../_components/parts";
 import styles from "../../admin.module.css";
 
 type Params = Promise<{ module: string; id: string }>;
@@ -83,59 +82,16 @@ export default async function EditItemPage({ params, searchParams }: { params: P
   );
   const noteNotice = item.reviewNote ? <Notice tone="warning" title="Sent back with a note"><p className={styles.preserve}>{item.reviewNote}</p></Notice> : null;
 
-  if (item.type === "ARTICLE") {
-    return (
-      <AdminShell ctx={ctx}>
-        <h1 className="ds-visually-hidden">{title}</h1>
-        <ArticleEditor
-          key={item.version} id={item.id} version={item.version} values={toFormValues(item)} status={<StatusTag item={item} />} published={item.status === "PUBLISHED"}
-          canSubmit={allowed("submit")} canPublish={allowed("publish")} readOnly={!canEdit} readOnlyReason={canEdit ? undefined : readOnlyReason} pictures={media}
-          notice={<><ResultNotice done={one(sp.done)} error={one(sp.error)} />{noteNotice}</>}
-        />
-        {allowed("return_to_draft") || allowed("unpublish") || allowed("archive") || allowed("delete") || allowed("restore") ? (
-          <section className={styles.section} aria-labelledby="more-h">
-            <Surface className={styles.card}>
-              <Heading level={2} styleAs="h3" id="more-h">More actions</Heading>
-              <Text variant="small" tone="secondary">Last changed {when(item.updatedAt)}{item.firstPublishedAt ? ` · First published ${when(item.firstPublishedAt)}` : ""}</Text>
-              <div className={styles.workflow}>{moveBack}{takeDown}</div>
-            </Surface>
-          </section>
-        ) : null}
-      </AdminShell>
-    );
-  }
+  const more = allowed("return_to_draft") || allowed("unpublish") || allowed("archive") || allowed("delete") || allowed("restore");
 
   return (
     <AdminShell ctx={ctx}>
-      <PageHead
-        title={title}
-        back={{ href: `/admin/${mod.segment}`, label: mod.label }}
-        actions={!item.deletedAt ? <ButtonLink href={`/admin/preview/${item.id}`} variant="secondary">Preview</ButtonLink> : null}
+      <h1 className="ds-visually-hidden">{title}</h1>
+      <ContentEditor
+        key={item.version} mod={formModule(mod)} id={item.id} version={item.version} values={toFormValues(item)} status={<StatusTag item={item} />} published={item.status === "PUBLISHED"}
+        canSubmit={allowed("submit")} canPublish={allowed("publish")} isPublisher={isPublisher} readOnly={!canEdit} readOnlyReason={canEdit ? undefined : readOnlyReason} previewable={!item.deletedAt} pictures={media}
+        notice={<><ResultNotice done={one(sp.done)} error={one(sp.error)} />{noteNotice}{blocker && !item.deletedAt ? <Notice tone="info" title="Not ready to publish"><p>{blocker} It is in the card below the editor.</p></Notice> : null}</>}
       />
-      <ResultNotice done={one(sp.done)} error={one(sp.error)} />
-
-      <Surface className={styles.card}>
-        <div className={styles.statusLine}>
-          <StatusTag item={{ ...item, testimonyPermission: item.testimonyPermission }} />
-          <span className={styles.meta}>Last changed {when(item.updatedAt)}</span>
-          {item.firstPublishedAt ? <span className={styles.meta}>First published {when(item.firstPublishedAt)}</span> : null}
-          {item.publishAt ? <span className={styles.meta}>Publish from {when(item.publishAt)}</span> : null}
-          {item.expiresAt ? <span className={styles.meta}>Expires {when(item.expiresAt)}</span> : null}
-        </div>
-        {noteNotice}
-        {blocker ? <Text variant="small">{blocker}</Text> : null}
-        <div className={styles.workflow}>
-          {allowed("submit") ? (
-            <form action={workflowAction}>{hidden}<Button type="submit" name="action" value="submit">Submit for review</Button></form>
-          ) : null}
-          {allowed("publish") ? (
-            <form action={workflowAction}>{hidden}<Button type="submit" name="action" value="publish">{item.publishAt && item.publishAt > new Date() ? "Schedule" : "Publish"}</Button></form>
-          ) : null}
-          {moveBack}
-          {takeDown}
-          {!isPublisher && item.status === "IN_REVIEW" ? <Text variant="small" tone="secondary">Submitted. A Church Admin will review and publish it.</Text> : null}
-        </div>
-      </Surface>
 
       {item.type === "TESTIMONY" ? (
         <section className={styles.section} aria-labelledby="perm-h">
@@ -166,19 +122,15 @@ export default async function EditItemPage({ params, searchParams }: { params: P
         </section>
       ) : null}
 
-      <section className={styles.section} aria-label="Content">
-        <ContentForm
-          key={item.version}
-          mod={formModule(mod)}
-          id={item.id}
-          version={item.version}
-          values={toFormValues(item)}
-          readOnly={!canEdit}
-          readOnlyReason={canEdit ? undefined : readOnlyReason}
-          isPublisher={isPublisher}
-          media={media}
-        />
-      </section>
+      {more ? (
+        <section className={styles.section} aria-labelledby="more-h">
+          <Surface className={styles.card}>
+            <Heading level={2} styleAs="h3" id="more-h">More actions</Heading>
+            <Text variant="small" tone="secondary">Last changed {when(item.updatedAt)}{item.firstPublishedAt ? ` · First published ${when(item.firstPublishedAt)}` : ""}</Text>
+            <div className={styles.workflow}>{moveBack}{takeDown}</div>
+          </Surface>
+        </section>
+      ) : null}
     </AdminShell>
   );
 }

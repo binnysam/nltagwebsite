@@ -3,7 +3,7 @@ import type { ModuleDef } from "@/server/cms/registry";
 import type { EditableItem, Ctx } from "@/server/cms/service";
 import { listMedia } from "@/server/cms/service";
 import type { LibraryPicture } from "../_components/pictures.client";
-import type { FormModule, FormValues } from "../_components/ContentForm.client";
+import type { FormModule, FormValues } from "../_components/ContentEditor.client";
 
 const empty = { title: "", summary: "", bodyMd: "", seoTitle: "", seoDescription: "", state: "DRAFT" as const };
 
@@ -26,7 +26,7 @@ export function toFormValues(item: EditableItem): FormValues {
   };
 }
 
-export const formModule = (m: ModuleDef): FormModule => ({ type: m.type, singular: m.singular, slugAllowed: m.slugAllowed, slugRequired: m.slugRequired, supports: m.supports });
+export const formModule = (m: ModuleDef): FormModule => ({ type: m.type, segment: m.segment, label: m.label, singular: m.singular, slugAllowed: m.slugAllowed, slugRequired: m.slugRequired, supports: m.supports });
 
 const KIND: Record<string, string> = { "image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WebP" };
 

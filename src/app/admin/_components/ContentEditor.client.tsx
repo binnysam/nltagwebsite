@@ -3,18 +3,50 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, CheckboxField, Dialog, IsoDateField, ListboxField, Notice, TextField } from "@/design-system/components";
+import { Button, ButtonLink, CheckboxField, Dialog, IsoDateField, ListboxField, Notice, TextField } from "@/design-system/components";
 import { Icon, Surface } from "@/design-system/primitives";
+import { utcToKuwaitLocal } from "@/lib/date";
 import { saveContentAction } from "../actions";
 import type { ActionState } from "../_lib/staff";
-import type { FormValues } from "./ContentForm.client";
+import { fid, LanguageFields, PICTURE_FIELD, TypeDetails } from "./EditorFields.client";
 import { PicturePicker, staffPicture, type LibraryPicture } from "./pictures.client";
 import { RichText } from "./RichText.client";
-import styles from "./article-editor.module.css";
+import styles from "./content-editor.module.css";
+
+export interface TranslationValues {
+  title: string;
+  summary: string;
+  bodyMd: string;
+  seoTitle: string;
+  seoDescription: string;
+  state: "EMPTY" | "DRAFT" | "READY";
+}
+
+export interface FormValues {
+  slug: string;
+  visibility: "PUBLIC" | "UNLISTED";
+  featured: boolean;
+  publishAt: string;
+  expiresAt: string;
+  ta: TranslationValues;
+  en: TranslationValues;
+  detail: Record<string, string | boolean>;
+}
+
+export interface FormModule {
+  type: string;
+  segment: string;
+  label: string;
+  singular: string;
+  slugAllowed: boolean;
+  slugRequired: boolean;
+  supports: { summary: boolean; body: boolean; seo: boolean; featured: boolean; schedule: boolean; visibility: boolean };
+}
 
 type Lang = "en" | "ta";
 type Intent = "save" | "leave" | "preview" | "submit" | "publish";
-const fid = (name: string) => `f-${name.replace(/\./g, "-")}`;
+/** Types whose own page uses the address, so the editor suggests one from the English title. */
+const SUGGEST_ADDRESS = new Set(["PAGE", "ARTICLE", "SERMON", "SONG"]);
 
 /** "Born from a desire" → "born-from-a-desire" (same rules as slugSchema). */
 export const addressFrom = (title: string) =>
@@ -39,12 +71,14 @@ const snapshot = (form: HTMLFormElement) =>
   JSON.stringify([...new FormData(form)].filter(([k]) => k !== "version" && k !== "intent").map(([k, v]) => [k, String(v)]));
 
 /**
- * Article editor: English and Tamil in tabs, cover picture, formatted text and the settings beside
- * them. It posts the same fields as every other content form; every rule is checked on the server.
+ * The editor of every content type (owner decision, 24 Dec 2026): English and Tamil in tabs, the
+ * picture, formatted text, and the details and settings beside them. What a type has comes from its
+ * module (src/server/cms/registry.ts) and EditorFields; every rule is checked on the server.
  */
-export function ArticleEditor({
-  id, version, values, status, published, canSubmit, canPublish, readOnly, readOnlyReason, pictures, notice,
+export function ContentEditor({
+  mod, id, version, values, status, published, canSubmit, canPublish, isPublisher, readOnly, readOnlyReason, previewable, pictures, notice,
 }: {
+  mod: FormModule;
   id?: string;
   version?: number;
   values: FormValues;
@@ -53,8 +87,12 @@ export function ArticleEditor({
   published: boolean;
   canSubmit: boolean;
   canPublish: boolean;
+  /** A Church Admin; some fields are theirs alone. */
+  isPublisher: boolean;
   readOnly: boolean;
   readOnlyReason?: string;
+  /** A read-only item that still has a preview (not a deleted one). */
+  previewable?: boolean;
   pictures: LibraryPicture[];
   /** Page messages (saved, sent back), shown under the bar. */
   notice?: ReactNode;
@@ -64,12 +102,16 @@ export function ArticleEditor({
   const [titles, setTitles] = useState({ en: values.en.title, ta: values.ta.title });
   const [ready, setReady] = useState({ en: values.en.state, ta: values.ta.state });
   const text = (k: string) => (typeof values.detail[k] === "string" ? String(values.detail[k]) : "");
-  const [cover, setCover] = useState(text("coverAssetId"));
+  const pictureField = PICTURE_FIELD[mod.type];
+  const hasAlt = mod.type === "ARTICLE";
+  const verse = mod.type === "VERSE";
+  const [cover, setCover] = useState(pictureField ? text(pictureField) : "");
   const [added, setAdded] = useState<LibraryPicture[]>([]);
   const [alts, setAlts] = useState({ en: text("coverAltEn"), ta: text("coverAltTa") });
   const [slug, setSlug] = useState(values.slug);
   const [dirty, setDirty] = useState(false);
   const [ask, setAsk] = useState<"picture" | "submit" | "publish" | "leave" | null>(null);
+  const [later, setLater] = useState(false);
   const [copied, setCopied] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const message = useRef<HTMLDivElement>(null);
@@ -77,11 +119,12 @@ export function ArticleEditor({
   const sent = useRef("");
   const sentTitles = useRef(titles);
   const goTo = useRef("");
-  const ownAddress = useRef(Boolean(values.slug));
+  const ownAddress = useRef(Boolean(values.slug) || published || !SUGGEST_ADDRESS.has(mod.type));
   const router = useRouter();
   const [failed, setFailed] = useState<Record<string, string>>({});
   const errors = state.ok ? {} : failed;
   const itemId = state.id ?? id;
+  const hasSettings = mod.slugAllowed || mod.supports.schedule || mod.supports.visibility || mod.supports.featured;
   const library = [...added.filter((a) => !pictures.some((p) => p.id === a.id)), ...pictures];
 
   useEffect(() => {
@@ -132,6 +175,7 @@ export function ArticleEditor({
     if (intent !== "leave") goTo.current = "";
     const fd = new FormData(form.current);
     fd.set("intent", intent);
+    if (intent === "preview") fd.set("lang", lang);
     sent.current = snapshot(form.current);
     sentTitles.current = titles;
     // The next page follows from this save, so the browser's own warning is not needed.
@@ -141,7 +185,7 @@ export function ArticleEditor({
 
   const copy = async () => {
     const fd = new FormData(form.current!);
-    const words = (l: Lang) => [fd.get(`${l}.title`), fd.get(`${l}.summary`), fd.get(`${l}.bodyMd`)].map(String).filter(Boolean).join("\n\n");
+    const words = (l: Lang) => [...fd].filter(([k]) => langOfError(k) === l && !k.endsWith(".state")).map(([, v]) => String(v)).filter(Boolean).join("\n\n");
     await navigator.clipboard.writeText([words("en"), words("ta")].filter(Boolean).join("\n\n———\n\n")).then(() => setCopied(true), () => setCopied(false));
   };
 
@@ -151,21 +195,28 @@ export function ArticleEditor({
   const shown = (["en", "ta"] as const).filter((l) => titles[l].trim());
   const n = Object.keys(errors).length;
   const picked = library.find((p) => p.id === cover);
+  const askPublish = () => {
+    // Both are Kuwait local times in the same form, so they compare as text.
+    const from = String(new FormData(form.current!).get("publishAt") ?? "");
+    setLater(from > utcToKuwaitLocal(new Date()));
+    setAsk("publish");
+  };
+  const where = later ? "on the website at the time in Publish from" : "on the website";
   const main: Intent = canPublish ? "publish" : canSubmit ? "submit" : "save";
 
   return (
     <div className={styles.editor}>
       <div className={styles.bar}>
         <div className={styles.barState}>
-          <Link href="/admin/articles" className={styles.back}><Icon name="arrow-left" />Articles</Link>
+          <Link href={`/admin/${mod.segment}`} className={styles.back}><Icon name="arrow-left" />{mod.label}</Link>
           {status}
-          <span role="status" className={styles.saveState}>{readOnly ? "" : pending ? "Saving" : dirty ? "Changes not saved" : itemId ? "All changes saved" : "New article"}</span>
+          <span role="status" className={styles.saveState}>{readOnly ? "" : pending ? "Saving" : dirty ? "Changes not saved" : itemId ? "All changes saved" : `New ${mod.singular}`}</span>
         </div>
-        {readOnly ? null : (
+        {readOnly ? previewable ? <div className={styles.barActions}><ButtonLink href={`/admin/preview/${id}?lang=${lang}`} variant="secondary">Preview</ButtonLink></div> : null : (
           <div className={styles.barActions}>
             <Button variant="secondary" onClick={() => send("preview")} disabled={pending}>Preview</Button>
             <Button variant={main === "save" ? "primary" : "secondary"} onClick={() => send("save")} loading={pending} loadingLabel="Please wait">{published ? "Save changes" : "Save draft"}</Button>
-            {main === "save" ? null : <Button onClick={() => setAsk(main)} disabled={pending}>{main === "publish" ? "Publish" : "Send for review"}</Button>}
+            {main === "save" ? null : <Button onClick={() => (main === "publish" ? askPublish() : setAsk(main))} disabled={pending}>{main === "publish" ? "Publish" : "Send for review"}</Button>}
           </div>
         )}
       </div>
@@ -188,12 +239,12 @@ export function ArticleEditor({
       </div>
 
       <form ref={form} className={styles.form} noValidate onInput={look} onClick={look} onKeyUp={look} onSubmit={(e) => { e.preventDefault(); send("save"); }}>
-        <input type="hidden" name="type" value="ARTICLE" />
+        <input type="hidden" name="type" value={mod.type} />
         {itemId ? <input type="hidden" name="id" value={itemId} /> : null}
         {state.version ?? version ? <input type="hidden" name="version" value={state.version ?? version} /> : null}
-        <input type="hidden" name="detail.coverAssetId" value={cover} />
+        {pictureField ? <input type="hidden" name={`detail.${pictureField}`} value={cover} /> : null}
         <fieldset disabled={readOnly} className={styles.grid}>
-          <legend className="ds-visually-hidden">Article</legend>
+          <legend className="ds-visually-hidden">Content</legend>
           <Surface className={styles.card}>
             <div className={styles.tabsRow}>
               <div role="tablist" aria-label="Language" className={styles.tabs}>
@@ -210,56 +261,66 @@ export function ArticleEditor({
               <span className={styles.note}>{otherNote}</span>
             </div>
 
-            {cover ? (
+            {!pictureField ? null : cover ? (
               <div className={styles.cover}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- private, staff-only bytes */}
-                <img src={staffPicture(cover)} alt={alts[lang] || picked?.label || ""} />
+                <img src={staffPicture(cover)} alt={(hasAlt && alts[lang]) || picked?.label || ""} />
                 {readOnly ? null : <Button variant="secondary" onClick={() => setAsk("picture")}>Change picture</Button>}
               </div>
             ) : (
-              <div className={styles.noCover}><p>No cover picture. The website shows a church painting instead.</p>{readOnly ? null : <Button variant="secondary" onClick={() => setAsk("picture")}>Choose a picture</Button>}</div>
+              <div className={styles.noCover}><p>No picture. The website shows a church painting instead.</p>{readOnly ? null : <Button variant="secondary" onClick={() => setAsk("picture")}>Choose a picture</Button>}</div>
             )}
 
             {(["en", "ta"] as const).map((l) => {
               const v = values[l];
               const tag = l === "ta" ? "ta" : undefined;
               const alt = l === "en" ? "detail.coverAltEn" : "detail.coverAltTa";
-              const topic = l === "en" ? "detail.topicEn" : "detail.topicTa";
               return (
                 <div key={l} role="tabpanel" id={`panel-${l}`} aria-labelledby={`tab-${l}`} hidden={lang !== l} className={styles.panel}>
-                  {cover ? <TextField id={fid(alt)} name={alt} lang={tag} label="Picture description" requirementText="Required" value={alts[l]} onChange={(e) => setAlts({ ...alts, [l]: e.target.value })} error={errors[alt]} maxLength={300} /> : <input type="hidden" name={alt} value={alts[l]} />}
+                  {!hasAlt ? null : cover ? <TextField id={fid(alt)} name={alt} lang={tag} label="Picture description" requirementText="Required" value={alts[l]} onChange={(e) => setAlts({ ...alts, [l]: e.target.value })} error={errors[alt]} maxLength={300} /> : <input type="hidden" name={alt} value={alts[l]} />}
                   <TextField
-                    id={fid(`${l}.title`)} name={`${l}.title`} lang={tag} label="Title" requirementText={l === "en" ? "Required" : "Required for Tamil"} defaultValue={v.title} error={errors[`${l}.title`]} maxLength={200}
+                    id={fid(`${l}.title`)} name={`${l}.title`} lang={tag} label={verse ? "Card label (staff only)" : "Title"} requirementText={l === "en" ? "Required" : "Required for Tamil"} hint={verse ? "Helps staff find the verse. Not shown on the card." : undefined} defaultValue={v.title} error={errors[`${l}.title`]} maxLength={200}
                     onChange={(e) => { setTitles({ ...titles, [l]: e.target.value }); if (l === "en" && !ownAddress.current) setSlug(addressFrom(e.target.value)); }}
                   />
-                  <TextField multiline id={fid(`${l}.summary`)} name={`${l}.summary`} lang={tag} label="Summary" requirementText="Optional" hint="One or two sentences. Shown on the article card." defaultValue={v.summary} error={errors[`${l}.summary`]} maxLength={500} rows={3} />
-                  <RichText id={fid(`${l}.bodyMd`)} name={`${l}.bodyMd`} label="Text" lang={tag} defaultValue={v.bodyMd} error={errors[`${l}.bodyMd`]} pictures={library} readOnly={readOnly} />
-                  <TextField id={fid(topic)} name={topic} lang={tag} label="Topic" requirementText="Optional" hint="One or two words above the title, for example Our history." defaultValue={text(topic.slice(7))} error={errors[topic]} maxLength={80} />
+                  {verse ? <LanguageFields type={mod.type} l={l} text={text} errors={errors} /> : null}
+                  {mod.supports.summary ? <TextField multiline id={fid(`${l}.summary`)} name={`${l}.summary`} lang={tag} label="Summary" requirementText="Optional" hint={mod.type === "ARTICLE" ? "One or two sentences. Shown on the article card." : "One or two sentences for lists and previews."} defaultValue={v.summary} error={errors[`${l}.summary`]} maxLength={500} rows={3} /> : null}
+                  {mod.supports.body ? <RichText id={fid(`${l}.bodyMd`)} name={`${l}.bodyMd`} label="Text" lang={tag} defaultValue={v.bodyMd} error={errors[`${l}.bodyMd`]} pictures={mod.type === "TESTIMONY" ? undefined : library} readOnly={readOnly} /> : null}
+                  {verse ? null : <LanguageFields type={mod.type} l={l} text={text} errors={errors} />}
                   <ListboxField id={fid(`${l}.state`)} name={`${l}.state`} label={`${names[l]} is`} value={ready[l] === "READY" ? "READY" : "DRAFT"} onValueChange={(s) => setReady({ ...ready, [l]: s === "READY" ? "READY" : "DRAFT" })} options={[{ value: "DRAFT", label: "Still being written" }, { value: "READY", label: "Ready for review" }]} />
-                  <details className={styles.more}>
+                  {mod.supports.seo ? <details className={styles.more}>
                     <summary>Search results</summary>
                     <div className={styles.panel}>
-                      <TextField id={fid(`${l}.seoTitle`)} name={`${l}.seoTitle`} lang={tag} label="Title in search results" requirementText="Optional" hint="Leave empty to use the article title." defaultValue={v.seoTitle} error={errors[`${l}.seoTitle`]} maxLength={120} />
+                      <TextField id={fid(`${l}.seoTitle`)} name={`${l}.seoTitle`} lang={tag} label="Title in search results" requirementText="Optional" hint="Leave empty to use the title." defaultValue={v.seoTitle} error={errors[`${l}.seoTitle`]} maxLength={120} />
                       <TextField multiline id={fid(`${l}.seoDescription`)} name={`${l}.seoDescription`} lang={tag} label="Description in search results" requirementText="Optional" hint="About 150 characters. Leave empty to use the summary." defaultValue={v.seoDescription} error={errors[`${l}.seoDescription`]} maxLength={320} rows={2} />
                     </div>
-                  </details>
+                  </details> : null}
                 </div>
               );
             })}
           </Surface>
 
-          <Surface className={styles.card}>
-            <h2 className={styles.cardTitle}>Settings</h2>
-            <TextField id={fid("detail.writer")} name="detail.writer" label="Writer" requirementText="Optional" defaultValue={text("writer")} error={errors["detail.writer"]} maxLength={120} />
-            <IsoDateField id={fid("publishAt")} name="publishAt" withTime label="Publish from" requirementText="Optional" hint="Kuwait time. Leave empty to show it as soon as it is published." defaultValue={values.publishAt} error={errors.publishAt} />
-            <IsoDateField id={fid("expiresAt")} name="expiresAt" withTime label="Take down" requirementText="Optional" hint="Kuwait time." defaultValue={values.expiresAt} error={errors.expiresAt} />
-            <TextField id={fid("slug")} name="slug" label="Address" requirementText="Optional" hint="The last part of the web address." value={slug} onChange={(e) => { ownAddress.current = true; setSlug(e.target.value); }} error={errors.slug} autoComplete="off" spellCheck={false} />
-            <CheckboxField id={fid("featured")} name="featured" label="Feature this article" defaultChecked={values.featured} />
-          </Surface>
+          <div className={styles.side}>
+            <TypeDetails type={mod.type} text={text} detail={values.detail} errors={errors} isPublisher={isPublisher} />
+            {hasSettings ? (
+              <Surface className={styles.card}>
+                <h2 className={styles.cardTitle}>Settings</h2>
+                {mod.type === "ARTICLE" ? <TextField id={fid("detail.writer")} name="detail.writer" label="Writer" requirementText="Optional" defaultValue={text("writer")} error={errors["detail.writer"]} maxLength={120} /> : null}
+                {mod.supports.schedule ? (
+                  <>
+                    <IsoDateField id={fid("publishAt")} name="publishAt" withTime label="Publish from" requirementText="Optional" hint="Kuwait time. Leave empty to show it as soon as it is published." defaultValue={values.publishAt} error={errors.publishAt} />
+                    <IsoDateField id={fid("expiresAt")} name="expiresAt" withTime label="Take down" requirementText="Optional" hint="Kuwait time." defaultValue={values.expiresAt} error={errors.expiresAt} />
+                  </>
+                ) : null}
+                {mod.slugAllowed ? <TextField id={fid("slug")} name="slug" label="Address" requirementText={mod.slugRequired ? "Required" : "Optional"} hint="The last part of the web address: small letters, numbers and hyphens, for example about-us." value={slug} onChange={(e) => { ownAddress.current = true; setSlug(e.target.value); }} error={errors.slug} autoComplete="off" spellCheck={false} /> : null}
+                {mod.supports.visibility ? <ListboxField id={fid("visibility")} name="visibility" label="Visibility" hint="Unlisted pages work by their address but are left out of menus and the sitemap." defaultValue={values.visibility} options={[{ value: "PUBLIC", label: "Public" }, { value: "UNLISTED", label: "Unlisted" }]} /> : null}
+                {mod.supports.featured ? <CheckboxField id={fid("featured")} name="featured" label={`Feature this ${mod.singular}`} hint="Featured items are listed first." defaultChecked={values.featured} /> : null}
+              </Surface>
+            ) : null}
+          </div>
         </fieldset>
       </form>
 
-      <PicturePicker
+      {pictureField ? <PicturePicker
         open={ask === "picture"} onClose={() => setAsk(null)} pictures={library} current={cover} removable
         onPick={(p) => {
           setCover(p?.id ?? "");
@@ -267,15 +328,15 @@ export function ArticleEditor({
           setAlts({ en: p?.altEn ?? "", ta: p?.altTa ?? "" });
           look();
         }}
-      />
+      /> : null}
       <Dialog
-        open={ask === "submit"} onClose={() => setAsk(null)} title="Send for review?" lead="Your changes are saved first. A Church Admin will read the article and can publish it or send it back with a note. You can still open it while you wait."
+        open={ask === "submit"} onClose={() => setAsk(null)} title="Send for review?" lead="Your changes are saved first. A Church Admin will read it and can publish it or send it back with a note. You can still open it while you wait."
         actions={<><Button onClick={() => send("submit")}>Send for review</Button><Button variant="secondary" onClick={() => setAsk(null)}>Keep editing</Button></>}
       />
       <Dialog
-        open={ask === "publish"} onClose={() => setAsk(null)} title="Publish this article?"
-        lead={shown.length === 2 ? "Your changes are saved first. The article appears on the website in English and Tamil." : shown.length === 1 ? `Your changes are saved first. The article appears on the website in ${names[shown[0]!]} only, because the ${names[shown[0] === "en" ? "ta" : "en"]} version has no title yet.` : "Add a title first. Nothing is published without one."}
-        actions={<><Button onClick={() => send("publish")}>Publish</Button><Button variant="secondary" onClick={() => setAsk(null)}>Not yet</Button></>}
+        open={ask === "publish"} onClose={() => setAsk(null)} title={`${later ? "Schedule" : "Publish"} this ${mod.singular}?`}
+        lead={!shown.length ? `Add a ${verse ? "card label" : "title"} first. Nothing is published without one.` : `Your changes are saved first. ${verse ? "The verse joins the daily verses. Its text shows only in a translation whose permission is recorded." : shown.length === 2 ? `The ${mod.singular} appears ${where} in English and Tamil.` : `The ${mod.singular} appears ${where} in ${names[shown[0]!]} only, because the ${names[shown[0] === "en" ? "ta" : "en"]} version has no title yet.`}`}
+        actions={<><Button onClick={() => send("publish")}>{later ? "Schedule" : "Publish"}</Button><Button variant="secondary" onClick={() => setAsk(null)}>Not yet</Button></>}
       />
       <Dialog
         open={ask === "leave"} onClose={() => { goTo.current = ""; setAsk(null); }} title="Leave without saving?" lead="Your last changes are not saved yet."

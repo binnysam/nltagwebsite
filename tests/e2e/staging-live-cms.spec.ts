@@ -92,6 +92,7 @@ async function createDraft(page: Page, segment: string, fill: (page: Page) => Pr
 
 async function publish(page: Page) {
   await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.getByText("Published.", { exact: true })).toBeVisible();
 }
 
@@ -242,23 +243,24 @@ test("pages: create, edit, preview (not public), publish, public in both languag
   const slug = `e2e-live-${RUN}`;
   await createDraft(page, "pages", async (p) => {
     await p.locator("#f-slug").fill(slug);
-    await p.locator("#f-ta-title").fill(`${MARK} சோதனைப் பக்கம்`);
     await p.locator("#f-en-title").fill(`${MARK} Test page`);
-    await p.locator("#f-ta-bodyMd").fill("சோதனை உரை.");
     await p.locator("#f-en-bodyMd").fill("Fictional test text.");
+    await p.getByRole("tab", { name: "தமிழ்" }).click();
+    await p.locator("#f-ta-title").fill(`${MARK} சோதனைப் பக்கம்`);
+    await p.locator("#f-ta-bodyMd").fill("சோதனை உரை.");
   });
   await page.locator("#f-en-bodyMd").fill("Fictional test text, **edited**.");
-  await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.locator("main").getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.locator("main").getByRole("status").filter({ hasText: "Only staff can see it until it is published." })).toBeVisible();
 
   expect((await page.request.get(`/en/${slug}`)).status()).toBe(404);
-  await page.getByRole("link", { name: "Preview" }).click();
+  await page.getByRole("button", { name: "Preview" }).click();
   await expect(page.getByText("Preview — not public")).toBeVisible();
   await expect(page.locator("article[lang=en] strong")).toHaveText("edited");
   const previewRes = await page.request.get(`/admin/preview/${created.at(-1)!.id}`);
   expect(previewRes.headers()["cache-control"]).toContain("no-store");
   expect((await (await page.context().browser()!.newContext()).request.get(`${STAGING_ORIGIN}/admin/preview/${created.at(-1)!.id}`, { maxRedirects: 0 })).status()).not.toBe(200);
-  await page.goBack();
+  await page.getByRole("link", { name: "Back to editing" }).click();
 
   await publish(page);
   for (const locale of ["ta", "en"] as const) {
@@ -274,14 +276,15 @@ test("sermons: create, edit, publish; public list, search and detail; unpublish"
   test.skip(info.project.name !== "desktop-1280", "desktop only (one live run)");
   test.setTimeout(180_000);
   const id = await createDraft(page, "sermons", async (p) => {
-    await p.locator("#f-ta-title").fill(`${MARK} சோதனைச் செய்தி`);
     await p.locator("#f-en-title").fill(`${MARK} Test sermon`);
+    await p.getByRole("tab", { name: "தமிழ்" }).click();
+    await p.locator("#f-ta-title").fill(`${MARK} சோதனைச் செய்தி`);
     await p.locator("#f-detail-speaker").fill(`${MARK} Speaker`);
     await p.locator("#f-detail-sermonDate").fill("2026-11-06");
   });
   await page.locator("#f-en-summary").fill(`Fictional summary ${RUN}`);
-  await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.locator("main").getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.locator("main").getByRole("status").filter({ hasText: "Only staff can see it until it is published." })).toBeVisible();
   await publish(page);
 
   await page.goto(`/en/sermons?q=${encodeURIComponent(RUN)}`);
@@ -319,8 +322,9 @@ test("special meetings (events): draft → review → publish → public → unp
   if (editorPage) await signIn(editorPage, EDITOR!);
   const author = editorPage ?? page;
   await author.goto("/admin/events/new");
-  await author.locator("#f-ta-title").fill(`${MARK} சோதனைக் கூட்டம்`);
   await author.locator("#f-en-title").fill(`${MARK} Test meeting`);
+  await author.getByRole("tab", { name: "தமிழ்" }).click();
+  await author.locator("#f-ta-title").fill(`${MARK} சோதனைக் கூட்டம்`);
   await author.locator("#f-detail-startsAt").fill("2031-01-09T19:30");
   await choose(author.locator("#f-detail-locationKind"), /members' homes/);
   await author.locator("#f-detail-locationText").fill("Block 1, Street 2");
@@ -335,7 +339,8 @@ test("special meetings (events): draft → review → publish → public → unp
 
   if (editorPage) {
     await expect(editorPage.getByRole("button", { name: "Publish", exact: true })).toHaveCount(0);
-    await editorPage.getByRole("button", { name: "Submit for review" }).click();
+    await editorPage.getByRole("button", { name: "Send for review" }).click();
+    await editorPage.getByRole("dialog").getByRole("button", { name: "Send for review" }).click();
     await expect(editorPage.getByText(/Submitted for review/).first()).toBeVisible();
     await editorPage.context().close();
     await page.goto("/admin/review");

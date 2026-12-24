@@ -99,7 +99,15 @@ test("bilingual editor: create, validate, save, submit-free publish, preview", a
   await page.goto("/admin/announcements/new");
   await checkPage(page);
   // Server-side validation: HTML is refused and the summary links to the field.
-  await page.getByLabel("Title").first().fill("[e2e] சோதனை அறிவிப்பு");
+  // One language at a time: Tamil is behind its tab, also with the arrow keys (owner decision, 24 Dec 2026).
+  await expect(page.locator("#f-en-title")).toBeVisible();
+  await expect(page.locator("#f-ta-title")).toBeHidden();
+  await page.getByRole("tab", { name: "English" }).press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "தமிழ்" })).toBeFocused();
+  await expect(page.locator("#f-en-title")).toBeHidden();
+  await page.locator("#f-ta-title").fill("[e2e] சோதனை அறிவிப்பு");
+  await checkPage(page);
+  await page.getByRole("tab", { name: "English" }).click();
   await page.locator("#f-en-title").fill(`[e2e] Test announcement ${info.project.name}`);
   await page.locator("#f-en-bodyMd").fill('<script>alert("x")</script>');
   await page.getByRole("button", { name: "Save draft" }).click();
@@ -110,6 +118,7 @@ test("bilingual editor: create, validate, save, submit-free publish, preview", a
 
   await page.locator("#f-en-bodyMd").fill("## [e2e heading]\n\nText with **bold** and a [link](https://example.org). Literal: 3 < 4 & <b>?");
   await page.locator("#f-en-bodyMd").fill("## [e2e heading]\n\nText with **bold** and a [link](https://example.org). Literal: 3 < 4 & more.");
+  await page.getByRole("tab", { name: "தமிழ்" }).click();
   await page.locator("#f-ta-bodyMd").fill("[e2e] சோதனை உரை **தடித்த**");
   await page.getByRole("button", { name: "Save draft" }).click();
   await page.waitForURL(/\/admin\/announcements\/[0-9a-f-]{36}\?done=created/);
@@ -119,19 +128,26 @@ test("bilingual editor: create, validate, save, submit-free publish, preview", a
   await shot(page, "editor-bilingual", info.project.name);
 
   await page.locator("#f-en-summary").fill("[e2e] summary");
-  await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.locator("main").getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.locator("main").getByRole("status").filter({ hasText: "Only staff can see it until it is published." })).toBeVisible();
 
-  await page.getByRole("link", { name: "Preview" }).click();
+  // Preview opens in the language being edited, one language at a time.
+  await page.getByRole("button", { name: "Preview" }).click();
   await expect(page.getByText("Preview — not public")).toBeVisible();
-  await expect(page.locator("article[lang=ta]")).toContainText("தடித்த");
   await expect(page.locator("article[lang=en] strong")).toHaveText("bold");
+  await expect(page.locator("article[lang=en] h2")).toHaveText([/Test announcement/, "[e2e heading]"]);
+  await page.getByRole("navigation", { name: "Preview" }).getByRole("link", { name: "தமிழ்" }).click();
+  await expect(page.locator("article[lang=ta]")).toContainText("தடித்த");
+  await expect(page.locator("article[lang=en]")).toHaveCount(0);
   await expect(page.locator("article script")).toHaveCount(0);
   await checkPage(page);
   await shot(page, "preview", info.project.name);
-  await page.goBack();
+  await page.getByRole("link", { name: "Back to editing" }).click();
 
   await page.getByRole("button", { name: "Publish" }).click();
+  const confirm = page.getByRole("dialog", { name: "Publish this announcement?" });
+  await expect(confirm).toContainText("on the website in English and Tamil");
+  await confirm.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("Published.", { exact: true })).toBeVisible();
   // Unpublish asks for confirmation in a modal dialog; Escape cancels.
   await page.getByRole("button", { name: "Unpublish" }).click();
@@ -168,7 +184,8 @@ test("Content Editor: drafts and submits; no publishing, staff or audit", async 
   await page.getByRole("button", { name: "Save draft" }).click();
   await page.waitForURL(/\/admin\/events\/[0-9a-f-]{36}/);
   await expect(page.getByRole("button", { name: "Publish" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Submit for review" }).click();
+  await page.getByRole("button", { name: "Send for review" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Send for review" }).click();
   await expect(page.getByText(/Submitted for review/).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
   await checkPage(page);
@@ -247,7 +264,7 @@ test("article: upload a picture, write, send for review, send back with a note, 
 
 test("module lists, filters, empty states and admin-only pages are accessible", async ({ page }, info) => {
   await signIn(page, "admin.a@nltag.test");
-  for (const path of ["/admin/pages", "/admin/events", "/admin/articles", "/admin/articles/new", "/admin/sermons", "/admin/songs", "/admin/songs/new", "/admin/ministries", "/admin/testimonies", "/admin/verses", "/admin/media", "/admin/staff", "/admin/audit", "/admin/review"]) {
+  for (const path of ["/admin/pages", "/admin/events", "/admin/articles", "/admin/articles/new", "/admin/sermons", "/admin/songs", "/admin/ministries", "/admin/testimonies", "/admin/verses", ...["pages", "events", "sermons", "songs", "ministries", "testimonies", "verses"].map((s) => `/admin/${s}/new`), "/admin/media", "/admin/staff", "/admin/audit", "/admin/review"]) {
     const res = await page.goto(path);
     expect(res!.status(), path).toBe(200);
     await checkPage(page);

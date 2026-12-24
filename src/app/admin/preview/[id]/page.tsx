@@ -28,12 +28,12 @@ export default async function PreviewPage({ params, searchParams }: { params: Pr
   });
   if (item.deletedAt) notFound();
   const mod = moduleByType(item.type);
-  if (item.type === "ARTICLE") {
-    const asked = (await searchParams).lang;
-    const lang: "en" | "ta" = asked === "ta" || asked === "en" ? asked : item.translations.en.title || !item.translations.ta.title ? "en" : "ta";
-    return <ArticlePreview item={item} lang={lang} />;
-  }
+  const asked = (await searchParams).lang;
+  const lang: "en" | "ta" = asked === "ta" || asked === "en" ? asked : item.translations.en.title || !item.translations.ta.title ? "en" : "ta";
+  if (item.type === "ARTICLE") return <ArticlePreview item={item} lang={lang} />;
   const ev = item.type === "EVENT" ? (item.detail as { startsAt?: Date; locationKind?: string; locationText?: string }) : null;
+
+  const t = item.translations[lang];
 
   return (
     <AdminShell ctx={ctx}>
@@ -48,28 +48,31 @@ export default async function PreviewPage({ params, searchParams }: { params: Pr
         {ev?.startsAt ? <span className={styles.meta}>Starts {when(ev.startsAt)}</span> : null}
         {ev?.locationKind ? <span className={styles.meta}>{ev.locationKind === "OTHER" ? ev.locationText : ev.locationKind === "NECK" ? "NECK" : ev.locationKind === "MEMBERS_HOMES" ? "Church members' homes" : "Place to be announced"}</span> : null}
       </div>
-      <div className={`${styles.previewGrid} ${styles.section}`}>
-        {(["ta", "en"] as const).map((l) => {
-          const t = item.translations[l];
-          return (
-            <Surface key={l} padding={6} lang={l}>
-              <article className={styles.prose} lang={l}>
-                <Text variant="eyebrow" tone="secondary" lang="en">{l === "ta" ? "Tamil" : "English"}</Text>
-                {t.title ? (
-                  <>
-                    <Heading level={2} styleAs="h1">{t.title}</Heading>
-                    {t.summary ? <Text variant="body-l" tone="strong-secondary">{t.summary}</Text> : null}
-                    {t.bodyMd ? <Markdown source={t.bodyMd} className={styles.prose} /> : null}
-                  </>
-                ) : (
-                  <Text tone="secondary" lang="en">No {l === "ta" ? "Tamil" : "English"} version yet. This language will not be shown on the website.</Text>
-                )}
-              </article>
-            </Surface>
-          );
-        })}
-      </div>
+      <nav aria-label="Preview" className={`${styles.workflow} ${styles.previewLang}`}><LanguagePills id={item.id} lang={lang} /></nav>
+      <Surface padding={6}>
+        <article className={styles.prose} lang={t.title ? lang : undefined}>
+          {t.title ? (
+            <>
+              <Heading level={2} styleAs="h1">{t.title}</Heading>
+              {t.summary ? <Text variant="body-l" tone="strong-secondary">{t.summary}</Text> : null}
+              {t.bodyMd ? <Markdown source={t.bodyMd} className={styles.prose} pictureSrc={staffSrc} /> : null}
+            </>
+          ) : (
+            <Text tone="secondary">No {lang === "ta" ? "Tamil" : "English"} version yet. This language will not be shown on the website.</Text>
+          )}
+        </article>
+      </Surface>
     </AdminShell>
+  );
+}
+
+/** English or Tamil, one at a time, as in the editor. */
+function LanguagePills({ id, lang }: { id: string; lang: "en" | "ta" }) {
+  return (
+    <>
+      <Link href={`/admin/preview/${id}?lang=en`} className={styles.pill} aria-current={lang === "en" ? "page" : undefined}>English</Link>
+      <Link href={`/admin/preview/${id}?lang=ta`} className={styles.pill} aria-current={lang === "ta" ? "page" : undefined} lang="ta">தமிழ்</Link>
+    </>
   );
 }
 
@@ -88,8 +91,7 @@ function ArticlePreview({ item, lang }: { item: EditableItem; lang: "en" | "ta" 
           <p>{visible ? "This is a preview of the published article." : "This is a preview. Visitors cannot see it yet."}</p>
         </div>
         <nav aria-label="Preview" className={styles.workflow}>
-          <Link href={`/admin/preview/${item.id}?lang=en`} className={styles.pill} aria-current={lang === "en" ? "page" : undefined}>English</Link>
-          <Link href={`/admin/preview/${item.id}?lang=ta`} className={styles.pill} aria-current={lang === "ta" ? "page" : undefined} lang="ta">தமிழ்</Link>
+          <LanguagePills id={item.id} lang={lang} />
           <ButtonLink href={edit}>Back to editing</ButtonLink>
         </nav>
       </header>

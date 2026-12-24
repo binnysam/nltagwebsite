@@ -9,7 +9,7 @@ description: Use for NLTAG content models, bilingual editorial workflow, CMS rol
 Phase 4c merged (2 Nov 2026); Phase 5 public pages read published content (`src/server/cms/public-site.ts` → `public.ts`; reserved page slugs `welcome`, `about`, `contact`). Read `docs/backend/cms.md` (architecture, tables, authorization, workflow) and `docs/content/admin-guide.md` (how staff use it).
 
 ## Patterns to reuse
-- New content type: add it to `CONTENT_TYPES` and a `*_detail` table (new reviewed migration), a `MODULES` entry in `src/server/cms/registry.ts`, a detail schema in `schemas.ts`, `loadDetail`/`writeDetail` cases in `service.ts`, a `TypeDetails` case in the admin form, a public query in `public.ts`, and tests in `tests/unit/cms.test.tsx` and `tests/integration/cms.test.ts`.
+- New content type: add it to `CONTENT_TYPES` and a `*_detail` table (new reviewed migration), a `MODULES` entry in `src/server/cms/registry.ts`, a detail schema in `schemas.ts`, `loadDetail`/`writeDetail` cases in `service.ts`, a `TypeDetails` case in `src/app/admin/_components/EditorFields.client.tsx`, a public query in `public.ts`, and tests in `tests/unit/cms.test.tsx` and `tests/integration/cms.test.ts`.
 - Every write: `parseContentForm` (Zod) → service (permission + `canPerform` + transaction + `audit()`), never direct table writes from routes.
 - Public reads only through `src/server/cms/public.ts` (published, in window, language has a title, public DTO fields). Never select content tables in a page.
 - Text is Markdown; render with `<Markdown>`; never `dangerouslySetInnerHTML`.

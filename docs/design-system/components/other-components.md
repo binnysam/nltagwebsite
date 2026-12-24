@@ -126,7 +126,7 @@ Staff date and date-time entry: DateField with `allowFuture` (and a time input w
 The whole 48px field is the target; the browser's button inside it is secondary-button styled, centred; the chosen file name follows it.
 
 ## Minimal redesign components (24 Dec 2026, owner approval)
-All in the gallery (`/[locale]/design-system`: "bands", "media-cards", "tracks"). Tests: `tests/unit/minimal-redesign.test.tsx`, `tests/unit/article-editor.test.tsx`, `tests/e2e/public-site.spec.ts`.
+All in the gallery (`/[locale]/design-system`: "bands", "media-cards", "tracks"). Tests: `tests/unit/minimal-redesign.test.tsx`, `tests/unit/content-editor.test.tsx`, `tests/e2e/public-site.spec.ts`.
 
 ### ColorBand (`ColorBand/`)
 Full-width flat colour area: `tone` `taupe` (openings), `strong` (header, footer, one feature band) or `subtle` (closing). The two dark tones set `data-on-dark`, which gives white text and a white focus ring. Buttons on it use `tone="inverse"` or `"band"`.
