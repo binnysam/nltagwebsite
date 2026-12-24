@@ -52,7 +52,7 @@ export async function saveContentAction(prev: ActionState, fd: FormData): Promis
     return errorState(e, seq);
   }
   const item = `/admin/${moduleByType(type).segment}/${id}`;
-  if (intent === "preview") redirect(`/admin/preview/${id}`);
+  if (intent === "preview") redirect(`/admin/preview/${id}?lang=${str(fd, "lang") === "ta" ? "ta" : "en"}`);
   if (intent === "submit" || intent === "publish") {
     // The text is saved by now; if the next step is refused, the item page says why.
     let refused: string | null = null;

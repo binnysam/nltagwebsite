@@ -342,10 +342,11 @@ test.describe("staff on staging", () => {
     await page.goto("/admin/sermons");
     await page.locator("main table a").first().click();
     await page.getByLabel("Video link").fill("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
-    await page.getByRole("button", { name: "Save changes" }).click();
+    await page.getByRole("button", { name: /Save (changes|draft)/ }).click();
     await expect(page.locator("main").getByRole("status").filter({ hasText: /Saved/ })).toBeVisible();
     if (await page.getByRole("button", { name: "Publish" }).count()) {
       await page.getByRole("button", { name: "Publish" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Publish" }).click();
       await expect(page.getByText("Published.", { exact: true })).toBeVisible();
     }
     const sermonId = new URL(page.url()).pathname.split("/").pop()!;

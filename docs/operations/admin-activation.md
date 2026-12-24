@@ -133,7 +133,7 @@ If the code is refused: check the phone clock is automatic, wait for a new code,
 
 **Content Editor check — when the first editor is added** (see "Later" below; no extra production account is created only to test this):
 - [ ] The editor can open `/admin`, create and edit drafts, upload images and *submit for review*.
-- [ ] The editor **cannot publish**: the editor's item page has *Submit for review* but no *Publish*; the submitted item waits in `/admin/review` until a Church Admin publishes it. (Editors may view that list; publishing is refused for them by the server as well.)
+- [ ] The editor **cannot publish**: the editor's item page has *Send for review* but no *Publish*; the submitted item waits in `/admin/review` until a Church Admin publishes it. (Editors may view that list; publishing is refused for them by the server as well.)
 - [ ] `/admin/staff` and `/admin/audit` return "Not Found" for the editor (no `staff.manage`, no `audit.read`).
 - [ ] No membership data anywhere (as above). Two-factor is offered on *Account* but not required.
 

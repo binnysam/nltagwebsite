@@ -1,4 +1,4 @@
-/* Article editor (redesign, 24 Dec 2026): bar with the state and actions, text beside settings. */
+/* Content editor (redesign, 24 Dec 2026): bar with the state and actions, text beside details and settings. */
 .editor { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); }
 .barState { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
@@ -13,6 +13,7 @@
 .buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; margin: 0; padding: 0; border: 0; min-width: 0; }
+.side { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 .card { display: flex; flex-direction: column; gap: var(--space-5); }
 .cardTitle { margin: 0; font-family: var(--font-stack-en-display); font-weight: var(--font-weight-body); font-size: var(--text-h3); line-height: var(--leading-h3-en); }
 @media (min-width: 1280px) { .grid { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); } }
