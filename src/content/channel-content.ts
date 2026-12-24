@@ -1,6 +1,6 @@
 import type { PublicArticle, PublicSermon, PublicSong } from "@/server/cms/public";
 import { launchPage } from "./launch-content";
-import { painting, type PaintingName } from "./paintings";
+import { painting, songPicture, type PaintingName, type SongPictureName } from "./paintings";
 import type { Locale } from "./ui-strings";
 
 /**
@@ -113,18 +113,18 @@ export function channelSermons(locale: Locale): PublicSermon[] {
 }
 
 /* ── Songs ─────────────────────────────────────────────────────── */
-interface Song { video: string; slug: string; picture: PaintingName; title: Text; singer?: Text; language: PublicSong["language"]; length: string; sharedOn: string }
+interface Song { video: string; slug: string; picture: SongPictureName; title: Text; singer?: Text; language: PublicSong["language"]; length: string; sharedOn: string }
 const priyanka: Text = { en: "Sis. Priyanka Jerry", ta: "சகோதரி பிரியங்கா ஜெரி" };
 const children: Text = { en: "the Sunday School children", ta: "ஞாயிறு பள்ளிப் பிள்ளைகள்" };
 
 /** Newest first. Tamil titles only where the channel gives them; the rest keep the channel's spelling. */
 const songs: Song[] = [
-  { video: "MVYk7cvBeX0", slug: "anbu-kooruvom", picture: "ruth", title: { en: "Anbu Kooruvom", ta: "அன்பு கூருவோம்" }, language: "TA", length: "3:27", sharedOn: "2024-06-03" },
-  { video: "6M_lk-MuUsc", slug: "magilvom-magilvom", picture: "xmas", title: { en: "Magilvom Magilvom", ta: "Magilvom Magilvom" }, singer: children, language: "TA", length: "4:00", sharedOn: "2022-12-25" },
-  { video: "vJ_mhGR3f5M", slug: "naan-orupothum-unnai-kaividuvathillai", picture: "son", title: { en: "Naan Orupothum Unnai Kaividuvathillai", ta: "Naan Orupothum Unnai Kaividuvathillai" }, singer: priyanka, language: "TA", length: "4:46", sharedOn: "2022-05-14" },
-  { video: "gfqBtb5rd6M", slug: "geetham-geetham", picture: "david", title: { en: "Geetham Geetham", ta: "Geetham Geetham" }, singer: children, language: "TA", length: "3:33", sharedOn: "2022-04-17" },
-  { video: "1S_r3c7K1GU", slug: "kaakkum-karangal-vaazhthunnu-njaan", picture: "lamb", title: { en: "Kaakkum Karangal, Vaazhthunnu Njaan", ta: "Kaakkum Karangal, Vaazhthunnu Njaan" }, singer: priyanka, language: "TA_ML", length: "4:45", sharedOn: "2021-07-27" },
-  { video: "s7aecVDhBBc", slug: "uyirthelunthare-hallelujah", picture: "storm", title: { en: "Uyirthelunthare Hallelujah", ta: "Uyirthelunthare Hallelujah" }, language: "TA", length: "3:27", sharedOn: "2021-04-04" },
+  { video: "MVYk7cvBeX0", slug: "anbu-kooruvom", picture: "anbu-kooruvom", title: { en: "Anbu Kooruvom", ta: "அன்பு கூருவோம்" }, language: "TA", length: "3:27", sharedOn: "2024-06-03" },
+  { video: "6M_lk-MuUsc", slug: "magilvom-magilvom", picture: "magilvom-magilvom", title: { en: "Magilvom Magilvom", ta: "Magilvom Magilvom" }, singer: children, language: "TA", length: "4:00", sharedOn: "2022-12-25" },
+  { video: "vJ_mhGR3f5M", slug: "naan-orupothum-unnai-kaividuvathillai", picture: "naan-orupothum", title: { en: "Naan Orupothum Unnai Kaividuvathillai", ta: "Naan Orupothum Unnai Kaividuvathillai" }, singer: priyanka, language: "TA", length: "4:46", sharedOn: "2022-05-14" },
+  { video: "gfqBtb5rd6M", slug: "geetham-geetham", picture: "geetham-geetham", title: { en: "Geetham Geetham", ta: "Geetham Geetham" }, singer: children, language: "TA", length: "3:33", sharedOn: "2022-04-17" },
+  { video: "1S_r3c7K1GU", slug: "kaakkum-karangal-vaazhthunnu-njaan", picture: "kaakkum-karangal", title: { en: "Kaakkum Karangal, Vaazhthunnu Njaan", ta: "Kaakkum Karangal, Vaazhthunnu Njaan" }, singer: priyanka, language: "TA_ML", length: "4:45", sharedOn: "2021-07-27" },
+  { video: "s7aecVDhBBc", slug: "uyirthelunthare-hallelujah", picture: "uyirthelunthare", title: { en: "Uyirthelunthare Hallelujah", ta: "Uyirthelunthare Hallelujah" }, language: "TA", length: "3:27", sharedOn: "2021-04-04" },
 ];
 
 export function channelSongs(locale: Locale): PublicSong[] {
@@ -132,7 +132,7 @@ export function channelSongs(locale: Locale): PublicSong[] {
   return songs.map((s) => ({
     ...base, id: `channel-${s.slug}`, type: "SONG", slug: s.slug, title: s.title[locale],
     otherTitle: s.title.ta === s.title.en ? "" : s.title[other], summary: "", bodyMd: "", singer: s.singer?.[locale] ?? "",
-    language: s.language, length: s.length, sharedOn: s.sharedOn, videoUrl: watchUrl(s.video), picture: painting(s.picture),
+    language: s.language, length: s.length, sharedOn: s.sharedOn, videoUrl: watchUrl(s.video), picture: songPicture(s.picture),
   }));
 }
 
