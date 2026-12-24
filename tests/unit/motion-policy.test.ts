@@ -8,8 +8,8 @@ import { describe, expect, it } from "vitest";
  */
 const ROOT = join(__dirname, "../..");
 const SRC = join(ROOT, "src");
-/** Files allowed to declare @keyframes: the homepage hero only (Phase 3). */
-const KEYFRAME_ALLOW_LIST: string[] = ["src/design-system/components/Hero/hero.module.css"];
+/** Files allowed to declare @keyframes: the hero (Phase 3) and the opening of the homepage (owner approval, 24 Dec 2026). */
+const KEYFRAME_ALLOW_LIST: string[] = ["src/design-system/components/Hero/hero.module.css", "src/design-system/styles/motion.css"];
 /** The only keyframes the hero may declare. */
 const HERO_KEYFRAMES = ["hero-field-drift", "hero-preset-crossfade"];
 
@@ -41,6 +41,19 @@ describe("motion policy", () => {
     }
     expect(css).not.toMatch(/filter\s*:/);
     expect(css).not.toMatch(/backdrop-filter/);
+  });
+
+  it("the shared page motion declares only the opening, moves only transform/opacity, never loops, and is off under reduced motion", () => {
+    const css = readFileSync(join(ROOT, KEYFRAME_ALLOW_LIST[1]!), "utf8");
+    expect([...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1])).toEqual(["site-open"]);
+    const block = /@keyframes site-open\s*\{([\s\S]*?)\n\}/.exec(css)![1]!;
+    const props = [...block.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]);
+    expect(props.length).toBeGreaterThan(0);
+    expect(props.every((p) => p === "opacity" || p === "transform"), props.join(",")).toBe(true);
+    expect(css).not.toMatch(/infinite|filter\s*:/);
+    // Every rule that hides or moves something sits inside "no-preference".
+    const outside = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media \(prefers-reduced-motion: no-preference\)\s*\{[\s\S]*?\n\}/g, "").replace(/@keyframes[\s\S]*?\n\}/g, "");
+    expect(outside).not.toMatch(/animation|opacity|transform|transition/);
   });
 
   it("stops the hero under reduced motion and keeps it still until hydrated", () => {

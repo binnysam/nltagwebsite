@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Notice } from "@/design-system/components";
-import { Container, Section } from "@/design-system/primitives";
+import { Container } from "@/design-system/primitives";
 import { t, type Locale } from "@/content/ui-strings";
 import { issueFormToken } from "@/server/forms/protection";
 import { formAvailable } from "@/server/forms/service";
@@ -11,12 +11,13 @@ import { membershipOpenTo } from "@/server/membership/mode";
 import { MAX_CHILDREN } from "@/server/membership/validation";
 import { membershipAction } from "../form-actions";
 import { PublicShell } from "../_components/PublicShell";
-import { PageHead } from "../_components/sections";
+import { Block, PageBand } from "../_components/bands";
 import type { DateFieldLabels } from "@/design-system/components";
 import type { FieldSpec, ShowWhen } from "../_components/forms/PublicForm.client";
 import { EnhancedForm } from "../_components/forms/EnhancedForm.client";
 import { downloadLabels, formErrorText, formLabels, phoneLabels } from "../_components/forms/copy";
 import { pageMetadata } from "../_components/site";
+import styles from "../_components/forms/form-page.module.css";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -46,27 +47,28 @@ export default async function MembershipPage({ params }: Props) {
     month: T("membership.date.month"), year: T("membership.date.year"), close: T("membership.date.close"),
     ...(partial ? { monthOnly: T("membership.date.monthOnly"), yearOnly: T("membership.date.yearOnly") } : {}),
   });
-  const date = (name: string, label: string, opts: { required?: boolean; partial?: boolean; autoComplete?: string; showWhen?: ShowWhen } = {}): FieldSpec => ({
-    kind: "date", name, label, hint: T(opts.partial ? "membership.eventDateHint" : "membership.dateHint"), labels: dl(Boolean(opts.partial)), ...opts,
+  const date = (name: string, label: string, opts: { required?: boolean; partial?: boolean; autoComplete?: string; showWhen?: ShowWhen; full?: boolean; hint?: string } = {}): FieldSpec => ({
+    kind: "date", name, label, labels: dl(Boolean(opts.partial)), ...opts,
   });
   const phone = phoneLabels(locale);
   const married: ShowWhen = { field: "marital", equals: "MARRIED" };
   const fields: FieldSpec[] = [
-    { kind: "heading", label: T("membership.section.you") },
-    { kind: "text", name: "name", label: T("membership.field.name"), required: true, maxLength: 120, autoComplete: "name" },
+    { kind: "heading", label: T("membership.section.you"), text: T("membership.section.youHint") },
+    { kind: "text", name: "name", label: T("membership.field.name"), required: true, maxLength: 120, autoComplete: "name", full: true },
     gender("gender", T("membership.field.gender")),
     { kind: "select", name: "marital", label: T("membership.field.marital"), defaultValue: "", options: [{ value: "", label: T("membership.choose") }, { value: "MARRIED", label: T("membership.marital.married") }, { value: "SINGLE", label: T("membership.marital.single") }] },
     { kind: "textarea", name: "homeAddress", label: T("membership.field.homeAddress"), hint: T("membership.field.homeAddressHint"), required: true, maxLength: 500, rows: 3 },
     { kind: "textarea", name: "kuwaitResidence", label: T("membership.field.kuwaitResidence"), hint: T("membership.field.kuwaitResidenceHint"), required: true, maxLength: 300, rows: 2 },
     { kind: "phone", name: "phoneMobile", label: T("membership.field.phoneMobile"), required: true, labels: phone },
     { kind: "phone", name: "phoneHome", label: T("membership.field.phoneHome"), labels: phone },
-    { kind: "email", name: "email", label: T("membership.field.email"), required: true, maxLength: 254, autoComplete: "email" },
-    date("birth", T("membership.field.birth"), { required: true, autoComplete: "bday" }),
+    { kind: "email", name: "email", label: T("membership.field.email"), required: true, maxLength: 254, autoComplete: "email", full: true },
+    date("birth", T("membership.field.birth"), { required: true, autoComplete: "bday", full: true, hint: T("membership.dateHint") }),
+    { kind: "heading", label: T("membership.section.faith"), text: T("membership.section.faithHint") },
     date("salvation", T("membership.field.salvation"), { partial: true }),
     date("baptized", T("membership.field.baptized"), { partial: true }),
-    date("holySpirit", T("membership.field.holySpirit"), { partial: true }),
+    date("holySpirit", T("membership.field.holySpirit"), { partial: true, full: true }),
     { kind: "heading", label: T("membership.section.spouse"), showWhen: married },
-    { kind: "text", name: "spouseName", label: T("membership.field.name"), maxLength: 120, showWhen: married },
+    { kind: "text", name: "spouseName", label: T("membership.field.name"), maxLength: 120, showWhen: married, full: true },
     date("spouseMarriage", T("membership.field.marriage"), { partial: true, showWhen: married }),
     date("spouseBirth", T("membership.field.birth"), { showWhen: married }),
     { kind: "heading", label: T("membership.section.children"), showWhen: married },
@@ -75,7 +77,7 @@ export default async function MembershipPage({ params }: Props) {
       addFirst: T("membership.child.addFirst"), addMore: T("membership.child.addMore"), remove: T("membership.child.remove"),
       fields: [
         { kind: "text", name: "childName", label: T("membership.field.name"), required: true, maxLength: 120 },
-        { kind: "date", name: "childBirth", label: T("membership.field.birth"), hint: T("membership.dateHint"), required: true, labels: dl(false) },
+        { kind: "date", name: "childBirth", label: T("membership.field.birth"), required: true, labels: dl(false) },
         { kind: "select", name: "childGender", label: T("membership.field.gender"), defaultValue: "", options: [{ value: "", label: T("membership.choose") }, { value: "MALE", label: T("membership.gender.male") }, { value: "FEMALE", label: T("membership.gender.female") }] },
       ],
     },
@@ -84,9 +86,9 @@ export default async function MembershipPage({ params }: Props) {
   ];
   return (
     <PublicShell locale={locale} route="membership">
-      <PageHead title={T("membership.title")} lead={T("membership.lead")} />
-      <Container>
-        <Section aria-label={T("membership.title")}>
+      <PageBand title={T("membership.title")} lead={T("membership.lead")} />
+      <Block tight label={T("membership.title")}>
+        <Container className={styles.wide}>
           {available ? (
             <EnhancedForm
               id="membership"
@@ -97,13 +99,14 @@ export default async function MembershipPage({ params }: Props) {
               errorText={formErrorText(locale)}
               fields={fields}
               noNativeValidation
+              layout="sections"
               confirmation={{ url: `/${locale}/membership/sent`, download: downloadLabels(locale) }}
             />
           ) : (
             <Notice tone="info" title={T("form.unavailable")} />
           )}
-        </Section>
-      </Container>
+        </Container>
+      </Block>
     </PublicShell>
   );
 }

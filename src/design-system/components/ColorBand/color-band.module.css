@@ -1,0 +1,5 @@
+/* Flat colour bands of the minimal redesign. Text colours are measured in the spec. */
+.band { position: relative; }
+.taupe { background: var(--band-surface); color: var(--band-text); }
+.strong { background: var(--band-surface-strong); color: var(--band-text); }
+.subtle { background: var(--color-surface-subtle); color: var(--color-text-primary); }

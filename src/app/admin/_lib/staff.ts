@@ -51,6 +51,10 @@ export interface ActionState {
   /** Monotonic counter so the form can react to each submission. */
   seq: number;
   version?: number;
+  /** The saved item or uploaded picture. */
+  id?: string;
+  /** Someone else saved the item first; the form keeps what was typed. */
+  conflict?: boolean;
 }
 
 /** Turns service errors into words for the form. Unexpected errors are logged, never shown. */
@@ -58,7 +62,7 @@ export function errorState(error: unknown, seq: number): ActionState {
   if (error instanceof AuthzError) {
     return { ok: false, seq, message: error.status === 401 ? "Your session has ended. Sign in again." : "Your role does not allow this action." };
   }
-  if (error instanceof CmsError) return { ok: false, seq, message: error.message, errors: error.fieldErrors };
+  if (error instanceof CmsError) return { ok: false, seq, message: error.message, errors: error.fieldErrors, ...(error.code === "CONFLICT" ? { conflict: true } : {}) };
   if (error instanceof RoleError) return { ok: false, seq, message: error.message };
   log("error", "admin.action_failed", { error });
   return { ok: false, seq, message: "Something went wrong. Nothing was changed. Try again." };

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Container, Section } from "@/design-system/primitives";
 import type { Locale } from "@/content/ui-strings";
 import { loadPage } from "@/server/cms/public-site";
 import { PublicShell } from "../_components/PublicShell";
-import { PageBody, PageHead } from "../_components/sections";
+import { PageBand } from "../_components/bands";
+import { Reading } from "../_components/parts";
+import { PageBody } from "../_components/sections";
 import { pageMetadata } from "../_components/site";
 
 /** The [locale] layout fixes its own params; CMS slugs are open-ended. */
@@ -40,12 +41,8 @@ export default async function CmsPage({ params }: Props) {
   if (!page) notFound();
   return (
     <PublicShell locale={locale} route="home" currentPath={`/${locale}/${slug}`}>
-      <PageHead title={page.title} lead={page.summary} />
-      <Container>
-        <Section aria-label={page.title}>
-          <PageBody item={page} />
-        </Section>
-      </Container>
+      <PageBand title={page.title} lead={page.summary || undefined} />
+      <Reading label={page.title}><PageBody item={page} /></Reading>
     </PublicShell>
   );
 }

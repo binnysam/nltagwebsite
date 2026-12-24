@@ -1,28 +1,66 @@
-/* Homepage composition (Phase 3: hero + worship schedule). Tokens only. */
-.heroWrap { padding-top: var(--space-6); }
+/* Homepage composition (minimal redesign, 24 Dec 2026). Tokens only; figure and band sizes step at
+   768px and 1024px in component-tokens.css. */
 
-.heroInner {
+/* ── Opening: words, then David standing over the lower edge ── */
+.hero {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
-  max-width: var(--measure-en);
+  align-items: center;
+  min-height: var(--opening-band-height);
+  padding: var(--space-7) var(--layout-gutter) calc(var(--cutout-hero) - var(--cutout-hero-over) + var(--space-5));
 }
-.heroInner:lang(ta) { max-width: var(--measure-ta); }
+.hero:lang(ta) { min-height: var(--opening-band-height-ta); }
+.heroWords { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); max-width: calc(var(--site-measure-title) - var(--space-6)); text-align: center; }
+.heroWords h1 { text-wrap: balance; }
+.altName { margin: 0; font-family: var(--font-stack-en-body); font-size: var(--text-body); line-height: var(--leading-body-en); }
+.altName:lang(ta) { font-family: var(--font-stack-ta-body); line-height: var(--leading-body-ta); }
+.heroLead { max-width: var(--site-measure-narrow); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-3); }
+.heroFigure { position: absolute; z-index: var(--z-band-figure); inset-inline: 0; bottom: calc(var(--cutout-hero-over) * -1); display: flex; justify-content: center; height: var(--cutout-hero); pointer-events: none; }
+.heroFigureMove, .fill { height: 100%; }
 
-.altName {
-  font-family: var(--font-stack-en-body);
-  font-size: var(--text-small);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-small-en);
-  letter-spacing: var(--tracking-small-en);
+.facts { display: grid; gap: var(--space-5); margin: 0; padding-top: calc(var(--cutout-hero-over) + var(--space-6)); text-align: center; }
+.facts dt { font-size: var(--text-small); color: var(--color-text-secondary); }
+.facts dd { margin: 0; font-size: var(--text-body-l); font-variant-numeric: tabular-nums; }
+@media (min-width: 768px) {
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cutout-hero-over); min-height: var(--cutout-hero-over); padding-top: var(--space-6); text-align: start; }
+  .facts > :last-child { text-align: end; }
 }
-.altName:lang(ta) {
-  font-family: var(--font-stack-ta-body);
-  line-height: var(--leading-small-ta);
-  letter-spacing: var(--tracking-ta);
+
+/* The history starts clear of David's feet. */
+.history { padding-top: calc(var(--site-gap) * 0.75); }
+
+/* ── Sermons: cards step up over the dark band ── */
+.sermons { margin-top: var(--site-gap); }
+/* Tall enough for the words to stay clear of the cards that step up over the band. */
+.sermons { --page-band-height: var(--sermon-band-height); }
+.sermonCards { position: relative; z-index: var(--z-band-cards); margin-top: calc(var(--space-7) * -1); }
+@media (min-width: 768px) {
+  .sermonCards { margin-top: calc(var(--space-7) * -1.5); }
 }
+@media (max-width: 1023px) {
+  /* Two messages: beside each other on tablets, above each other on phones. */
+  .sermonCards li:nth-child(3) { display: none; }
+}
+@media (min-width: 1024px) { .sermonCards { margin-top: calc(var(--space-9) * -1); } }
 
-.actions { margin-top: var(--space-3); }
+.after { margin-top: var(--space-6); }
 
-.note { margin-top: var(--space-5); }
+/* ── The week ── */
+.week { margin-top: var(--space-7); }
+.timeNote { margin-top: var(--space-5); text-align: center; }
+
+/* ── Ministries: Ruth stands over both edges of the band ── */
+.ministries { margin-top: calc(var(--site-gap) + var(--space-6)); padding-top: var(--space-8); margin-bottom: var(--cutout-tall-over); }
+.ministriesInner { display: flow-root; position: relative; }
+.ministriesWords { position: relative; z-index: var(--z-band-words); }
+.ruth { position: relative; z-index: var(--z-band-figure); display: flex; justify-content: center; height: var(--cutout-tall); margin-top: var(--space-6); margin-bottom: calc(var(--cutout-tall-over) * -1); pointer-events: none; }
+@media (min-width: 768px) {
+  .ministries { padding-block: calc(var(--space-8) + var(--space-5)); }
+  .ministriesWords { max-width: 50%; }
+  .ruth { position: absolute; inset-inline-end: 0; bottom: calc(var(--cutout-tall-over) * -1 - var(--space-8) - var(--space-5)); margin: 0; }
+}
+@media (min-width: 1024px) {
+  .ministriesWords { max-width: var(--site-measure-narrow); }
+  .ruth { inset-inline-end: var(--space-6); }
+}

@@ -29,4 +29,4 @@ export function youTubeId(url: string | null | undefined): string | null {
 }
 
 /** Privacy-enhanced embed address (no cookies until the visitor plays; loaded only on click). */
-export const youTubeEmbedUrl = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+export const youTubeEmbedUrl = (id: string, start = 0) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${start > 0 ? `&start=${Math.floor(start)}` : ""}`;

@@ -7,7 +7,6 @@ import { t, type Locale } from "@/content/ui-strings";
 import { otherLocale } from "@/lib/i18n";
 import { loadHomeContent } from "@/server/cms/public-site";
 import { PublicShell } from "../../_components/PublicShell";
-import styles from "../../home.module.css";
 import g from "../gallery.module.css";
 
 export const metadata: Metadata = { title: "Animated hero", robots: { index: false, follow: false, nocache: true } };
@@ -21,17 +20,17 @@ export default async function HeroGallery({ params }: { params: Promise<{ locale
   const c = await loadHomeContent(locale);
   return (
     <PublicShell locale={locale} route="home" cta={{ href: "#hero-title", label: L("cta.joinFriday") }}>
-      <Container wide className={styles.heroWrap}>
+      <Container wide className={g.heroWrap}>
         <Hero headingId="hero-title" pauseLabel={L("hero.pause")} playLabel={L("hero.play")}>
-          <div className={styles.heroInner}>
-            <span className={styles.altName} lang={other}>{churchName[other]}</span>
+          <div className={g.heroInner}>
+            <span className={g.altName} lang={other}>{churchName[other]}</span>
             <Heading level={1} styleAs="display-xl" tone="on-gradient" id="hero-title">
               {churchName[locale]}
             </Heading>
             <Text variant="body-l" tone="on-gradient" measure data-hero-lead="">
               {c.welcome?.summary || L("site.inPreparation")}
             </Text>
-            <div className={styles.actions}>
+            <div className={g.actions}>
               <ButtonLink href="#hero-title">{L("cta.joinFriday")}</ButtonLink>
             </div>
           </div>

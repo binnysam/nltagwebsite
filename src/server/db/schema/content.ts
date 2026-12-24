@@ -6,7 +6,7 @@ import { user } from "./auth";
  * CMS content (Phase 4c). Class-table inheritance:
  *   content_item          one row per piece of content (workflow, publication, soft delete)
  *   content_translation   one row per item and language (Tamil and English edited independently)
- *   *_detail              type-specific fields (event, sermon, ministry, testimony, verse)
+ *   *_detail              type-specific fields (event, sermon, ministry, testimony, verse, song, article)
  *
  * The regular weekly schedule is NOT stored here: it is the Gate 0 record in
  * src/content/schedule.ts. Only individually announced special meetings are CMS events.
@@ -15,7 +15,7 @@ import { user } from "./auth";
  * Ids are random UUIDs in ascii_bin columns.
  */
 
-export const CONTENT_TYPES = ["PAGE", "ANNOUNCEMENT", "EVENT", "SERMON", "MINISTRY", "TESTIMONY", "VERSE"] as const;
+export const CONTENT_TYPES = ["PAGE", "ANNOUNCEMENT", "EVENT", "SERMON", "MINISTRY", "TESTIMONY", "VERSE", "SONG", "ARTICLE"] as const;
 export type ContentType = (typeof CONTENT_TYPES)[number];
 
 /** "Scheduled" is not a stored state: it is PUBLISHED with publish_at in the future. */
@@ -46,6 +46,8 @@ export const contentItem = mysqlTable(
     firstPublishedAt: timestamp3("first_published_at"),
     publishedAt: timestamp3("published_at"),
     submittedAt: timestamp3("submitted_at"),
+    /** What a Church Admin asked to change when sending the item back (migration 0006). Staff only. */
+    reviewNote: varchar("review_note", { length: 500 }),
     /** Optimistic concurrency: every update must name the version it edited. */
     version: int("version", { unsigned: true }).notNull().default(1),
     createdByUserId: idColumn("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
@@ -140,6 +142,39 @@ export const sermonDetail = mysqlTable("sermon_detail", {
   /** Link only (YouTube etc.). Media is never downloaded or re-hosted. */
   videoUrl: varchar("video_url", { length: 500 }).notNull().default(""),
   thumbnailAssetId: idColumn("thumbnail_asset_id").references(() => mediaAsset.id, { onDelete: "set null" }),
+});
+
+/** Languages a song can be marked with. */
+export const SONG_LANGUAGES = ["TA", "ML", "EN", "HI", "TA_ML"] as const;
+export type SongLanguage = (typeof SONG_LANGUAGES)[number];
+
+/** Music videos (migration 0006). A link only: media is never downloaded or re-hosted, and lyrics are not a field. */
+export const songDetail = mysqlTable("song_detail", {
+  itemId: idColumn("item_id")
+    .primaryKey()
+    .references(() => contentItem.id, { onDelete: "cascade" }),
+  singerTa: varchar("singer_ta", { length: 200 }).notNull().default(""),
+  singerEn: varchar("singer_en", { length: 200 }).notNull().default(""),
+  language: mysqlEnum("language", SONG_LANGUAGES).notNull().default("TA"),
+  /** Length as shown on the card, "4:46". */
+  length: varchar("length", { length: 8 }).notNull().default(""),
+  sharedOn: date("shared_on", { mode: "string" }),
+  videoUrl: varchar("video_url", { length: 500 }).notNull().default(""),
+  coverAssetId: idColumn("cover_asset_id").references(() => mediaAsset.id, { onDelete: "set null" }),
+});
+
+/** Articles (migration 0006): stories, teaching and news. */
+export const articleDetail = mysqlTable("article_detail", {
+  itemId: idColumn("item_id")
+    .primaryKey()
+    .references(() => contentItem.id, { onDelete: "cascade" }),
+  topicTa: varchar("topic_ta", { length: 80 }).notNull().default(""),
+  topicEn: varchar("topic_en", { length: 80 }).notNull().default(""),
+  writer: varchar("writer", { length: 120 }).notNull().default(""),
+  /** What the cover shows, for this article. */
+  coverAltTa: varchar("cover_alt_ta", { length: 300 }).notNull().default(""),
+  coverAltEn: varchar("cover_alt_en", { length: 300 }).notNull().default(""),
+  coverAssetId: idColumn("cover_asset_id").references(() => mediaAsset.id, { onDelete: "set null" }),
 });
 
 export const ministryDetail = mysqlTable("ministry_detail", {

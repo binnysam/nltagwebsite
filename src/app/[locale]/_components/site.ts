@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { t, type Locale, type UiStringKey } from "@/content/ui-strings";
-import { churchName } from "@/content/church";
+import { churchMapLink, churchName } from "@/content/church";
+import { channelUrl, facebookUrl } from "@/content/channel-content";
 import { indexingAllowed, titlePrefix } from "@/server/deployment/environment";
-import type { NavItem } from "@/design-system/components";
+import type { FooterGroup, NavItem } from "@/design-system/components";
 
 /** Public routes (Phase 5). Paths are the same in both languages; only the prefix changes. */
 export const publicRoutes = {
@@ -10,6 +11,9 @@ export const publicRoutes = {
   about: "/about",
   worshipTimes: "/worship-times",
   sermons: "/sermons",
+  music: "/music",
+  articles: "/articles",
+  verse: "/verse",
   ministries: "/ministries",
   testimonies: "/testimonies",
   contact: "/contact",
@@ -24,8 +28,8 @@ export const href = (locale: Locale, route: PublicRoute) => `/${locale}${publicR
 /** Address key of a CMS record's own page: its slug when it has one, otherwise its id. */
 export const itemKey = (item: { id: string; slug: string | null }) => item.slug || item.id;
 
-/** Own page of a sermon or testimony: /{locale}/sermons/{key}, /{locale}/testimonies/{key}. */
-export const detailHref = (locale: Locale, route: "sermons" | "testimonies", item: { id: string; slug: string | null }) =>
+/** Own page of a record: /{locale}/sermons/{key}, /music/{key}, /articles/{key}, /testimonies/{key}. */
+export const detailHref = (locale: Locale, route: "sermons" | "testimonies" | "music" | "articles", item: { id: string; slug: string | null }) =>
   `${href(locale, route)}/${itemKey(item)}`;
 
 const labelKey: Record<PublicRoute, UiStringKey> = {
@@ -33,6 +37,9 @@ const labelKey: Record<PublicRoute, UiStringKey> = {
   about: "nav.about",
   worshipTimes: "nav.worshipTimes",
   sermons: "nav.sermons",
+  music: "nav.music",
+  articles: "nav.articles",
+  verse: "verse.today",
   ministries: "nav.ministries",
   testimonies: "nav.testimonies",
   contact: "nav.contact",
@@ -45,20 +52,51 @@ export const routeLabel = (locale: Locale, route: PublicRoute) => t(labelKey[rou
 const item = (locale: Locale, route: PublicRoute): NavItem => ({ href: href(locale, route), label: routeLabel(locale, route) });
 
 /**
- * Header: four approved labels, as designed in Phase 2 (four links + language switch + CTA at
- * 1280px). The wordmark links home; "Home" is in the footer. Five Tamil links overflowed at 1280px.
+ * Header bar: five links from 1280px (owner-approved redesign, 24 Dec 2026). The wordmark links
+ * home. Tamil labels are set smaller so that all five fit (site-header.module.css).
  */
-export const headerNav = (locale: Locale) => (["about", "worshipTimes", "sermons", "contact"] as const).map((r) => item(locale, r));
+export const headerNav = (locale: Locale) => (["about", "worshipTimes", "sermons", "ministries", "contact"] as const).map((r) => item(locale, r));
+
+/** Large links of the full-screen menu below 1280px. */
+export const menuNav = (locale: Locale) => (["about", "worshipTimes", "sermons", "music", "ministries", "contact"] as const).map((r) => item(locale, r));
+
+/** Routes that depend on a switch (public forms, membership form). */
+export type OptionalRoute = "prayer" | "gallery" | "membership";
+
+/** Smaller links of the full-screen menu. */
+export const menuMore = (locale: Locale, open: readonly OptionalRoute[] = []): NavItem[] => [
+  ...(["membership", "prayer"] as const).filter((r) => open.includes(r)).map((r) => item(locale, r)),
+  item(locale, "verse"),
+  item(locale, "testimonies"),
+];
+
+/** The privacy page is a CMS page; it is linked only once the church has published it. */
+const PRIVACY_SLUG = "privacy";
 
 /**
- * Footer: every fixed public page, then the church's own published CMS pages (titles from the CMS,
- * already in the page language; see `toMenuPages` in src/server/cms/public-site.ts).
+ * Footer: every fixed public page in four titled columns, then the church's own published CMS pages
+ * (titles from the CMS, already in the page language; see `toMenuPages` in
+ * src/server/cms/public-site.ts) at the end of the first column. Privacy sits on the last line.
  */
-export const footerNav = (locale: Locale, pages: readonly { slug: string; title: string }[] = [], extra: readonly PublicRoute[] = []): NavItem[] => [
-  ...(["home", "about", "worshipTimes", "sermons", "ministries", "testimonies", "contact"] as const).map((r) => item(locale, r)),
-  ...extra.map((r) => item(locale, r)),
-  ...pages.map((p) => ({ href: `/${locale}/${p.slug}`, label: p.title })),
-];
+export function footerNav(locale: Locale, pages: readonly { slug: string; title: string }[] = [], open: readonly OptionalRoute[] = []): { groups: FooterGroup[]; legal: NavItem[] } {
+  const on = (r: OptionalRoute) => (open.includes(r) ? [item(locale, r)] : []);
+  const cms = (p: { slug: string; title: string }): NavItem => ({ href: `/${locale}/${p.slug}`, label: p.title });
+  return {
+    groups: [
+      {
+        title: t("footer.church", locale),
+        items: [item(locale, "about"), item(locale, "ministries"), item(locale, "testimonies"), ...on("gallery"), ...on("membership"), ...pages.filter((p) => p.slug !== PRIVACY_SLUG).map(cms)],
+      },
+      { title: t("footer.watch", locale), items: [item(locale, "sermons"), item(locale, "music"), item(locale, "articles"), { href: channelUrl, label: "YouTube" }] },
+      { title: t("footer.worship", locale), items: [item(locale, "worshipTimes"), item(locale, "verse"), ...on("prayer")] },
+      {
+        title: t("footer.touch", locale),
+        items: [item(locale, "contact"), ...(churchMapLink ? [{ href: churchMapLink, label: t("footer.directions", locale) }] : []), { href: facebookUrl, label: "Facebook" }],
+      },
+    ],
+    legal: pages.filter((p) => p.slug === PRIVACY_SLUG).map((p) => ({ ...cms(p), label: t("footer.privacy", locale) })),
+  };
+}
 
 /**
  * Link-preview image (owner approval 10 Nov 2026, QA report §13.4): one static bilingual

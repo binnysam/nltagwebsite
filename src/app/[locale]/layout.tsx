@@ -10,6 +10,7 @@ import { indexingAllowed } from "@/server/deployment/environment";
 import "@/design-system/tokens/tokens.css";
 import "@/design-system/tokens/component-tokens.css";
 import "@/design-system/styles/base.css";
+import "@/design-system/styles/motion.css";
 
 export const dynamicParams = false;
 
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFFFFF", // token-audit-ignore: metadata API needs a literal; equals --paper-0
+  themeColor: "#3B352E", // token-audit-ignore: metadata API needs a literal; equals --band-surface-strong (the header)
   colorScheme: "light",
 };
 

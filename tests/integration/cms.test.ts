@@ -15,6 +15,7 @@ import { importVerses, publishDraftVerses } from "@/server/cms/verse-import";
 import { DEFAULT_VERSE_PICTURE, readVersePicture, resetVersePicture, setVersePicture, versePictureUrl } from "@/server/cms/verse-picture";
 import {
   getDailyVerse, getPublishedPage, listPublished, listPublishedMinistries, listPublishedTestimonies, listUpcomingSpecialMeetings, queryPublishedRows,
+  isPublicPicture, listPublishedArticles, listPublishedSongs,
 } from "@/server/cms/public";
 import { seed, SEED_PASSWORD, SEED_USERS } from "../../scripts/db/seed";
 import { clearRateLimits, headersWith, signIn } from "./helpers";
@@ -51,6 +52,13 @@ beforeEach(clearRateLimits);
 afterAll(closeDb);
 
 describe("migration 0001 (MariaDB)", () => {
+  it("0006 adds songs, articles and the review note", async () => {
+    const [rows] = (await getDb().execute(sql`SELECT table_name AS t, table_collation AS c FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('song_detail', 'article_detail')`)) as unknown as [{ t: string; c: string }[]];
+    expect(rows.map((r) => [r.t, r.c]).sort()).toEqual([["article_detail", "utf8mb4_uca1400_ai_ci"], ["song_detail", "utf8mb4_uca1400_ai_ci"]]);
+    const [note] = (await getDb().execute(sql`SELECT is_nullable AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'content_item' AND column_name = 'review_note'`)) as unknown as [{ n: string }[]];
+    expect(note.map((r) => r.n)).toEqual(["YES"]);
+  });
+
   it("creates the CMS tables with the Tamil collation and leaves identity tables untouched", async () => {
     const [rows] = (await getDb().execute(sql`SELECT table_name AS t, table_collation AS c FROM information_schema.tables WHERE table_schema = DATABASE()`)) as unknown as [{ t: string; c: string }[]];
     const tables = Object.fromEntries(rows.map((r) => [r.t, r.c]));
@@ -323,6 +331,50 @@ describe("media", () => {
       vi.unstubAllEnvs();
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe("songs and articles (Dec 2026)", () => {
+  const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+
+  it("a song keeps its details and is public only once published", async () => {
+    const { id } = await createItem(ctx(EDITOR), "SONG", input("SONG", {
+      "en.title": "[Test song]", "ta.title": "[சோதனைப் பாடல்]", "detail.singerEn": "[Singer]", "detail.language": "TA", "detail.length": "4:46", "detail.sharedOn": "2026-12-01", "detail.videoUrl": "https://www.youtube.com/watch?v=abcdefghijk",
+    }));
+    const find = async (locale: "ta" | "en") => (await listPublishedSongs(locale)).find((x) => x.id === id);
+    expect(await find("en")).toBeUndefined();
+    await transition(ctx(ADMIN), id, "publish");
+    expect(await find("en")).toMatchObject({ title: "[Test song]", otherTitle: "[சோதனைப் பாடல்]", singer: "[Singer]", length: "4:46", sharedOn: "2026-12-01", language: "TA" });
+    expect((await find("ta"))?.title).toBe("[சோதனைப் பாடல்]");
+    await transition(ctx(ADMIN), id, "unpublish");
+    expect(await find("en")).toBeUndefined();
+  });
+
+  it("an article can be sent back with a note; the note leaves with the next step", async () => {
+    const { id } = await createItem(ctx(EDITOR), "ARTICLE", input("ARTICLE", { "en.title": "[Test article]", "detail.writer": "[Writer]" }));
+    await transition(ctx(EDITOR), id, "submit");
+    await expect(transition(ctx(EDITOR), id, "return_to_draft", "x")).rejects.toMatchObject({ status: 403 });
+    expect((await dashboard(ctx(ADMIN))).attention.map((r) => r.id)).toContain(id);
+    expect(await transition(ctx(ADMIN), id, "return_to_draft", "Please add the Tamil text.")).toBe("DRAFT");
+    expect((await getItemForEdit(ctx(EDITOR), id)).reviewNote).toBe("Please add the Tamil text.");
+    expect((await listItems(ctx(EDITOR), "ARTICLE")).find((r) => r.id === id)?.reviewNote).toBe("Please add the Tamil text.");
+    await transition(ctx(EDITOR), id, "submit");
+    expect((await getItemForEdit(ctx(EDITOR), id)).reviewNote).toBeNull();
+  });
+
+  it("a picture is public only while something published shows it, as a cover or in the text", async () => {
+    const cover = await uploadMedia(ctx(EDITOR), { bytes: png }, { ta: "", en: "[Cover]" });
+    const inside = await uploadMedia(ctx(EDITOR), { bytes: png }, { ta: "", en: "[Inside]" });
+    const { id } = await createItem(ctx(EDITOR), "ARTICLE", input("ARTICLE", {
+      "en.title": "[Picture article]", "en.bodyMd": `Text\n\n![Inside](/content-image/${inside.id}/960)`, "detail.coverAssetId": cover.id, "detail.coverAltEn": "[Cover words]",
+    }));
+    const open = async () => [await isPublicPicture(cover.id), await isPublicPicture(inside.id)];
+    expect(await open()).toEqual([false, false]);
+    await transition(ctx(ADMIN), id, "publish");
+    expect(await open()).toEqual([true, true]);
+    expect((await listPublishedArticles("en")).find((a) => a.id === id)?.picture).toEqual({ kind: "upload", assetId: cover.id, alt: "[Cover words]" });
+    await transition(ctx(ADMIN), id, "unpublish");
+    expect(await open()).toEqual([false, false]);
   });
 });
 

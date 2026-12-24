@@ -1,0 +1,11 @@
+/* Today's verse: centred reading text, no card. */
+.wrap { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); max-width: var(--site-measure-title); margin-inline: auto; text-align: center; }
+.heading { color: var(--color-text-secondary); }
+.verse { display: flex; flex-direction: column; gap: var(--space-4); margin: var(--space-3) 0 0; }
+.verse blockquote { margin: 0; font-family: var(--font-stack-en-scripture); font-size: var(--font-size-verse); line-height: var(--verse-leading-en); text-wrap: balance; }
+.verse blockquote:lang(ta) { font-family: var(--font-stack-ta-scripture); font-size: var(--font-size-verse-ta); line-height: var(--verse-leading-ta); letter-spacing: var(--tracking-ta); }
+.verse blockquote.second { font-size: var(--text-h3); }
+.verse figcaption { font-size: var(--text-body-l); }
+.fallback { margin: var(--space-3) 0 0; font-size: var(--text-h3); line-height: var(--leading-h3-ta); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+.credit { max-width: var(--site-measure-lead); }

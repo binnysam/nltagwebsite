@@ -1,5 +1,16 @@
 # Page composition patterns
 
+> **Public pages since 24 Dec 2026 (minimal redesign, owner approval):** use "Public pages: minimal style" below. The older sections still apply to admin, account and gallery pages.
+
+## Public pages: minimal style
+- **Shell:** `PublicShell` → dark `SiteHeader` → `<main>` → closing pale band (`ClosingBand`: Join us this Friday) → dark `SiteFooter` with four groups of links.
+- **Opening:** `PageBand`: one flat taupe `ColorBand` with the h1 centred, a short lead and, where it helps, one painted `Cutout` that steps over the band's edge. The homepage band is taller, with David and two fact cards. No gradient, no photo, no shadow.
+- **Sections:** `Block` with `Words` (small eyebrow, title, lead). The space between sections is `--site-gap`; no lines between them. At most one dark band between white sections.
+- **Cards:** `MediaCard` on a grid or in a `CardRail`; songs use the square picture, everything else 16:9. On phones, songs become list rows (`rowOnPhone`).
+- **Pictures:** only church paintings approved in NLTAG_Artwork (`src/content/paintings.ts`) or pictures staff uploaded with a description. Never photos of people and never YouTube thumbnails.
+- **Nothing published yet:** sermons, songs and testimonies come from the church's own YouTube channel (`src/content/channel-content.ts`); other lists show their designed empty state.
+- **Movement:** `docs/design-system/motion/motion.md`, "Parallax and reveals".
+
 ## Page shell
 ```tsx
 <SiteHeader locale={locale} navItems={…} cta={…} />

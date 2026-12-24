@@ -3,9 +3,10 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { SiteHeader } from "@/design-system/components";
-import { Container, Section } from "@/design-system/primitives";
+import { Container } from "@/design-system/primitives";
 import type { Locale } from "@/content/ui-strings";
 import { accountsEnabled } from "@/server/accounts-gate";
+import styles from "./account.module.css";
 
 /** Account pages are never indexed or cached (architecture §4). Headers are also set in next.config.ts. */
 export const metadata: Metadata = { robots: { index: false, follow: false, nocache: true } };
@@ -22,9 +23,9 @@ export default async function AccountLayout({ children, params }: { children: Re
   return (
     <>
       <SiteHeader locale={locale as Locale} />
-      <main id="main">
+      <main id="main" className={styles.band}>
         <Container>
-          <Section>{children}</Section>
+          <div className={styles.sheet}>{children}</div>
         </Container>
       </main>
     </>

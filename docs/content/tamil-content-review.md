@@ -1,7 +1,7 @@
 # Tamil content approval record
 
 **Generated from** `src/content/ui-strings.ts`, `src/content/schedule.ts`, `src/content/seo.ts` and `src/content/tamil-approvals.ts` by `node scripts/tamil-review.ts`. Do not edit by hand; `npm run verify` fails if this file is out of date.
-**Approved by the owner on 2026-11-01** (22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings) **and on 2026-12-10** (8 R4 D9 set-password strings) **and on 2026-12-21** (46 membership application strings) **and on 2026-12-22** (10 membership form UAT strings). 283 of 287 items approved; 4 still awaiting review. Times, days and NECK were confirmed at Gate 0.
+**Approved by the owner on 2026-11-01** (22 owner-supplied, 26 recommended drafts approved) **and on 2026-11-02** (15 Phase 5 public-site strings; 38 Phase 4b account and email strings and 45 Phase 6b two-factor strings, 2026-11-02) **and on 2026-11-09** (13 website Phase A strings) **and on 2026-11-10** (4 SEO descriptions) **and on 2026-12-10** (56 website-completion strings) **and on 2026-12-10** (8 R4 D9 set-password strings) **and on 2026-12-21** (46 membership application strings) **and on 2026-12-22** (10 membership form UAT strings) **and on 2026-12-24** (92 redesign strings). 375 of 375 items approved; none awaiting review. Times, days and NECK were confirmed at Gate 0.
 
 Owner-supplied Tamil is approved content and is reproduced exactly as supplied. Do not rephrase, re-spell or "correct" it; a unit test compares every character. Any change needs new owner approval. The language names தமிழ் and English were confirmed at Gate 0 and are not listed.
 
@@ -206,8 +206,8 @@ Owner-supplied Tamil is approved content and is reproduced exactly as supplied. 
 | auth.passwordHint | At least 10 characters. | குறைந்தது 10 எழுத்துகள். | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | auth.submit.signIn | Sign in | உள்நுழைக | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | auth.submit.signUp | Create account | கணக்கை உருவாக்கு | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
-| auth.google | Continue with Google | Google மூலம் தொடரவும் | — | — | Shown only when Google sign-in is configured. | Awaiting church review (`draft-review`) |
-| auth.or | or | அல்லது | — | — |  | Awaiting church review (`draft-review`) |
+| auth.google | Continue with Google | Google மூலம் தொடரவும் | Approved 2026-12-24 (redesign, PR #70) | — | Shown only when Google sign-in is configured. | Approved (`confirmed`) |
+| auth.or | or | அல்லது | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
 | auth.forgot.link | Forgot your password? | கடவுச்சொல்லை மறந்துவிட்டீர்களா? | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | auth.forgot.title | Reset your password | கடவுச்சொல்லை மீட்டமைக்கவும் | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | auth.forgot.submit | Send reset link | மீட்டமைப்பு இணைப்பை அனுப்பு | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
@@ -290,8 +290,96 @@ Owner-supplied Tamil is approved content and is reproduced exactly as supplied. 
 | email.setPassword.body | An account has been requested for this email address. Open the link below to choose your password. It works for 1 hour. | இந்த மின்னஞ்சல் முகவரிக்கு ஒரு கணக்கு கோரப்பட்டுள்ளது. உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்க கீழே உள்ள இணைப்பைத் திறக்கவும். அது 1 மணி நேரம் செல்லுபடியாகும். | Approved 2026-12-10 (R4 D9 set-password) | — | R4 D9. The second and third sentences reuse the approved wording of email.reset.body. | Approved (`confirmed`) |
 | email.ignore | If you did not ask for this, you can ignore this email. | நீங்கள் இதைக் கோரவில்லை என்றால், இந்த மின்னஞ்சலைப் புறக்கணிக்கலாம். | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
 | email.footer | This message was sent automatically by the {church} website. | இந்தச் செய்தி {church} இணையதளத்தால் தானாக அனுப்பப்பட்டது. | Approved 2026-11-02 (Phase 4b accounts and emails) | — |  | Approved (`confirmed`) |
-| email.signInThrottled.subject | Repeated wrong sign-in attempts on your account | உங்கள் கணக்கில் பலமுறை தவறான உள்நுழைவு முயற்சிகள் | — | — |  | Awaiting church review (`draft-review`) |
-| email.signInThrottled.body | Someone has tried several times to sign in to your account with a wrong password, so sign-in attempts from browsers you have not used before are being slowed down for a while. You can still sign in from a browser you have signed in with before. Your password and, for Church Admins, your authenticator code are still required. If this was not you, consider changing your password after you sign in. | யாரோ தவறான கடவுச்சொல்லுடன் உங்கள் கணக்கில் பலமுறை உள்நுழைய முயன்றுள்ளனர். அதனால், நீங்கள் இதுவரை பயன்படுத்தாத உலாவிகளிலிருந்து வரும் உள்நுழைவு முயற்சிகள் சிறிது நேரம் மெதுவாக்கப்பட்டுள்ளன. நீங்கள் முன்பு உள்நுழைந்த உலாவியிலிருந்து இன்னும் உள்நுழையலாம். உங்கள் கடவுச்சொல்லும், சபை நிர்வாகிகளுக்கு அங்கீகரிப்புச் செயலியின் குறியீடும் தொடர்ந்து தேவைப்படும். இது நீங்கள் இல்லையென்றால், உள்நுழைந்த பின் உங்கள் கடவுச்சொல்லை மாற்றுவதைக் கருத்தில் கொள்ளுங்கள். | — | — |  | Awaiting church review (`draft-review`) |
+| email.signInThrottled.subject | Repeated wrong sign-in attempts on your account | உங்கள் கணக்கில் பலமுறை தவறான உள்நுழைவு முயற்சிகள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| email.signInThrottled.body | Someone has tried several times to sign in to your account with a wrong password, so sign-in attempts from browsers you have not used before are being slowed down for a while. You can still sign in from a browser you have signed in with before. Your password and, for Church Admins, your authenticator code are still required. If this was not you, consider changing your password after you sign in. | யாரோ தவறான கடவுச்சொல்லுடன் உங்கள் கணக்கில் பலமுறை உள்நுழைய முயன்றுள்ளனர். அதனால், நீங்கள் இதுவரை பயன்படுத்தாத உலாவிகளிலிருந்து வரும் உள்நுழைவு முயற்சிகள் சிறிது நேரம் மெதுவாக்கப்பட்டுள்ளன. நீங்கள் முன்பு உள்நுழைந்த உலாவியிலிருந்து இன்னும் உள்நுழையலாம். உங்கள் கடவுச்சொல்லும், சபை நிர்வாகிகளுக்கு அங்கீகரிப்புச் செயலியின் குறியீடும் தொடர்ந்து தேவைப்படும். இது நீங்கள் இல்லையென்றால், உள்நுழைந்த பின் உங்கள் கடவுச்சொல்லை மாற்றுவதைக் கருத்தில் கொள்ளுங்கள். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| nav.music | Music | பாடல்கள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| nav.articles | Articles | கட்டுரைகள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| footer.church | Church | சபை | Approved 2026-12-24 (redesign, PR #70) | — | Footer column title. | Approved (`confirmed`) |
+| footer.watch | Watch | காண்க | Approved 2026-12-24 (redesign, PR #70) | — | Footer column title: sermons, music, articles, YouTube. | Approved (`confirmed`) |
+| footer.worship | Worship | ஆராதனை | Approved 2026-12-24 (redesign, PR #70) | — | Footer column title. | Approved (`confirmed`) |
+| footer.touch | Get in touch | தொடர்புக்கு | Approved 2026-12-24 (redesign, PR #70) | — | Footer column title. | Approved (`confirmed`) |
+| footer.directions | Get directions | வழியைக் காண்க | Approved 2026-12-24 (redesign, PR #70) | — | Opens the church's Google Maps link. | Approved (`confirmed`) |
+| footer.privacy | Privacy | தனியுரிமை | Approved 2026-12-24 (redesign, PR #70) | — | Footer link; shown only when the church has published the privacy page. | Approved (`confirmed`) |
+| cta.contactUs | Contact us | தொடர்பு கொள்ள | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| cta.backHome | Back to home | முகப்புக்குத் திரும்பவும் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| cta.back | Back to {page} | {page}: திரும்பிச் செல்லவும் | Approved 2026-12-24 (redesign, PR #70) | — | Screen-reader name of the back link above a detail page. {page} is a page name, e.g. Sermons. | Approved (`confirmed`) |
+| join.lead | Main worship is {when}, in the {where}. | சபை ஆராதனை: {when}, {where}. | Approved 2026-12-24 (redesign, PR #70) | — | {when} and {where} come from the confirmed schedule. | Approved (`confirmed`) |
+| home.lead | A Tamil-speaking church family in Kuwait that gathers to worship God, learn from His Word and grow together in faith. | தேவனை ஆராதிக்கவும், அவருடைய வார்த்தையைக் கற்றுக்கொள்ளவும், விசுவாசத்தில் ஒன்றாக வளரவும் கூடிவருகிற தமிழ் பேசும் சபைக் குடும்பம் நாங்கள். | Approved 2026-12-24 (redesign, PR #70) | — | Taken from the approved welcome text (launch sheet). Replaced by the summary of the CMS page "welcome" once published. | Approved (`confirmed`) |
+| home.watchSermons | Watch sermons | தேவ செய்திகளைப் பார்க்க | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| home.history.title | Born from a desire to worship in Tamil | எங்கள் வரலாறு | Approved 2026-12-24 (redesign, PR #70) | — | English words from the approved history. Tamil is the approved page title. | Approved (`confirmed`) |
+| home.history.lead | Our church officially began in Kuwait on 10 July 2005, after house prayer meetings and a camp ministry in which more than 40 Tamil men accepted Christ. | தமிழில் ஆராதிக்க வேண்டும் என்ற வாஞ்சையினால், குவைத்தில் நியூ லைஃப் தமிழ் ஏ.ஜி. சபை 2005 ஜூலை 10 அன்று அதிகாரப்பூர்வமாகத் தொடங்கப்பட்டது. | Approved 2026-12-24 (redesign, PR #70) | — | Tamil is the approved summary from the launch sheet. | Approved (`confirmed`) |
+| home.history.action | Read our history | வரலாற்றை வாசிக்க | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| home.sermons.title | Messages by Sister Chellachy | சகோதரி செல்லாச்சி அவர்களின் தேவ செய்திகள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| home.sermons.lead | Our founder’s messages in Tamil, recorded for the church family. | எங்கள் சபை ஸ்தாபகர் சபைக் குடும்பத்திற்காகத் தமிழில் பதிவு செய்த தேவ செய்திகள். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| home.sermons.testimony | Her testimony | அவருடைய சாட்சி | Approved 2026-12-24 (redesign, PR #70) | — | Button to Sister Chellachy's testimony. | Approved (`confirmed`) |
+| home.music.title | Songs from our church family | எங்கள் சபைக் குடும்பத்தின் பாடல்கள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| home.schedule.title | Gather with us through the week | ஆராதனை அட்டவணை | Approved 2026-12-24 (redesign, PR #70) | — | Tamil is the approved schedule heading. | Approved (`confirmed`) |
+| home.ministries.title | Find your place with us | எங்களோடு இணைந்து ஊழியம் செய்யுங்கள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| card.sermon | Sermon | தேவ செய்தி | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| card.inTamil | In Tamil | தமிழில் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| card.musicVideo | Music video | பாடல் காணொளி | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| card.article | Article | கட்டுரை | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| card.watch | Watch | பார்க்க | Approved 2026-12-24 (redesign, PR #70) | — | Button on a sermon card. | Approved (`confirmed`) |
+| card.play | Play | இயக்கு | Approved 2026-12-24 (redesign, PR #70) | — | Button on a song card. | Approved (`confirmed`) |
+| card.read | Read | வாசிக்க | Approved 2026-12-24 (redesign, PR #70) | — | Button on an article card. | Approved (`confirmed`) |
+| card.minutes | {n} min | {n} நிமிடங்கள் | Approved 2026-12-24 (redesign, PR #70) | — | Length of a sermon. | Approved (`confirmed`) |
+| rail.earlier | Earlier songs | முந்தைய பாடல்கள் | Approved 2026-12-24 (redesign, PR #70) | — | Arrow button. | Approved (`confirmed`) |
+| rail.more | More songs | மேலும் பாடல்கள் | Approved 2026-12-24 (redesign, PR #70) | — | Arrow button and heading below a song. | Approved (`confirmed`) |
+| music.viewAll | View all music | அனைத்துப் பாடல்களும் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| music.lead | Songs of worship sung by our church family and the Sunday School children. | எங்கள் சபைக் குடும்பமும் ஞாயிறு பள்ளிப் பிள்ளைகளும் பாடிய ஆராதனைப் பாடல்கள். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| music.songs | Songs | பாடல்கள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| music.playNewest | Play newest song | புதிய பாடலை இயக்கு | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| music.channel | YouTube channel | YouTube சேனல் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| music.playlist | Playlist | காணொளித் தொகுப்பு | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| music.playAll | Play all | அனைத்தையும் இயக்கு | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| song.sungBy | Sung by {name} | பாடியவர்: {name} | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| song.field.sungBy | Sung by | பாடியவர் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| song.field.language | Language | மொழி | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| song.field.shared | Shared on | பகிர்ந்த நாள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| song.language.TA | Tamil | தமிழ் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| song.language.ML | Malayalam | மலையாளம் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| song.language.EN | English | ஆங்கிலம் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| song.language.HI | Hindi | இந்தி | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| song.language.TA_ML | Tamil and Malayalam | தமிழ், மலையாளம் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| sermons.lead | Messages in Tamil from our church family. | எங்கள் சபைக் குடும்பத்தின் தமிழ் தேவ செய்திகள். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| sermons.all | All | அனைத்தும் | Approved 2026-12-24 (redesign, PR #70) | — | First choice of the speaker filter. | Approved (`confirmed`) |
+| sermons.none.title | No sermons found | தேவ செய்திகள் எதுவும் கிடைக்கவில்லை | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| sermons.none.body | Nothing matches “{q}”. Try a shorter word, or look through all sermons. | “{q}” என்பதற்குப் பொருந்துவது எதுவும் இல்லை. சிறிய சொல்லை முயற்சிக்கவும், அல்லது அனைத்து தேவ செய்திகளையும் பாருங்கள். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| sermons.showAll | Show all sermons | அனைத்து தேவ செய்திகளையும் காண்க | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| sermon.more | More sermons | மேலும் தேவ செய்திகள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| sermon.chapters | In this message | இந்தச் செய்தியில் | Approved 2026-12-24 (redesign, PR #70) | — | List of moments in the video. | Approved (`confirmed`) |
+| ministries.lead | Prayer, worship and teaching for every part of the church family. | சபைக் குடும்பத்தின் ஒவ்வொரு பிரிவினருக்குமான ஜெபம், ஆராதனை, போதனை. | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| ministries.serve.title | Would you like to serve? | நீங்களும் ஊழியம் செய்ய விரும்புகிறீர்களா? | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| ministries.serve.lead | Tell us which ministry interests you and we will contact you. | எந்த ஊழியத்தில் உங்களுக்கு விருப்பம் என்று சொல்லுங்கள்; நாங்கள் உங்களைத் தொடர்புகொள்வோம். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| testimonies.eyebrow | Testimony | சாட்சி | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| testimonies.living.title | A Living Testimony | ஒரு ஜீவனுள்ள சாட்சி | Approved 2026-12-24 (redesign, PR #70) | — | Title of Sister Chellachy's three videos. | Approved (`confirmed`) |
+| testimonies.living.lead | Sister Chellachy tells her own story in three parts. | சகோதரி செல்லாச்சி அவர்கள் தம்முடைய சாட்சியை மூன்று பகுதிகளாகச் சொல்கிறார்கள். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| testimonies.part | Part {n} | பகுதி {n} | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| testimonies.watchFirst | Watch part 1 | பகுதி 1-ஐப் பார்க்க | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| testimonies.share.lead | The church reads every testimony before anything is published. | எந்தச் சாட்சியும் வெளியிடப்படுவதற்கு முன் சபை அதை வாசிக்கும். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| testimonies.more | More testimonies | மேலும் சாட்சிகள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| articles.lead | Stories, teaching and news from our church family. | எங்கள் சபைக் குடும்பத்தின் வரலாறு, போதனை மற்றும் செய்திகள். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| articles.next | Read next | அடுத்து வாசிக்க | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| articles.empty | Articles will appear here soon. | கட்டுரைகள் விரைவில் இங்கே இடம்பெறும். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| verse.downloadPicture | Download picture | படத்தைப் பதிவிறக்கு | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| verse.earlier | Earlier verses | முந்தைய வசனங்கள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| gallery.youtube | Until then, you can see our videos on YouTube. | அதுவரை எங்கள் காணொளிகளை YouTube-இல் பார்க்கலாம். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| worship.special.empty | The next one will appear here with its date, speaker and place. | அடுத்த கூட்டம் அதன் நாள், பேச்சாளர், இடம் ஆகிய விவரங்களுடன் இங்கே இடம்பெறும். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| about.fact.began.value | 10 July 2005 | 2005 ஜூலை 10 | Approved 2026-12-24 (redesign, PR #70) | — | Approved date, Tamil form from the launch sheet. | Approved (`confirmed`) |
+| about.fact.began.label | The church officially began | சபை அதிகாரப்பூர்வமாகத் தொடங்கப்பட்ட நாள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| about.fact.camp.value | More than 40 | 40-க்கும் மேற்பட்டோர் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| about.fact.camp.label | Tamil men accepted Christ at a camp ministry | முகாம் ஊழியத்தில் கிறிஸ்துவை ஏற்றுக்கொண்ட தமிழ் சகோதரர்கள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| about.fact.neck.label | A room for the new church was arranged at the National Evangelical Church Kuwait | புதிய சபைக்காக நேஷனல் இவாஞ்சலிக்கல் சர்ச் குவைத்தில் ஓர் அறை ஒழுங்குசெய்யப்பட்டது | Approved 2026-12-24 (redesign, PR #70) | — | Tamil is the approved sentence from the launch sheet. | Approved (`confirmed`) |
+| about.founder.eyebrow | Our founder | எங்கள் ஸ்தாபகர் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| about.founder.title | We remember Sister Chellachy Baby Jobu | சகோதரி செல்லாச்சி பேபி ஜோபு அவர்களை நினைவுகூருகிறோம் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| about.founder.lead | She shared the story of the church’s beginning and encouraged believers to serve humbly and stay united. | அவர்கள் சபையின் ஆரம்ப வரலாற்றைப் பகிர்ந்துகொண்டதோடு, விசுவாசிகள் தாழ்மையுடன் ஊழியம் செய்யவும் ஒருமனதாயிருக்கவும் ஊக்குவித்தார்கள். | Approved 2026-12-24 (redesign, PR #70) | — | Tamil is the approved sentence from the launch sheet. | Approved (`confirmed`) |
+| about.founder.action | Hear her testimony | அவருடைய சாட்சியைக் கேளுங்கள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| about.join.title | Become part of the family | எங்கள் சபைக் குடும்பத்தில் இணையுங்கள் | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| about.join.lead | Come and worship with us on Friday, or apply for membership. | வெள்ளிக்கிழமை எங்களோடு ஆராதிக்க வாருங்கள், அல்லது உறுப்பினராக விண்ணப்பியுங்கள். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| about.join.leadShort | Come and worship with us on Friday. | வெள்ளிக்கிழமை எங்களோடு ஆராதிக்க வாருங்கள். | Approved 2026-12-24 (redesign, PR #70) | — | Used while the membership form is closed. | Approved (`confirmed`) |
+| membership.section.faith | Your faith | உங்கள் விசுவாச வாழ்க்கை | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| membership.section.youHint | Fields marked Optional can be left blank. | விருப்பத்திற்குரிய புலங்களை நீங்கள் காலியாக விடலாம். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
+| membership.section.faithHint | If you do not remember the full date, the month and year are enough. | முழுத் தேதி நினைவில் இல்லையென்றால், மாதமும் ஆண்டும் போதும். | Approved 2026-12-24 (redesign, PR #70) | — |  | Approved (`confirmed`) |
 | seo.home | New Life Tamil AG Church in Kuwait. Worship schedule, sermons, testimonies and upcoming special meetings, in Tamil and English. | புது வாழ்வு தமிழ் AG சபை, குவைத். ஆராதனை அட்டவணை, தேவ செய்திகள், சாட்சிகள் மற்றும் வரவிருக்கும் விசேஷ ஆராதனைகள். | Approved 2026-11-10 (SEO descriptions) | — | Meta description (search results and link previews). | Approved (`confirmed`) |
 | seo.sermons | Sermons from New Life Tamil AG Church, Kuwait. Search by title or speaker. | புது வாழ்வு தமிழ் AG சபையின் தேவ செய்திகள். தலைப்பு அல்லது பிரசங்கியார் பெயரால் தேடிப் பாருங்கள். | Approved 2026-11-10 (SEO descriptions) | — | Meta description (search results and link previews). | Approved (`confirmed`) |
 | seo.worshipTimes | Worship schedule and upcoming special meetings of New Life Tamil AG Church. All times are Kuwait time. | புது வாழ்வு தமிழ் AG சபையின் ஆராதனை அட்டவணை மற்றும் வரவிருக்கும் விசேஷ ஆராதனைகள். அனைத்து நேரங்களும் குவைத் நேரம். | Approved 2026-11-10 (SEO descriptions) | — | Meta description (search results and link previews). | Approved (`confirmed`) |

@@ -2,10 +2,11 @@ import "server-only";
 import { connection } from "next/server";
 import type { Locale } from "@/content/ui-strings";
 import { launchPage } from "@/content/launch-content";
+import { channelSermons, channelSongs, launchArticles } from "@/content/channel-content";
 import { log } from "../security/log";
 import {
-  getDailyVerse, getPublishedPage, listPublished, listPublishedMinistries, listPublishedSermons, listPublishedTestimonies,
-  listUpcomingSpecialMeetings, type PublicItem, type PublicMinistry, type PublicSermon, type PublicSpecialMeeting,
+  getDailyVerse, getPublishedPage, listEarlierVerses, listPublished, listPublishedArticles, listPublishedMinistries, listPublishedSermons, listPublishedSongs, listPublishedTestimonies,
+  listUpcomingSpecialMeetings, type PublicItem, type PublicMinistry, type PublicArticle, type PublicSermon, type PublicSong, type PublicSpecialMeeting,
   type PublicTestimony, type PublicVerse,
 } from "./public";
 
@@ -32,7 +33,7 @@ export const RESERVED_PAGE_SLUGS = { welcome: "welcome", about: "about", contact
  */
 export const FIXED_ROUTE_SLUGS: ReadonlySet<string> = new Set([
   ...Object.values(RESERVED_PAGE_SLUGS),
-  "worship-times", "sermons", "ministries", "testimonies", "design-system",
+  "worship-times", "sermons", "music", "articles", "verse", "ministries", "testimonies", "prayer", "gallery", "membership", "design-system",
   "account", "sign-in", "sign-up", "forgot-password", "reset-password", "set-password", "two-factor", "verify-email",
 ]);
 
@@ -114,6 +115,7 @@ export interface HomeContent {
   meetings: BilingualMeeting[];
   ministries: PublicMinistry[];
   sermons: PublicSermon[];
+  songs: PublicSong[];
   testimonies: PublicTestimony[];
   verse: PublicVerse | null;
 }
@@ -121,18 +123,19 @@ export interface HomeContent {
 export async function loadHomeContent(locale: Locale): Promise<HomeContent> {
   await connection();
   const now = new Date();
-  const [welcome, about, contact, announcements, meetings, ministries, sermons, testimonies, verse] = await Promise.all([
+  const [welcome, about, contact, announcements, meetings, ministries, sermons, songs, testimonies, verse] = await Promise.all([
     safely("page-welcome", () => getPublishedPage(RESERVED_PAGE_SLUGS.welcome, locale, now), null).then((p) => p ?? launchPage(RESERVED_PAGE_SLUGS.welcome, locale)),
     safely("page-about", () => getPublishedPage(RESERVED_PAGE_SLUGS.about, locale, now), null).then((p) => p ?? launchPage(RESERVED_PAGE_SLUGS.about, locale)),
     safely("page-contact", () => getPublishedPage(RESERVED_PAGE_SLUGS.contact, locale, now), null).then((p) => p ?? launchPage(RESERVED_PAGE_SLUGS.contact, locale)),
     safely("announcements", () => listPublished("ANNOUNCEMENT", locale, now), []),
     loadSpecialMeetings(now),
     safely("ministries", () => listPublishedMinistries(locale, now), []),
-    safely("sermons", () => listPublishedSermons(locale, now), []),
+    sermonsOrChannel(locale, now),
+    songsOrChannel(locale, now),
     safely("testimonies", () => listPublishedTestimonies(locale, now), []),
     safely("verse", () => getDailyVerse(now), null),
   ]);
-  return { welcome, about, contact, announcements, meetings, ministries, sermons, testimonies, verse };
+  return { welcome, about, contact, announcements, meetings, ministries, sermons, songs, testimonies, verse };
 }
 
 export async function loadPage(slug: string, locale: Locale): Promise<PublicItem | null> {
@@ -147,9 +150,38 @@ export async function loadAnnouncements(locale: Locale) {
   return safely("announcements", () => listPublished("ANNOUNCEMENT", locale), []);
 }
 
-export async function loadSermons(locale: Locale) {
+/*
+ * Sermons, songs and articles always have something to show: the church's own published records,
+ * and until the first one exists the videos of its YouTube channel and the approved church history
+ * (src/content/channel-content.ts).
+ */
+const orElse = <T,>(items: T[], fallback: () => T[]) => (items.length ? items : fallback());
+const sermonsOrChannel = async (locale: Locale, now?: Date) => orElse(await safely("sermons", () => listPublishedSermons(locale, now), []), () => channelSermons(locale));
+const songsOrChannel = async (locale: Locale, now?: Date) => orElse(await safely("songs", () => listPublishedSongs(locale, now), []), () => channelSongs(locale));
+
+export async function loadSermons(locale: Locale): Promise<PublicSermon[]> {
   await connection();
-  return safely("sermons", () => listPublishedSermons(locale), []);
+  return sermonsOrChannel(locale);
+}
+
+export async function loadSongs(locale: Locale): Promise<PublicSong[]> {
+  await connection();
+  return songsOrChannel(locale);
+}
+
+export async function loadArticles(locale: Locale): Promise<PublicArticle[]> {
+  await connection();
+  return orElse(await safely("articles", () => listPublishedArticles(locale), []), () => launchArticles(locale));
+}
+
+export async function loadVersePage(locale: Locale) {
+  await connection();
+  const now = new Date();
+  const [verse, earlier] = await Promise.all([
+    safely("verse", () => getDailyVerse(now), null),
+    safely("earlier-verses", () => listEarlierVerses(locale, 3, now), []),
+  ]);
+  return { now, verse, earlier };
 }
 
 export async function loadMinistries(locale: Locale) {
@@ -178,6 +210,18 @@ const byKey = <T extends { id: string; slug: string | null }>(items: T[], key: s
 export async function loadSermon(locale: Locale, key: string): Promise<PublicSermon | null> {
   if (!isDetailKey(key)) return null;
   return byKey(await loadSermons(locale), key);
+}
+
+/** One published song in this language, by slug or id. */
+export async function loadSong(locale: Locale, key: string): Promise<PublicSong | null> {
+  if (!isDetailKey(key)) return null;
+  return byKey(await loadSongs(locale), key);
+}
+
+/** One published article in this language, by slug or id. */
+export async function loadArticle(locale: Locale, key: string): Promise<PublicArticle | null> {
+  if (!isDetailKey(key)) return null;
+  return byKey(await loadArticles(locale), key);
 }
 
 /** One published testimony (permission Granted) in this language, by slug or id. */

@@ -189,6 +189,21 @@ function TypeDetails({
           </div>
         </Surface>
       );
+    case "SONG":
+      return (
+        <Surface className={styles.card}>
+          <h2 className={styles.cardTitle}>Song details</h2>
+          <div className={styles.fieldGrid}>
+            <TextField id={fid("detail.singerEn")} name="detail.singerEn" label="Singer (English)" requirementText="Optional" defaultValue={str("singerEn")} error={err("detail.singerEn")} maxLength={200} />
+            <TextField id={fid("detail.singerTa")} name="detail.singerTa" lang="ta" label="Singer (Tamil)" requirementText="Optional" defaultValue={str("singerTa")} error={err("detail.singerTa")} maxLength={200} />
+            <ListboxField id={fid("detail.language")} name="detail.language" label="Language" defaultValue={str("language") || "TA"} options={[{ value: "TA", label: "Tamil" }, { value: "ML", label: "Malayalam" }, { value: "TA_ML", label: "Tamil and Malayalam" }, { value: "EN", label: "English" }, { value: "HI", label: "Hindi" }]} />
+            <TextField id={fid("detail.length")} name="detail.length" label="Length" requirementText="Optional" hint="Minutes and seconds, for example 4:46." defaultValue={str("length")} error={err("detail.length")} maxLength={8} />
+            <IsoDateField id={fid("detail.sharedOn")} name="detail.sharedOn" label="Date shared" defaultValue={str("sharedOn")} error={err("detail.sharedOn")} />
+            <TextField id={fid("detail.videoUrl")} name="detail.videoUrl" type="url" label="Video link" hint="A https:// link to the church's own video (YouTube). The video is linked, never downloaded or re-hosted." defaultValue={str("videoUrl")} error={err("detail.videoUrl")} />
+            <ListboxField id={fid("detail.coverAssetId")} name="detail.coverAssetId" label="Picture" search={{ label: "Search the list", none: "No match" }} hint="Upload pictures in Media first. Without one, the website shows a church painting." defaultValue={str("coverAssetId")} options={mediaOptions} />
+          </div>
+        </Surface>
+      );
     case "MINISTRY":
       return (
         <Surface className={styles.card}>

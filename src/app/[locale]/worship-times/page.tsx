@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
-import { ScheduleList } from "@/design-system/components";
-import { Text } from "@/design-system/primitives";
+import { ButtonLink, ScheduleList } from "@/design-system/components";
+import { Container, Text } from "@/design-system/primitives";
 import { t, type Locale } from "@/content/ui-strings";
+import { churchMapLink } from "@/content/church";
 import { schedule } from "@/content/schedule";
+import { listDescription } from "@/content/seo";
 import { loadAnnouncements, loadMeetingsNow } from "@/server/cms/public-site";
+import { Block, CenteredNote, PageBand } from "../_components/bands";
 import { PublicShell } from "../_components/PublicShell";
-import { AnnouncementEntries, MeetingCards, PageHead, PublicSection } from "../_components/sections";
+import { AnnouncementEntries, joinLead, MeetingCards, PublicSection } from "../_components/sections";
 import { pageMetadata, routeLabel } from "../_components/site";
 import styles from "../public.module.css";
-import { listDescription } from "@/content/seo";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -23,14 +25,22 @@ export default async function WorshipTimesPage({ params }: Props) {
   const [meetings, announcements] = await Promise.all([loadMeetingsNow(), loadAnnouncements(locale)]);
   return (
     <PublicShell locale={locale} route="worshipTimes" cta={{ href: "#schedule", label: t("cta.joinFriday", locale) }}>
-      <PageHead title={routeLabel(locale, "worshipTimes")} />
-      <PublicSection id="schedule" title={t("schedule.heading", locale)}>
-        <ScheduleList items={schedule} locale={locale} />
-        <Text variant="small" tone="secondary" className={styles.note}>{t("schedule.timezone", locale)}</Text>
-      </PublicSection>
-      <PublicSection id="special-meetings" title={t("section.specialMeetings", locale)}>
-        <MeetingCards items={meetings} locale={locale} />
-      </PublicSection>
+      <PageBand title={routeLabel(locale, "worshipTimes")} lead={joinLead(locale)}
+        actions={churchMapLink ? <ButtonLink href={churchMapLink} rel="noopener noreferrer" variant="inverse" large>{t("footer.directions", locale)}</ButtonLink> : undefined}
+      />
+      <Block id="schedule" tight label={t("schedule.heading", locale)}>
+        <Container>
+          <ScheduleList items={schedule} locale={locale} />
+          <Text variant="small" tone="secondary" className={styles.note}>{t("schedule.timezone", locale)}</Text>
+        </Container>
+      </Block>
+      {meetings.length ? (
+        <PublicSection id="special-meetings" title={t("section.specialMeetings", locale)}><MeetingCards items={meetings} locale={locale} /></PublicSection>
+      ) : (
+        <Block id="special-meetings" label={t("section.specialMeetings", locale)}>
+          <Container><CenteredNote state="empty" title={t("special.empty", locale)} body={t("worship.special.empty", locale)} /></Container>
+        </Block>
+      )}
       {announcements.length ? (
         <PublicSection id="announcements" title={t("section.announcements", locale)}>
           <AnnouncementEntries items={announcements} locale={locale} full />

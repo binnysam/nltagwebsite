@@ -6,7 +6,8 @@ import { filterSermons, listQuery, paginate, readSermonFilter, speakersOf } from
 import { FIXED_ROUTE_SLUGS, isDetailKey, toMenuPages } from "@/server/cms/public-site";
 import type { PublicItem, PublicSermon } from "@/server/cms/public";
 import { Pagination } from "@/app/[locale]/_components/Pagination";
-import { SermonEntries, TestimonyEntries } from "@/app/[locale]/_components/sections";
+import { SermonCard, TestimonyCard } from "@/app/[locale]/_components/cards";
+import { painting } from "@/content/paintings";
 import { detailHref, footerNav, itemKey, pageMetadata } from "@/app/[locale]/_components/site";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ta" }));
@@ -19,7 +20,7 @@ const page = (over: Partial<PublicItem>): PublicItem => ({
   title: "[Page]", summary: "", bodyMd: "", seoTitle: "", seoDescription: "", ...over,
 });
 const sermon = (over: Partial<PublicSermon>): PublicSermon => ({
-  ...page({ type: "SERMON", slug: null }), speaker: "", bibleReference: "", sermonDate: null, videoUrl: "", ...over,
+  ...page({ type: "SERMON", slug: null }), speaker: "", bibleReference: "", sermonDate: null, videoUrl: "", otherTitle: "", minutes: null, picture: painting("house"), chapters: [], ...over,
 });
 
 describe("CMS pages in the menu", () => {
@@ -36,16 +37,18 @@ describe("CMS pages in the menu", () => {
   });
 
   it("covers every fixed public route and reserved slug", () => {
-    for (const s of ["welcome", "about", "contact", "worship-times", "sermons", "ministries", "testimonies", "sign-in", "account"]) {
+    for (const s of ["welcome", "about", "contact", "worship-times", "sermons", "music", "articles", "verse", "ministries", "testimonies", "prayer", "gallery", "membership", "sign-in", "account"]) {
       expect(FIXED_ROUTE_SLUGS.has(s), s).toBe(true);
     }
   });
 
-  it("adds them to the footer after the fixed pages, in the page language", () => {
-    const nav = footerNav("ta", [{ slug: "history", title: "[வரலாறு]" }]);
-    expect(nav).toHaveLength(8);
-    expect(nav.at(-1)).toEqual({ href: "/ta/history", label: "[வரலாறு]" });
-    expect(footerNav("en")).toHaveLength(7);
+  it("adds them to the footer after the church's fixed pages, in the page language; privacy on the last line", () => {
+    const nav = footerNav("ta", [{ slug: "history", title: "[வரலாறு]" }, { slug: "privacy", title: "[Privacy page]" }]);
+    expect(nav.groups[0]!.items).toHaveLength(4);
+    expect(nav.groups[0]!.items.at(-1)).toEqual({ href: "/ta/history", label: "[வரலாறு]" });
+    expect(nav.legal).toEqual([{ href: "/ta/privacy", label: t("footer.privacy", "ta") }]);
+    expect(footerNav("en").groups[0]!.items).toHaveLength(3);
+    expect(footerNav("en").legal).toEqual([]);
   });
 });
 
@@ -61,11 +64,10 @@ describe("detail pages", () => {
     for (const bad of ["", "Easter", "a/b", "../x", "x".repeat(121), "%27", "a--b", "-a", "a-"]) expect(isDetailKey(bad), bad).toBe(false);
   });
 
-  it("links sermon and testimony titles to their own page and keeps the Watch link", () => {
-    render(<SermonEntries locale="en" items={[sermon({ title: "[S]", videoUrl: "https://video.example.test/1" })]} />);
+  it("links sermon and testimony titles to their own page", () => {
+    render(<SermonCard locale="en" item={sermon({ title: "[S]", videoUrl: "https://video.example.test/1" })} />);
     expect(screen.getByRole("link", { name: "[S]" })).toHaveAttribute("href", `/en/sermons/${ID}`);
-    expect(screen.getByRole("link", { name: t("sermon.watch", "en") })).toHaveAttribute("href", "https://video.example.test/1");
-    render(<TestimonyEntries locale="ta" items={[{ ...page({ type: "TESTIMONY", slug: null, title: "[T]" }), author: null }]} />);
+    render(<TestimonyCard locale="ta" item={{ ...page({ type: "TESTIMONY", slug: null, title: "[T]" }), author: null }} />);
     expect(screen.getByRole("link", { name: "[T]" })).toHaveAttribute("href", `/ta/testimonies/${ID}`);
   });
 
@@ -93,6 +95,7 @@ describe("sermon search, speaker filter and pagination", () => {
     expect(filterSermons(items, { q: "விசுவாசம்", speaker: "" }, "ta").map((s) => s.id)).toEqual(["2"]);
     expect(filterSermons(items, { q: "", speaker: "[Speaker A]" }, "en").map((s) => s.id)).toEqual(["2", "3"]);
     expect(filterSermons(items, { q: "grace", speaker: "[Speaker A]" }, "en").map((s) => s.id)).toEqual(["3"]);
+    expect(filterSermons([sermon({ id: "4", title: "[Hope]", otherTitle: "[நம்பிக்கை]" })], { q: "நம்பிக்கை", speaker: "" }, "en").map((s) => s.id)).toEqual(["4"]);
     expect(filterSermons(items, { q: "nothing", speaker: "" }, "en")).toEqual([]);
   });
 

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { Confirmation } from "@/app/[locale]/membership/sent/Confirmation.client";
 
-const text = { title: "Thank you", received: "Received.", formLink: "Membership", download: { button: "Download", note: "30 minutes" } };
+const text = { page: "Membership application", thanks: "Thank you", received: "Received.", formLink: "Membership", home: "Back to home", download: { button: "Download", note: "30 minutes" } };
 const at = (hash: string) => {
   window.location.hash = hash;
   return render(<Confirmation locale="en" text={text} />).container;
@@ -24,10 +24,12 @@ describe("membership confirmation page (UAT item 5)", () => {
     const sent = at("sent");
     expect(sent.textContent).toContain("Received.");
     expect(sent.querySelector("form")).toBeNull();
+    expect(sent.querySelector("h1")!.textContent).toBe("Thank you");
     for (const hash of ["", "expired", "anything", "id.123.sig"]) {
       cleanup();
       const c = at(hash);
       expect(c.textContent, hash).not.toContain("Received.");
+      expect(c.textContent, hash).not.toContain("Thank you");
       expect(c.querySelector("form"), hash).toBeNull();
       expect(c.querySelector("a")!.getAttribute("href"), hash).toBe("/en/membership");
     }

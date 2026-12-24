@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Container, Section } from "@/design-system/primitives";
+import { ButtonLink } from "@/design-system/components";
+import { Container } from "@/design-system/primitives";
 import { t, type Locale } from "@/content/ui-strings";
 import { listPublicGallery } from "@/server/gallery/service";
 import { connection } from "next/server";
 import { formsOpenTo } from "@/server/forms/mode";
 import { formsViewer } from "@/server/forms/viewer";
 import { PublicShell } from "../_components/PublicShell";
-import { Empty, PageHead } from "../_components/sections";
+import { Block, CenteredNote, PageBand } from "../_components/bands";
+import { channelUrl } from "@/content/channel-content";
 import { Pagination } from "../_components/Pagination";
 import { href, pageMetadata, routeLabel } from "../_components/site";
 import styles from "./gallery.module.css";
@@ -36,11 +38,14 @@ export default async function GalleryPage({ params, searchParams }: Props) {
   if (page > pages) notFound();
   return (
     <PublicShell locale={locale} route="gallery">
-      <PageHead title={routeLabel(locale, "gallery")} lead={t("gallery.lead", locale)} />
-      <Container>
-        <Section aria-label={routeLabel(locale, "gallery")}>
+      <PageBand title={routeLabel(locale, "gallery")} lead={t("gallery.lead", locale)} />
+      <Block tight label={routeLabel(locale, "gallery")}>
+        <Container>
           {data.photos.length === 0 ? (
-            <Empty locale={locale} text={t("gallery.empty", locale)} />
+            <CenteredNote
+              state="empty" title={t("gallery.empty", locale)} body={t("gallery.youtube", locale)}
+              actions={<ButtonLink href={channelUrl} rel="noopener noreferrer" variant="secondary" large>{t("music.channel", locale)}</ButtonLink>}
+            />
           ) : (
             <ul className={styles.grid}>
               {data.photos.map((p) => (
@@ -67,8 +72,8 @@ export default async function GalleryPage({ params, searchParams }: Props) {
             </ul>
           )}
           <Pagination locale={locale} page={page} totalPages={pages} hrefFor={(n) => (n === 1 ? href(locale, "gallery") : `${href(locale, "gallery")}?page=${n}`)} />
-        </Section>
-      </Container>
+        </Container>
+      </Block>
     </PublicShell>
   );
 }

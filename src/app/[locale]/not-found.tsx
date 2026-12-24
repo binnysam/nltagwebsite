@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "@/design-system/components";
-import { Container, Section } from "@/design-system/primitives";
 import { t, type Locale } from "@/content/ui-strings";
 import { LocaleChoice } from "./_components/LocaleChoice.client";
 import { PublicShell } from "./_components/PublicShell";
-import { PageHead } from "./_components/sections";
+import { PageBand } from "./_components/bands";
 import { href } from "./_components/site";
-import styles from "./public.module.css";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -15,16 +13,18 @@ function NotFoundView({ locale }: { locale: Locale }) {
     <PublicShell locale={locale} route="home" currentPath="">
       {/* not-found.tsx gets no params, so the language-specific title is set here (React hoists it). */}
       <title>{`${t("notFound.title", locale)} · NLTAG`}</title>
-      <PageHead title={t("notFound.title", locale)} lead={t("notFound.body", locale)} />
-      <Container>
-        <Section aria-label={t("notFound.title", locale)}>
-          <div className={styles.actions} data-not-found="">
-            <ButtonLink href={href(locale, "home")}>{t("nav.home", locale)}</ButtonLink>
-            <ButtonLink href={href(locale, "worshipTimes")} variant="secondary">{t("nav.worshipTimes", locale)}</ButtonLink>
-            <ButtonLink href={href(locale, "contact")} variant="secondary">{t("nav.contact", locale)}</ButtonLink>
-          </div>
-        </Section>
-      </Container>
+      <div data-not-found="">
+        <PageBand
+          tall title={t("notFound.title", locale)} lead={t("notFound.body", locale)}
+          actions={
+            <>
+              <ButtonLink href={href(locale, "home")} variant="inverse" large>{t("nav.home", locale)}</ButtonLink>
+              <ButtonLink href={href(locale, "worshipTimes")} variant="band" large>{t("nav.worshipTimes", locale)}</ButtonLink>
+              <ButtonLink href={href(locale, "contact")} variant="band" large>{t("nav.contact", locale)}</ButtonLink>
+            </>
+          }
+        />
+      </div>
     </PublicShell>
   );
 }

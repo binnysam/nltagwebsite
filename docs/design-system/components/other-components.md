@@ -5,6 +5,7 @@ All implemented in Phase 2 under `src/design-system/components/`. Visual rules c
 ---
 
 ## SiteHeader
+**Since 24 Dec 2026 (minimal redesign):** dark band (`--band-surface-strong`, white words and focus ring) at every size, `--site-header-height` tall (68 / 76 / 84px); five links from 1280px; below that a round menu button opens a full-width dark panel with all pages. Behaviour, keyboard rules and accessible names below are unchanged.
 **Use:** once per page, first element of `<body>`.
 **Anatomy:** skip link → church-approved AG micro mark (`public/brand/new-life-tamil-micro-mark-ag.svg`, as supplied, `--space-6` tall, accessible name "NLTAG — New Life Tamil AG Church", links to `/{locale}`; owner decision 10 Dec 2026, replaces the text wordmark) → primary nav (≥1280px) → LanguageSwitch → one ink pill CTA (≥768px) → menu button (<1280px) → full-width disclosure panel (nav links 48px rows + full-width CTA).
 **API:** `locale`, `navItems?: {href,label}[]` (only routes that exist), `currentPath?` (sets `aria-current="page"`), `cta?: {href,label}`. With no nav items and no CTA the menu button is omitted.
@@ -71,6 +72,7 @@ Built from existing tokens only; in the gallery ("Entry list", footer at the bot
 - **A11y:** list named by its section; titles are headings in the page outline; Markdown headings inside a body start at h4 (`<Markdown headingLevel={4}>`).
 
 ### SiteFooter (`SiteFooter/`)
+- **Since 24 Dec 2026 (minimal redesign):** dark band with the white mark, the church name in both languages and four groups of links (Church, Watch, Worship, Get in touch); groups are two columns on phones. The rule about confirmed information only is unchanged.
 - **When:** once per public page, after `<main>`.
 - **Anatomy:** `<footer>` on `surface-subtle` with a hairline top edge, padding 64 / 48 → church-approved primary logo (shield, `public/brand/new-life-tamil-primary-outlined-logo.svg` (text converted to paths from the approved primary logo), as supplied, `--space-9` tall, same link and accessible name as the header mark; owner decision 10 Dec 2026) → church name in the page language (h3 size) with the other language beneath (14px secondary, own `lang`) → `<nav aria-label>` of links (14px/500 `text-strong-secondary`, 44px rows, wrap) → one secondary note. Two columns (5fr / 7fr) from 1024px.
 - **API:** `locale`, `name` (confirmed name in both languages), `navItems`, `note?`.
@@ -89,7 +91,7 @@ Built for the CMS admin from existing tokens only; listed in the gallery (`/[loc
 - **What:** the prayer, contact and testimony forms. A composition of TextField, SelectField, CheckboxField, Button (`loading`) and Notice; no new visual values (`public-form.module.css`: tokens only, single column at `--measure-en`).
 - **Behaviour:** works without JavaScript (server action POST); with it, typed text is kept on errors and focus moves to the result Notice. Errors in words in the page language. Honeypot field is `ds-visually-hidden` inside `aria-hidden`.
 
-### VideoEmbed (`src/app/[locale]/_components/VideoEmbed.client.tsx`, Nov 2026)
+### VideoStage (`src/app/[locale]/_components/VideoStage.client.tsx`; VideoEmbed until 24 Dec 2026)
 - **What:** click-to-load YouTube (privacy-enhanced `youtube-nocookie.com`) on sermon pages. Before "Play video" nothing is requested from YouTube or Google (no thumbnail, script or iframe). 16:9, `--radius-lg`, `--color-surface-sunken`, hairline border; static. The page's "Watch the sermon" link stays as the fallback and the no-JS path.
 
 ### Notice (`Notice/`)
@@ -122,3 +124,33 @@ Staff date and date-time entry: DateField with `allowFuture` (and a time input w
 
 ## File choice (TextField `type="file"`)
 The whole 48px field is the target; the browser's button inside it is secondary-button styled, centred; the chosen file name follows it.
+
+## Minimal redesign components (24 Dec 2026, owner approval)
+All in the gallery (`/[locale]/design-system`: "bands", "media-cards", "tracks"). Tests: `tests/unit/minimal-redesign.test.tsx`, `tests/unit/article-editor.test.tsx`, `tests/e2e/public-site.spec.ts`.
+
+### ColorBand (`ColorBand/`)
+Full-width flat colour area: `tone` `taupe` (openings), `strong` (header, footer, one feature band) or `subtle` (closing). The two dark tones set `data-on-dark`, which gives white text and a white focus ring. Buttons on it use `tone="inverse"` or `"band"`.
+
+### Cutout (`Cutout/`)
+A painted figure without background: `david`, `ruth`, `sister`, `check`. Two prepared WebP sizes each. `alt` is empty when it is decoration; `priority` only above the first scroll. The parent sets height and place.
+
+### MediaCard (`MediaCard/`)
+Card with a 16:9 or square picture, type line, title, the same title in the other language, facts and an action word. The title is the only link and covers the whole card; the action word and play mark are hidden from screen readers. Paintings are decoration (empty alt); uploaded pictures carry the description staff wrote. `rowOnPhone` turns it into a list row on phones.
+
+### CardRail (`CardRail/`)
+One row of cards that scrolls sideways: a normal scroll area (touch, trackpad, keyboard) with two arrow buttons that appear only when there is more to see. Arrows at either end stay focusable with `aria-disabled`.
+
+### TrackList (`TrackList/`)
+Rows with a play mark, title, optional second line and length. Each row is one link, at least 44px high. Used for songs and for chapters of a sermon.
+
+### PageMotion (`PageMotion/`)
+Renders nothing; runs reveals and parallax for the attributes listed in `motion/motion.md`. Once per public page (in `PublicShell`).
+
+### Dialog (`ConfirmDialog/Dialog.client.tsx`)
+Modal for forms and picture lists, on the native `<dialog>`: title, lead, content, buttons (main action first), close button. Focus goes to the first field; Escape closes; focus returns to the opener. A sheet at the foot of the screen on phones; `wide` for lists. Use `ConfirmButton` for a plain yes/no; it now takes `cancelLabel` and `danger`.
+
+### Requirement (`TextField/Requirement.tsx`)
+The word "Required" or "Optional" at the end of a label row, shared by every field.
+
+### PublicForm: `layout="sections"`, `next`, `full` (24 Dec 2026)
+`layout="sections"` shows each group as a title with a two-column grid (one column on phones); `full` lets a field take the whole row. `next` sends the visitor to the page that confirms success.

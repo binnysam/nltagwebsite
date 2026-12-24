@@ -227,8 +227,8 @@ test.describe("pages", () => {
     expect(res?.status()).toBe(200);
   });
 
-  test("pre-launch pages are noindex", async ({ page }) => {
-    await page.goto("/ta");
+  test("the gallery is noindex (public pages are indexed since the launch, 10 Dec 2026)", async ({ page }) => {
+    await page.goto("/ta/design-system");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
 

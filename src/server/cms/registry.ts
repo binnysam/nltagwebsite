@@ -44,6 +44,18 @@ export const MODULES: readonly ModuleDef[] = [
     supports: { summary: true, body: true, seo: false, featured: true, schedule: false, visibility: false },
   },
   {
+    type: "SONG", segment: "songs", label: "Music", singular: "song",
+    description: "Music videos sung by the church family. Video is linked, never re-hosted. Add lyrics only with permission.",
+    slugRequired: false, slugAllowed: true,
+    supports: { summary: true, body: true, seo: false, featured: true, schedule: false, visibility: false },
+  },
+  {
+    type: "ARTICLE", segment: "articles", label: "Articles", singular: "article",
+    description: "Stories, teaching and news from the church family, with a cover picture.",
+    slugRequired: false, slugAllowed: true,
+    supports: { summary: true, body: true, seo: true, featured: true, schedule: true, visibility: false },
+  },
+  {
     type: "MINISTRY", segment: "ministries", label: "Ministries", singular: "ministry",
     description: "Church ministries with an optional image and an approved public contact line.",
     slugRequired: false, slugAllowed: true,

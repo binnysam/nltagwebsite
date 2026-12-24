@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import { Button, ButtonLink, ListboxField, TextField } from "@/design-system/components";
-import { Container, Section } from "@/design-system/primitives";
+import Link from "next/link";
+import { ButtonLink, IconButton, TextField } from "@/design-system/components";
+import { Container, Icon } from "@/design-system/primitives";
 import { t, type Locale } from "@/content/ui-strings";
+import { listDescription } from "@/content/seo";
 import { filterSermons, listQuery, paginate, readSermonFilter, SERMONS_PAGE_SIZE, speakersOf } from "@/lib/listing";
 import { loadSermons } from "@/server/cms/public-site";
+import { Block, CardGrid, CenteredNote, PageBand } from "../_components/bands";
+import { SermonCard } from "../_components/cards";
 import { Pagination } from "../_components/Pagination";
 import { PublicShell } from "../_components/PublicShell";
-import { SermonEntries, PageHead } from "../_components/sections";
 import { href, pageMetadata, routeLabel } from "../_components/site";
 import styles from "../public.module.css";
-import { listDescription } from "@/content/seo";
 
 type Props = { params: Promise<{ locale: Locale }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -19,12 +21,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Sermons: published sermon records, newest first, 10 per page. Search (title, summary, text,
- * speaker, Bible reference) and the speaker filter are a plain GET form, so they work without
- * JavaScript and every result page has its own address. Video is linked, never re-hosted.
+ * Sermons: published sermon records (or the church's own YouTube messages until the first one is
+ * published), newest first. Search (title in both languages, summary, text, speaker, Bible
+ * reference) is a plain GET form and the speakers are plain links, so both work without JavaScript
+ * and every result page has its own address. Video is linked, never re-hosted.
  */
 export default async function SermonsPage({ params, searchParams }: Props) {
   const { locale } = await params;
+  const L = (k: Parameters<typeof t>[0]) => t(k, locale);
   const sp = await searchParams;
   const all = await loadSermons(locale);
   const filter = readSermonFilter(sp);
@@ -34,31 +38,41 @@ export default async function SermonsPage({ params, searchParams }: Props) {
   const base = href(locale, "sermons");
   return (
     <PublicShell locale={locale} route="sermons">
-      <PageHead title={routeLabel(locale, "sermons")} />
-      <Container>
-        <Section aria-label={routeLabel(locale, "sermons")}>
-          {all.length ? (
-            <form method="get" action={base} role="search" aria-label={t("sermon.search", locale)} className={speakers.length > 1 ? styles.filters : styles.filtersNarrow}>
-              <TextField id="sermon-q" name="q" type="search" label={t("sermon.search", locale)} defaultValue={filter.q} maxLength={100} />
-              {speakers.length > 1 ? (
-                <ListboxField
-                  id="sermon-speaker"
-                  name="speaker"
-                  label={t("sermon.speaker", locale)}
-                  defaultValue={speakers.includes(filter.speaker) ? filter.speaker : ""}
-                  options={[{ value: "", label: t("filter.allSpeakers", locale) }, ...speakers.map((s) => ({ value: s, label: s }))]}
-                />
-              ) : null}
-              <div className={styles.filterActions}>
-                <Button type="submit" variant="secondary">{t("filter.submit", locale)}</Button>
-                {filtered ? <ButtonLink href={base} variant="tertiary">{t("filter.clear", locale)}</ButtonLink> : null}
-              </div>
+      <PageBand title={routeLabel(locale, "sermons")} lead={L("sermons.lead")} />
+      <Block tight label={routeLabel(locale, "sermons")}>
+        <Container>
+          <div className={styles.finder}>
+            <form method="get" action={base} role="search" aria-label={L("sermon.search")} className={styles.search}>
+              <TextField id="sermon-q" name="q" type="search" label={L("sermon.search")} labelHidden placeholder={L("sermon.search")} defaultValue={filter.q} maxLength={100} className={styles.searchField} />
+              {filter.speaker ? <input type="hidden" name="speaker" value={filter.speaker} /> : null}
+              <IconButton type="submit" variant="secondary" label={L("filter.submit")} icon={<Icon name="search" />} className={styles.searchButton} />
+              {filtered ? <ButtonLink href={base} variant="tertiary">{L("filter.clear")}</ButtonLink> : null}
             </form>
-          ) : null}
-          <SermonEntries items={items} locale={locale} full emptyText={filtered ? t("filter.noResults", locale) : undefined} />
+            {speakers.length > 1 || (speakers.length === 1 && all.some((s) => !s.speaker)) ? (
+              <nav aria-label={L("sermon.speaker")}>
+                <ul className={styles.chips} role="list">
+                  {["", ...speakers].map((s) => (
+                    <li key={s || "all"}>
+                      <Link href={`${base}${listQuery({ q: filter.q, speaker: s })}`} className={styles.chip} aria-current={filter.speaker === s ? "true" : undefined} aria-label={s ? undefined : L("filter.allSpeakers")}>
+                        {s || L("sermons.all")}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ) : null}
+          </div>
+          {items.length ? (
+            <CardGrid label={routeLabel(locale, "sermons")}>{items.map((s, i) => <li key={s.id}><SermonCard item={s} locale={locale} index={i % 3} /></li>)}</CardGrid>
+          ) : (
+            <CenteredNote
+              state="empty" title={L("sermons.none.title")} body={filter.q ? L("sermons.none.body").replace("{q}", filter.q) : L("filter.noResults")}
+              actions={<ButtonLink href={base} variant="secondary" large>{L("sermons.showAll")}</ButtonLink>}
+            />
+          )}
           <Pagination locale={locale} page={page} totalPages={totalPages} hrefFor={(p) => `${base}${listQuery(filter, p)}`} />
-        </Section>
-      </Container>
+        </Container>
+      </Block>
     </PublicShell>
   );
 }

@@ -4,7 +4,7 @@ import { and, desc, eq, inArray, isNotNull, isNull, like, or, sql, type SQL } fr
 import { AuthzError, type CurrentUser } from "../auth/session";
 import { getDb, type Db } from "../db/client";
 import {
-  auditLog, bibleTranslation, contentItem, contentTranslation, eventDetail, mediaAsset, ministryDetail, sermonDetail,
+  articleDetail, auditLog, bibleTranslation, contentItem, contentTranslation, eventDetail, mediaAsset, ministryDetail, sermonDetail, songDetail,
   staffRole, testimonyDetail, user, verseDetail, verseSchedule, verseText,
   type ContentLocale, type ContentStatus, type ContentType, type MediaType, type StaffRole, type TestimonyPermission,
 } from "../db/schema";
@@ -83,6 +83,7 @@ export interface EditableItem {
   translations: Record<ContentLocale, TranslationInput>;
   detail: Record<string, unknown> | null;
   testimonyPermission: TestimonyPermission | null;
+  reviewNote: string | null;
 }
 
 const emptyTranslation = (): TranslationInput => ({ title: "", summary: "", bodyMd: "", seoTitle: "", seoDescription: "", state: "EMPTY" });
@@ -101,7 +102,7 @@ export async function getItemForEdit(ctx: Ctx, id: string): Promise<EditableItem
     id: item.id, type: item.type, status: item.status, slug: item.slug ?? "", visibility: item.visibility, featured: item.featured,
     publishAt: item.publishAt, expiresAt: item.expiresAt, publishedAt: item.publishedAt, firstPublishedAt: item.firstPublishedAt,
     version: item.version, createdAt: item.createdAt, updatedAt: item.updatedAt, deletedAt: item.deletedAt,
-    translations, detail, testimonyPermission,
+    translations, detail, testimonyPermission, reviewNote: item.reviewNote,
   };
 }
 
@@ -114,6 +115,14 @@ async function loadDetail(db: Db | Tx, type: ContentType, id: string): Promise<{
     case "SERMON": {
       const [d] = await db.select().from(sermonDetail).where(eq(sermonDetail.itemId, id));
       return { detail: d ? { speaker: d.speaker, bibleReference: d.bibleReference, sermonDate: d.sermonDate ?? "", videoUrl: d.videoUrl, thumbnailAssetId: d.thumbnailAssetId } : null, testimonyPermission: null };
+    }
+    case "SONG": {
+      const [d] = await db.select().from(songDetail).where(eq(songDetail.itemId, id));
+      return { detail: d ? { singerTa: d.singerTa, singerEn: d.singerEn, language: d.language, length: d.length, sharedOn: d.sharedOn ?? "", videoUrl: d.videoUrl, coverAssetId: d.coverAssetId } : null, testimonyPermission: null };
+    }
+    case "ARTICLE": {
+      const [d] = await db.select().from(articleDetail).where(eq(articleDetail.itemId, id));
+      return { detail: d ? { topicTa: d.topicTa, topicEn: d.topicEn, writer: d.writer, coverAltTa: d.coverAltTa, coverAltEn: d.coverAltEn, coverAssetId: d.coverAssetId } : null, testimonyPermission: null };
     }
     case "MINISTRY": {
       const [d] = await db.select().from(ministryDetail).where(eq(ministryDetail.itemId, id));
@@ -163,6 +172,20 @@ async function writeDetail(tx: Tx, ctx: Ctx, type: ContentType, id: string, deta
       await assertAssets(tx, [d.thumbnailAssetId]);
       const v = { speaker: d.speaker, bibleReference: d.bibleReference, sermonDate: d.sermonDate || null, videoUrl: d.videoUrl, thumbnailAssetId: d.thumbnailAssetId };
       await tx.insert(sermonDetail).values({ itemId: id, ...v }).onDuplicateKeyUpdate({ set: v });
+      return;
+    }
+    case "SONG": {
+      const d = detail as DetailInput<"SONG">;
+      await assertAssets(tx, [d.coverAssetId]);
+      const v = { singerTa: d.singerTa, singerEn: d.singerEn, language: d.language, length: d.length, sharedOn: d.sharedOn || null, videoUrl: d.videoUrl, coverAssetId: d.coverAssetId };
+      await tx.insert(songDetail).values({ itemId: id, ...v }).onDuplicateKeyUpdate({ set: v });
+      return;
+    }
+    case "ARTICLE": {
+      const d = detail as DetailInput<"ARTICLE">;
+      await assertAssets(tx, [d.coverAssetId]);
+      const v = { topicTa: d.topicTa, topicEn: d.topicEn, writer: d.writer, coverAltTa: d.coverAltTa, coverAltEn: d.coverAltEn, coverAssetId: d.coverAssetId };
+      await tx.insert(articleDetail).values({ itemId: id, ...v }).onDuplicateKeyUpdate({ set: v });
       return;
     }
     case "MINISTRY": {
@@ -264,8 +287,11 @@ const ACTION_AUDIT: Record<ContentAction, AuditAction> = {
   restore: "content.restore",
 };
 
-/** Workflow transitions. Publishing-side actions write a required audit row in the same transaction. */
-export async function transition(ctx: Ctx, id: string, action: Exclude<ContentAction, "edit">): Promise<ContentStatus> {
+/**
+ * Workflow transitions. Publishing-side actions write a required audit row in the same transaction.
+ * `note` counts only for return_to_draft; submitting or publishing clears it.
+ */
+export async function transition(ctx: Ctx, id: string, action: Exclude<ContentAction, "edit">, note = ""): Promise<ContentStatus> {
   await authorize(ctx, "admin.access");
   const now = new Date();
   const result = await getDb().transaction(async (tx) => {
@@ -296,6 +322,7 @@ export async function transition(ctx: Ctx, id: string, action: Exclude<ContentAc
           status: next,
           ...(action === "restore" ? { deletedAt: null, deletedByUserId: null } : {}),
           ...(action === "submit" ? { submittedAt: now } : {}),
+          reviewNote: action === "return_to_draft" ? note || null : null,
           ...(action === "publish" ? { publishedAt: now, firstPublishedAt: item.firstPublishedAt ?? now } : {}),
         })
         .where(eq(contentItem.id, id));
@@ -324,6 +351,10 @@ export interface ListRow {
   deletedAt: Date | null;
   startsAt: Date | null;
   testimonyPermission: TestimonyPermission | null;
+  reviewNote: string | null;
+  /** Writer, speaker or singer, for the lists with pictures. */
+  byline: string;
+  pictureId: string | null;
 }
 
 export async function listItems(
@@ -356,20 +387,29 @@ export async function listItems(
       id: contentItem.id, type: contentItem.type, status: contentItem.status, titleTa: ta, titleEn: en, slug: contentItem.slug,
       featured: contentItem.featured, publishAt: contentItem.publishAt, expiresAt: contentItem.expiresAt, updatedAt: contentItem.updatedAt,
       deletedAt: contentItem.deletedAt, startsAt: eventDetail.startsAt, testimonyPermission: testimonyDetail.permissionStatus,
+      reviewNote: contentItem.reviewNote,
+      byline: sql<string | null>`COALESCE(${articleDetail.writer}, ${sermonDetail.speaker}, NULLIF(${songDetail.singerEn}, ''), ${songDetail.singerTa})`,
+      pictureId: sql<string | null>`COALESCE(${articleDetail.coverAssetId}, ${sermonDetail.thumbnailAssetId}, ${songDetail.coverAssetId}, ${ministryDetail.imageAssetId})`,
     })
     .from(contentItem)
     .leftJoin(eventDetail, eq(eventDetail.itemId, contentItem.id))
     .leftJoin(testimonyDetail, eq(testimonyDetail.itemId, contentItem.id))
+    .leftJoin(articleDetail, eq(articleDetail.itemId, contentItem.id))
+    .leftJoin(sermonDetail, eq(sermonDetail.itemId, contentItem.id))
+    .leftJoin(songDetail, eq(songDetail.itemId, contentItem.id))
+    .leftJoin(ministryDetail, eq(ministryDetail.itemId, contentItem.id))
     .where(and(...where))
     .orderBy(desc(contentItem.updatedAt))
     .limit(Math.min(opts.limit ?? 200, 500));
-  return rows.map((r) => ({ ...r, titleTa: r.titleTa ?? "", titleEn: r.titleEn ?? "" }));
+  return rows.map((r) => ({ ...r, titleTa: r.titleTa ?? "", titleEn: r.titleEn ?? "", byline: r.byline ?? "" }));
 }
 
 export interface DashboardData {
   counts: Record<ContentType, Record<ContentStatus, number>>;
   totals: { published: number; draft: number; inReview: number; scheduled: number };
   recentContent: ListRow[];
+  /** Waiting for this person: submitted items for a Church Admin; items sent back and drafts for an editor. */
+  attention: ListRow[];
   upcomingSpecial: ListRow[];
   adminActivity: { id: number; action: string; outcome: string; entity: string | null; entityId: string | null; reason: string | null; actorName: string | null; createdAt: Date }[] | null;
 }
@@ -397,13 +437,16 @@ export async function dashboard(ctx: Ctx, now = new Date()): Promise<DashboardDa
   }
   totals.published -= totals.scheduled;
   const recentContent = await listItems(ctx, null, { limit: 8 });
+  const [inReview, drafts] = await Promise.all([listItems(ctx, null, { status: "IN_REVIEW", limit: 5 }), listItems(ctx, null, { status: "DRAFT", limit: 20 })]);
+  const sentBack = drafts.filter((r) => r.reviewNote);
+  const attention = [...(can(ctx.actor.principal, "content.publish") ? inReview : []), ...sentBack, ...drafts.filter((r) => !r.reviewNote)].slice(0, 5);
   const upcomingSpecial = (await listItems(ctx, "EVENT", { limit: 200 }))
     .filter((r) => r.startsAt && r.startsAt.getTime() >= now.getTime() && r.status !== "ARCHIVED")
     .sort((a, b) => a.startsAt!.getTime() - b.startsAt!.getTime())
     .slice(0, 5);
   let adminActivity: DashboardData["adminActivity"] = null;
   if (can(ctx.actor.principal, "audit.read")) adminActivity = await recentAudit(10);
-  return { counts, totals, recentContent, upcomingSpecial, adminActivity };
+  return { counts, totals, recentContent, attention, upcomingSpecial, adminActivity };
 }
 
 async function recentAudit(limit: number, actionPrefix?: string) {
@@ -570,6 +613,8 @@ export async function deleteMedia(ctx: Ctx, id: string) {
     if (!res[0].affectedRows) throw new CmsError("NOT_FOUND", "This image does not exist.");
     await tx.update(sermonDetail).set({ thumbnailAssetId: null }).where(eq(sermonDetail.thumbnailAssetId, id));
     await tx.update(ministryDetail).set({ imageAssetId: null }).where(eq(ministryDetail.imageAssetId, id));
+    await tx.update(songDetail).set({ coverAssetId: null }).where(eq(songDetail.coverAssetId, id));
+    await tx.update(articleDetail).set({ coverAssetId: null }).where(eq(articleDetail.coverAssetId, id));
     await audit({ actorUserId: ctx.actor.userId, action: "media.delete", entity: "media", entityId: id, ip: ctx.ip }, { db: tx, required: true });
   });
   invalidatePublicContent();

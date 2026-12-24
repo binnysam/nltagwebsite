@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { cx } from "@/lib/cx";
 import styles from "./date-field.module.css";
+import { Requirement } from "./Requirement";
 import fieldStyles from "./text-field.module.css";
 
 export interface DateFieldLabels {
@@ -158,7 +159,7 @@ export function DateField({ id, name, label, hint, error, requirementText, requi
     >
       <label htmlFor={id} className={fieldStyles.label}>
         {label}
-        {requirementText ? <span className={fieldStyles.requirement}> ({requirementText})</span> : null}
+        <Requirement text={requirementText} />
       </label>
       {hint ? <p id={hintId} className={fieldStyles.hint}>{hint}</p> : null}
       <div className={styles.inputRow}>
