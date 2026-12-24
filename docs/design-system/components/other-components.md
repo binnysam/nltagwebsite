@@ -15,6 +15,9 @@ All implemented in Phase 2 under `src/design-system/components/`. Visual rules c
 **Responsive:** the inline nav appears from **1280px** (not 1024): with the Phase 2 draft Tamil labels the four links, switch and CTA wrapped at 1024–1279px. Tamil wording was approved on 1 Nov 2026; re-measure the breakpoint with the approved labels in Phase 3. Re-measured in staging QA (Nov 2026): with the approved Tamil labels the row was 34px wider than the 1200px container at every desktop width, so from 1280px the Tamil header uses `--space-2` link padding and a `--space-3` bar gap (English unchanged); `tests/e2e/public-site.spec.ts` checks the row stays inside the container at 1280 and 1440px.
 **Tokens:** `--header-height`, `--z-header`, `--tracking-wordmark`, `--shadow-1`, `--color-surface-card`, `--color-border-subtle`.
 
+## Browser tab icon (`src/app/icon.svg`)
+The approved AG micro mark, unchanged in shape, in white on a rounded Deep Charcoal (`#14181F`) square, so it reads in light and dark browsers (owner request, 24 Dec 2026). The brand guidelines allow the white mark only on Gospel Navy, Heritage Crimson or Deep Charcoal. `tests/unit/brand-assets.test.ts` holds its fingerprint; a change needs the owner's approval.
+
 ## LanguageSwitch
 **Use:** in the header only.
 **Behaviour:** two links (it navigates), each with `lang` and `hreflang`, the current one `aria-current="true"`; keeps the equivalent page (`switchLocalePath`). The visible text ("தமிழ்", "EN") is the accessible name (WCAG 2.5.3).
