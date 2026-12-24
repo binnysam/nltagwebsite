@@ -296,9 +296,9 @@ npm run test:integration        MariaDB-backed tests (TEST_DATABASE_URL, *_test 
 - **Intermittent raw timing test failure on CI.** `r4-timing.test.ts` "raw (no floor)" asserts p99 < 400 ms over 100 probes, i.e. the maximum. One transient slow request failed it on `2b1c7a0` (774.5 ms). Under investigation; the assertion is not changed without owner approval.
 - Google OAuth client (D3): church-owned Google Cloud project; until then the button is hidden.
 - Client IP behind Hostinger's CDN: resolver built (Nov 2026 security fix); `CLIENT_IP_SOURCE` stays unset until the header-shape capture confirms the hop count (`docs/backend/client-ip.md` §5). `TRUSTED_PROXIES` is no longer used.
-- Tamil: the 38 Phase 4b account/email strings and 45 Phase 6b two-factor strings were approved by the owner on 2 Nov 2026. `auth.google` and `auth.or` stay `draft-review` (shown only once Google sign-in is configured).
+- Tamil: the 38 Phase 4b account/email strings and 45 Phase 6b two-factor strings were approved by the owner on 2 Nov 2026. `auth.google` and `auth.or` (shown only once Google sign-in is configured) were approved on 24 Dec 2026.
 
-## Membership application form (21 Dec 2026; migration `0005_membership`, not applied to production)
+## Membership application form (21 Dec 2026; migration `0005_membership`, applied to production in Dec 2026)
 Plan, owner decisions and retention: `docs/architecture/membership-application-form.md`.
 - **Switch:** `NLTAG_MEMBERSHIP_FORM` (`1` public; `staff` staging-only, refused in production by `src/server/env.ts` and `scripts/hostinger-build.mjs`), separate from `NLTAG_PUBLIC_FORMS` (`src/server/membership/mode.ts`). Also needs `NLTAG_DATA_KEY` and `NLTAG_CHURCH_INBOX`; otherwise the form is "not available yet" and the staff screens are 404. With the switch off nothing queries the new tables.
 - **Tables:** `membership_application` (one AES-256-GCM encrypted JSON document with everything the applicant typed; status NEW/ACCEPTED/DECLINED) and `membership_birthday` (month and day only, per person, for the staff birthday list). Only `src/server/membership/service.ts` touches them (unit test).

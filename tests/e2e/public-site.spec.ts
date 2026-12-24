@@ -384,6 +384,8 @@ test.describe("Phase A: menu, detail pages, sermon search, 404 (seeded fixtures)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("[E2E testimony]");
     await expect(page.locator("[data-testimony-author]")).toHaveText("[E2E Name]");
     await expect(page.locator("main")).toContainText("[E2E fictional testimony]");
+    // After a click the title arrives just after the content; the page must get its own title.
+    await expect(page).toHaveTitle(/\[E2E testimony\]/);
     await checkQuality(page);
   });
 

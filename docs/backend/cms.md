@@ -114,7 +114,7 @@ Read-only. Pages never select content tables: they call the loaders in `src/serv
 
 ## Migrations
 - Local / CI: `npm run db:migrate` (CI applies it to MariaDB 11.8.9 on every run). Staging: `npm run staging:migrate` (docs/operations/staging.md).
-- `0004_forms_gallery` (Nov 2026): additive; **not applied to production** (owner approval, backup and runbook first). It also appends `PRAYER_TEAM` to `staff_role.role`. The R4 "0004" placeholder (deferred) now takes the next free number.
+- `0004_forms_gallery` (Nov 2026): additive; applied to production in Dec 2026 with the owner's approval. It also appends `PRAYER_TEAM` to `staff_role.role`. The R4 "0004" placeholder (deferred) now takes the next free number.
 - Production: **applied 2 Nov 2026** (owner-approved, verified backup first). `0001_cms_content` and `0002_media_file_storage` ran together, once: backup, exact steps, checks and rollback in `docs/operations/production-migration-cms.md`. They only create the CMS tables and insert the two `bible_translation` rows; identity, access and audit tables are untouched.
 
 ## Forms, inboxes and gallery (Nov 2026, migration `0004_forms_gallery`)
