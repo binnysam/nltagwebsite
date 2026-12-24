@@ -44,7 +44,7 @@ Read: `docs/design-system/foundations/foundations.md` → `docs/design-system/to
 ## Hard rules
 - Look up, don't make up: tokens only (layers 2–3); never edit `tokens.css`; new tokens go in `component-tokens.css` as `[ADDITION]` and need approval.
 - Reuse components; no parallel visual language for any feature.
-- Only the `Hero` component animates a gradient; since 23 Dec 2026 (owner decision) the homepage uses the still `PhotoHero` instead, so nothing on the public site animates.
+- Public pages move only through `PageMotion` and `styles/motion.css` (owner approval 24 Dec 2026): one opening, reveals below the screen and a slow drift of the painted figures. Opacity and transform only, never looping, nothing under reduced motion, complete without JavaScript. The `Hero` component stays the only animated gradient (gallery only). Rules: `docs/design-system/motion/motion.md`.
 - All text on gradients is `--color-text-on-gradient`. 44px minimum targets. Tamil never gets negative tracking or uppercase.
 - Never invent church content: names, history, beliefs, times, addresses, contacts, events, testimonies, Bible wording, social accounts. Missing → `CONTENT REQUIRED`, unpublished.
 - CMS: all content writes through `src/server/cms/service.ts`; workflow rules in `src/server/cms/rules.ts`; Markdown only (no HTML), rendered with `src/lib/markdown.tsx`. Admin UI reuses design-system components (`Notice`, `DataTable`, `SelectField`, `CheckboxField`, `ConfirmButton`).

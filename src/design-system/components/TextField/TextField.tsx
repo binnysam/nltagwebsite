@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { cx } from "@/lib/cx";
+import { Requirement } from "./Requirement";
 import styles from "./text-field.module.css";
 
 interface FieldProps {
@@ -11,6 +12,8 @@ interface FieldProps {
   error?: string;
   /** Word shown after the label for required/optional, e.g. "Required" / "அவசியம்". */
   requirementText?: string;
+  /** Label only for screen readers; for a search field whose placeholder and icon say the same. */
+  labelHidden?: boolean;
   className?: string;
 }
 
@@ -23,7 +26,7 @@ export type TextAreaFieldProps = FieldProps & Omit<TextareaHTMLAttributes<HTMLTe
  * never colour alone.
  */
 export function TextField(props: TextFieldProps | TextAreaFieldProps) {
-  const { id, label, hint, error, requirementText, className, multiline, ...control } = props;
+  const { id, label, hint, error, requirementText, labelHidden, className, multiline, ...control } = props;
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
@@ -35,9 +38,9 @@ export function TextField(props: TextFieldProps | TextAreaFieldProps) {
   };
   return (
     <div className={cx(styles.field, className)}>
-      <label htmlFor={id} className={styles.label}>
+      <label htmlFor={id} className={labelHidden ? "ds-visually-hidden" : styles.label}>
         {label}
-        {requirementText ? <span className={styles.requirement}> ({requirementText})</span> : null}
+        <Requirement text={requirementText} />
       </label>
       {hint ? <p id={hintId} className={styles.hint}>{hint}</p> : null}
       {multiline ? (

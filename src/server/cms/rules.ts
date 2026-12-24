@@ -68,6 +68,8 @@ export interface VisibilityFields {
   publishAt: Date | null;
   expiresAt: Date | null;
   testimonyPermission?: TestimonyPermission | null;
+  /** Set when a Church Admin sent the item back. */
+  reviewNote?: string | null;
 }
 
 /**
@@ -83,11 +85,11 @@ export function isPubliclyVisible(item: VisibilityFields, now: Date): boolean {
   return true;
 }
 
-/** Label for lists: "Scheduled" is a published item whose time has not come. */
-export function displayStatus(item: VisibilityFields, now: Date): "Draft" | "In review" | "Scheduled" | "Published" | "Expired" | "Archived" | "Deleted" {
+/** Label for lists: "Scheduled" is a published item whose time has not come; "Needs changes" is a draft sent back with a note. */
+export function displayStatus(item: VisibilityFields, now: Date): "Draft" | "Needs changes" | "In review" | "Scheduled" | "Published" | "Expired" | "Archived" | "Deleted" {
   if (item.deletedAt) return "Deleted";
   switch (item.status) {
-    case "DRAFT": return "Draft";
+    case "DRAFT": return item.reviewNote ? "Needs changes" : "Draft";
     case "IN_REVIEW": return "In review";
     case "ARCHIVED": return "Archived";
     case "PUBLISHED":

@@ -13,7 +13,7 @@ import { publicRoutes } from "./[locale]/_components/site";
  */
 export const dynamic = "force-dynamic";
 
-const FIXED = ["home", "about", "worshipTimes", "sermons", "ministries", "testimonies", "contact"] as const;
+const FIXED = ["home", "about", "worshipTimes", "sermons", "music", "articles", "verse", "ministries", "testimonies", "contact"] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!indexingAllowed()) return [];

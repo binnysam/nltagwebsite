@@ -1,0 +1,5 @@
+.playlist { margin-top: var(--site-gap); padding-block: calc(var(--site-gap) * 0.75); }
+.playlist + section { margin-top: 0; }
+.inner { display: grid; gap: var(--space-7); }
+.date { margin-top: var(--space-4); color: var(--band-text-soft); }
+@media (min-width: 1024px) { .inner { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-9); } }

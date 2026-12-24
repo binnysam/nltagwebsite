@@ -27,12 +27,25 @@
 }
 .row:hover { background: var(--color-surface-subtle); }
 
-@container schedule (min-width: 680px) {
+/* Up to 899px: day and time on one line, with the place beneath; beside the name from 560px. */
+@container schedule (min-width: 560px) and (max-width: 899px) {
+  .row { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-5); align-items: center; }
+  .names { grid-row: span 2; }
+  .when, .where { text-align: end; }
+  .when { align-self: end; }
+  .where { align-self: start; }
+}
+
+@container schedule (min-width: 900px) {
+  .day, .time { display: block; }
+  .time { font-size: var(--text-small); color: var(--color-text-secondary); }
+  .comma { position: absolute; width: 0; overflow: hidden; }
   .row {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 3fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr);
     gap: var(--space-5);
-    align-items: baseline;
+    align-items: center;
   }
+  .where { text-align: end; }
 }
 .wrap { container: schedule / inline-size; }
 
@@ -54,4 +67,5 @@
 .alt:lang(ta) { font-family: var(--font-stack-ta-body); line-height: var(--leading-small-ta); }
 
 .when { font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+.time { white-space: nowrap; }
 .where { font-size: var(--text-small); color: var(--color-text-secondary); }

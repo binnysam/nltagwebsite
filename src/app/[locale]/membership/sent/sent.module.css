@@ -1,0 +1,7 @@
+/* "Thank you" page: the green check stands over the lower edge of the band. */
+.band { display: flex; justify-content: center; align-items: flex-end; min-height: calc(var(--cutout-success) * 1.05); }
+.check { position: relative; z-index: var(--z-band-figure); height: var(--cutout-success); margin-bottom: calc(var(--cutout-success) * -0.28); }
+.words { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); max-width: calc(var(--site-measure-lead) + var(--layout-gutter) * 2); padding-top: calc(var(--cutout-success) * 0.28 + var(--space-6)); padding-bottom: var(--site-gap); text-align: center; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-3); }
+.actions form { display: contents; }
+.note { max-width: calc(var(--site-measure-narrow) * 0.75); }

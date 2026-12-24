@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { DataTable } from "@/design-system/components";
+import { ButtonLink, DataTable } from "@/design-system/components";
+import { Icon } from "@/design-system/primitives";
 import { moduleByType } from "@/server/cms/registry";
 import type { ListRow } from "@/server/cms/service";
 import { StatusTag, Titles, when } from "./parts";
@@ -37,5 +38,34 @@ export function ContentList({ rows, caption, showType = false, now = new Date() 
         ))}
       </tbody>
     </DataTable>
+  );
+}
+
+/** Rows with a picture: title, who wrote, spoke or sang it, status, last change and an Edit button. */
+export function PictureList({ rows, label, now = new Date() }: { rows: ListRow[]; label: string; now?: Date }) {
+  return (
+    <ul className={styles.pictureList} role="list" aria-label={label}>
+      {rows.map((r) => {
+        const href = `/admin/${moduleByType(r.type).segment}/${r.id}`;
+        const name = r.titleEn || r.titleTa || "untitled";
+        return (
+          <li key={r.id}>
+            {r.pictureId ? (
+              // eslint-disable-next-line @next/next/no-img-element -- private, staff-only bytes; no public optimisation
+              <img src={`/admin/media/${r.pictureId}`} alt="" className={styles.rowPicture} loading="lazy" />
+            ) : <span className={styles.rowPicture}><Icon name="image" /></span>}
+            <div className={styles.rowWords}>
+              <Link className={styles.rowLink} href={href}><Titles ta={r.titleTa} en={r.titleEn} /></Link>
+              <span className={styles.meta}>{[r.byline, r.featured ? "Featured" : ""].filter(Boolean).join(" · ")}</span>
+            </div>
+            <div className={styles.rowState}>
+              <StatusTag item={r} now={now} />
+              <span className={styles.meta}>{when(r.updatedAt)}</span>
+              <ButtonLink href={href} variant="secondary" compact aria-label={`Edit ${name}`}>Edit</ButtonLink>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { kuwaitLocalToUtc } from "@/lib/date";
 import {
-  EVENT_LOCATIONS, TESTIMONY_PERMISSIONS, TRANSLATION_STATES, VERSE_CARD_VARIANTS, VERSE_PRESETS, VISIBILITIES,
+  EVENT_LOCATIONS, SONG_LANGUAGES, TESTIMONY_PERMISSIONS, TRANSLATION_STATES, VERSE_CARD_VARIANTS, VERSE_PRESETS, VISIBILITIES,
   type ContentType,
 } from "../db/schema/content";
 import { moduleByType } from "./registry";
@@ -107,6 +107,23 @@ const detailSchemas = {
     videoUrl: httpsUrl,
     thumbnailAssetId: assetId,
   }),
+  SONG: z.object({
+    singerTa: singleLine(200, "The singer"),
+    singerEn: singleLine(200, "The singer"),
+    language: z.enum(SONG_LANGUAGES).catch("TA"),
+    length: z.preprocess(normalizeText, z.string()).pipe(z.string().refine((v) => v === "" || /^\d{1,3}:[0-5]\d$/.test(v), "Write the length as minutes and seconds, for example 4:46.")),
+    sharedOn: z.preprocess(normalizeText, z.string()).pipe(z.string().refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "Enter a valid date.")),
+    videoUrl: httpsUrl,
+    coverAssetId: assetId,
+  }),
+  ARTICLE: z.object({
+    topicTa: singleLine(80, "The topic"),
+    topicEn: singleLine(80, "The topic"),
+    writer: singleLine(120, "The writer"),
+    coverAltTa: singleLine(300, "The picture description"),
+    coverAltEn: singleLine(300, "The picture description"),
+    coverAssetId: assetId,
+  }),
   MINISTRY: z.object({
     imageAssetId: assetId,
     contactText: singleLine(300, "The contact line"),
@@ -197,6 +214,12 @@ function crossFieldRules(type: ContentType, data: ContentInput, errors: FieldErr
     if (d.locationKind === "TO_BE_ANNOUNCED") d.locationText = "";
     if (d.locationKind === "OTHER" && !d.locationText) errors["detail.locationText"] = "Name the place (no private home addresses).";
   }
+  if (type === "ARTICLE") {
+    // A cover needs words for people who cannot see it, in every language the article has.
+    const d = data.detail as DetailInput<"ARTICLE">;
+    if (d.coverAssetId && (data.en.title || !data.ta.title) && !d.coverAltEn) errors["detail.coverAltEn"] = "Describe the cover picture in English.";
+    if (d.coverAssetId && data.ta.title && !d.coverAltTa) errors["detail.coverAltTa"] = "Describe the cover picture in Tamil.";
+  }
   if (type === "TESTIMONY") {
     const d = data.detail as DetailInput<"TESTIMONY">;
     if (!d.anonymous && !d.authorDisplayName) errors["detail.authorDisplayName"] = "Add the display name, or mark the testimony as anonymous.";
@@ -207,6 +230,9 @@ function crossFieldRules(type: ContentType, data: ContentInput, errors: FieldErr
     if (!d.referenceTa && !d.referenceEn) errors["detail.referenceTa"] = "Add the reference in at least one language.";
   }
 }
+
+/** Note a Church Admin writes when sending an item back. */
+export const reviewNoteSchema = safeText(500, "The note");
 
 export const testimonyPermissionSchema = z.enum(TESTIMONY_PERMISSIONS);
 

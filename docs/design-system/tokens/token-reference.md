@@ -72,6 +72,22 @@ Phase 1 did not specify these values. They were needed to implement the approved
 | `--home-hero-field-opacity` (Phase 3) | 0.35 | The approved hero fields drift over the presets at this strength; at full strength they muddied Kadal and Andhi (review screenshots in the Phase 3 report). **Approved by owner, 1 Nov 2026** |
 | `--color-scrim` (Phase 4c) | `color-mix(in srgb, var(--color-text-primary) 40%, transparent)` | Backdrop behind modal dialogs (`ConfirmDialog`). Ink at 40%; no new primitive value. Static, light mode only. **Approved by owner, 2 Nov 2026** |
 
+## Minimal redesign (24 Dec 2026)
+The design was approved by the owner on 24 Dec 2026; these are the values it needed. All are `[ADDITION]` in `component-tokens.css`, built from existing colours; no new primitive value.
+
+| Tokens | Value | Why |
+|---|---|---|
+| `--band-surface`, `--band-surface-strong` | `text-secondary`, `text-strong-secondary` | Flat taupe and dark bands |
+| `--band-text`, `--band-text-soft`, `--band-line`, `--band-glass`, `--band-glass-edge`, `--band-focus-ring` | white, or white at 82 / 20 / 14 / 28% | Words, lines, quiet buttons and focus on bands (≥4.5:1) |
+| `--button-height-large`, `--button-padding-inline-large`, `--button-font-size-large` | 48px, `--space-5`, 15px | Main buttons on bands and success pages |
+| `--site-header-height`, `--site-gutter`, `--site-gap`, `--site-band-padding` | 68–84px, 16–32px, 80–136px, 44–72px | Page rhythm |
+| `--site-measure-*`, `--site-form-width` | 560–1000px, 660px | Widths of words, media and forms |
+| `--site-title-tracking-en`, `--font-size-verse`, `--font-size-verse-ta` | −0.02em, fluid 24–38px, 20–28px | Large English titles (never Tamil); today's verse |
+| `--cutout-*`, `--opening-band-height*`, `--page-band-height`, `--sermon-band-height` | per size | Painted figures and their bands |
+| `--card-picture-wide`, `--card-width-rail`, `--play-size*`, `--track-row-height` | 16/9, min(384px, 82vw), 44 / 72px, 80px | Cards and lists |
+| `--motion-reveal-distance-large`, `--motion-opening-delay`, `--order` | 24px, 240ms, 0 | Opening and reveals |
+| `--z-band-words`, `--z-band-figure`, `--z-band-cards` | 1, 2, 3 | Order inside one band |
+
 ## Rules
 
 - Components use layers 2–3 only. `npm run audit:tokens` enforces this.

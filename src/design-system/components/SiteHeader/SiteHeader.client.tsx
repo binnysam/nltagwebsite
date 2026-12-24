@@ -50,11 +50,30 @@ export function HeaderShell({ className, children }: { className?: string; child
     return () => document.removeEventListener("keydown", onKey);
   }, [open, close]);
 
+  // The open menu covers the page: the page behind it neither scrolls nor takes focus. Growing the
+  // window to the desktop layout (no menu button there) closes it.
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    const behind = [...document.querySelectorAll<HTMLElement>("main, footer")];
+    const overflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    behind.forEach((el) => { el.inert = true; });
+    const wide = typeof window.matchMedia === "function" ? window.matchMedia("(min-width: 1280px)") : null; // token-audit-ignore: matches the header's desktop media query
+    const onWide = () => { if (wide?.matches) setOpen(false); };
+    wide?.addEventListener("change", onWide);
+    return () => {
+      root.style.overflow = overflow;
+      behind.forEach((el) => { el.inert = false; });
+      wide?.removeEventListener("change", onWide);
+    };
+  }, [open]);
+
   const value = useMemo(() => ({ open, panelId, toggle: () => setOpen((v) => !v), close, buttonRef }), [open, panelId, close]);
 
   return (
     <MenuContext.Provider value={value}>
-      <header className={className} data-stuck={stuck ? "true" : "false"} id="site-header">
+      <header className={className} data-on-dark="" data-stuck={stuck ? "true" : "false"} id="site-header">
         {children}
       </header>
     </MenuContext.Provider>
@@ -67,6 +86,7 @@ export function MenuButton({ openLabel, closeLabel, className }: { openLabel: st
   return (
     <IconButton
       ref={buttonRef}
+      variant={open ? "inverse" : "band"}
       className={className}
       label={open ? closeLabel : openLabel}
       aria-expanded={open}
@@ -78,7 +98,7 @@ export function MenuButton({ openLabel, closeLabel, className }: { openLabel: st
 }
 
 /**
- * Disclosure panel spanning the header width. Not modal, so focus is not trapped.
+ * Full-screen disclosure panel under the header bar. The page behind it is inert while it is open.
  * Escape closes it and returns focus to the button; following a link closes it.
  */
 export function MenuPanel({ navLabel, className, children }: { navLabel: string; className?: string; children: ReactNode }) {

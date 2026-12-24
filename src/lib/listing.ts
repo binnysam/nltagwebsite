@@ -34,14 +34,14 @@ export function speakersOf(items: readonly { speaker: string }[], locale: string
  * Every search word must appear (case-insensitive) in the title, summary, text, speaker or Bible
  * reference; the speaker filter is an exact match. Order is kept.
  */
-export function filterSermons<T extends { title: string; summary: string; bodyMd: string; speaker: string; bibleReference: string }>(
+export function filterSermons<T extends { title: string; summary: string; bodyMd: string; speaker: string; bibleReference: string; otherTitle?: string }>(
   items: readonly T[], f: SermonFilter, locale: string,
 ): T[] {
   const words = fold(f.q, locale).split(/\s+/).filter(Boolean);
   return items.filter((s) => {
     if (f.speaker && s.speaker.trim() !== f.speaker) return false;
     if (!words.length) return true;
-    const hay = fold([s.title, s.summary, s.bodyMd, s.speaker, s.bibleReference].join("\n"), locale);
+    const hay = fold([s.title, s.otherTitle ?? "", s.summary, s.bodyMd, s.speaker, s.bibleReference].join("\n"), locale);
     return words.every((w) => hay.includes(w));
   });
 }

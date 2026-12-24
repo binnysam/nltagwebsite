@@ -1,0 +1,16 @@
+/* Contact details: label above value; one column, or three across a closing band. */
+.facts { display: grid; gap: var(--space-5); margin: 0; }
+.facts dt { font-size: var(--text-small); color: var(--color-text-secondary); }
+.facts dd { display: flex; flex-direction: column; align-items: flex-start; margin: 0; }
+.link { display: inline-flex; align-items: center; min-height: var(--target-min); min-width: var(--target-min); color: var(--color-text-primary); text-decoration: none; overflow-wrap: anywhere; }
+.link:hover { text-decoration: underline; text-underline-offset: var(--space-1); }
+
+.columns { margin-top: var(--space-8); padding-top: var(--space-5); border-top: var(--border-width-hairline) solid var(--color-border-strong); text-align: center; }
+.columns dd { align-items: center; }
+@media (min-width: 768px) {
+  .columns { grid-template-columns: repeat(3, auto); justify-content: space-between; }
+  .columns > :first-child { text-align: start; }
+  .columns > :first-child dd { align-items: flex-start; }
+  .columns > :last-child { text-align: end; }
+  .columns > :last-child dd { align-items: flex-end; }
+}

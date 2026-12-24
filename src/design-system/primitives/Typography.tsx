@@ -2,13 +2,14 @@ import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import styles from "./typography.module.css";
 
-export type HeadingStyle = "display-xl" | "display-l" | "h1" | "h2" | "h3";
+export type HeadingStyle = "display-xl" | "display-l" | "title" | "h1" | "h2" | "h3";
 export type TextStyle = "body-l" | "body" | "small" | "caption" | "eyebrow";
-export type TextTone = "primary" | "secondary" | "strong-secondary" | "on-gradient";
+export type TextTone = "primary" | "secondary" | "strong-secondary" | "on-gradient" | "inherit";
 
 const headingClass: Record<HeadingStyle, string | undefined> = {
   "display-xl": styles.displayXl,
   "display-l": styles.displayL,
+  title: styles.title,
   h1: styles.h1,
   h2: styles.h2,
   h3: styles.h3,
@@ -25,6 +26,8 @@ const toneClass: Record<TextTone, string | undefined> = {
   secondary: styles.secondary,
   "strong-secondary": styles.strongSecondary,
   "on-gradient": styles.onGradient,
+  /** Takes the colour of its surface, e.g. white on a colour band. */
+  inherit: styles.inherit,
 };
 
 export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement> {

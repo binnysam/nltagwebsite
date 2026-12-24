@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ButtonLink } from "@/design-system/components";
-import { Container, Section, Text } from "@/design-system/primitives";
 import { t, type Locale } from "@/content/ui-strings";
-import { loadTestimony } from "@/server/cms/public-site";
+import { loadTestimonies, loadTestimony } from "@/server/cms/public-site";
+import { CardGrid, StageBand } from "../../_components/bands";
+import { TestimonyCard } from "../../_components/cards";
+import { Reading } from "../../_components/parts";
 import { PublicShell } from "../../_components/PublicShell";
+import { PageBody, PublicSection, ViewAll } from "../../_components/sections";
 import { ShareButton } from "../../_components/ShareButton.client";
-import { PageBody, PageHead } from "../../_components/sections";
 import { detailHref, href, itemKey, pageMetadata, routeLabel } from "../../_components/site";
-import styles from "../../public.module.css";
 
 /** Testimony keys are content ids. */
 export const dynamicParams = true;
@@ -31,19 +31,22 @@ export default async function TestimonyPage({ params }: Props) {
   const { locale, key } = await params;
   const x = await loadTestimony(locale, key);
   if (!x) notFound();
+  const more = (await loadTestimonies(locale)).filter((o) => o.id !== x.id).slice(0, 3);
   return (
     <PublicShell locale={locale} route="testimonies" currentPath={href(locale, "testimonies")}>
-      <PageHead title={x.title} />
-      <Container>
-        <Section aria-label={x.title} className={styles.detail}>
-          <Text variant="small" tone="secondary" data-testimony-author="">{x.author ?? t("testimony.anonymous", locale)}</Text>
-          <PageBody item={x} />
-          <div className={styles.actions}>
-            <ShareButton path={detailHref(locale, "testimonies", x)} title={x.title} label={t("verse.share", locale)} copiedLabel={t("share.copied", locale)} />
-            <ButtonLink href={href(locale, "testimonies")} variant="secondary">{routeLabel(locale, "testimonies")}</ButtonLink>
-          </div>
-        </Section>
-      </Container>
+      <StageBand
+        locale={locale} tone="taupe" back={{ href: href(locale, "testimonies"), label: routeLabel(locale, "testimonies") }}
+        title={{ text: x.title, lang: locale }} meta={x.author ?? t("testimony.anonymous", locale)} metaData={{ "data-testimony-author": "" }}
+      />
+      <Reading label={x.title}>
+        <PageBody item={x} />
+        <div><ShareButton path={detailHref(locale, "testimonies", x)} title={x.title} label={t("verse.share", locale)} copiedLabel={t("share.copied", locale)} /></div>
+      </Reading>
+      {more.length ? (
+        <PublicSection id="more" title={t("testimonies.more", locale)} action={<ViewAll locale={locale} route="testimonies" />}>
+          <CardGrid label={t("testimonies.more", locale)}>{more.map((o, i) => <li key={o.id}><TestimonyCard item={o} locale={locale} index={i} /></li>)}</CardGrid>
+        </PublicSection>
+      ) : null}
     </PublicShell>
   );
 }

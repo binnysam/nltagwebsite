@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { cx } from "@/lib/cx";
 import { callingCode, countries, maxNationalDigits, numberProblem, PINNED_COUNTRIES, readNumber, splitNumber, type CountryCode, type NumberProblem } from "@/lib/phone-country";
+import { Requirement } from "../TextField/Requirement";
 import fieldStyles from "../TextField/text-field.module.css";
 import { ListboxField, useHydrated } from "../Listbox/ListboxField.client";
 import styles from "./phone-field.module.css";
@@ -94,7 +95,7 @@ export function PhoneField({ id, name, label, error, required, requirementText, 
     <div className={fieldStyles.field}>
       <label htmlFor={id} className={fieldStyles.label}>
         {label}
-        {requirementText ? <span className={fieldStyles.requirement}> ({requirementText})</span> : null}
+        <Requirement text={requirementText} />
       </label>
       <div className={styles.row}>
         <ListboxField

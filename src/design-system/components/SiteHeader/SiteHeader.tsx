@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/content/ui-strings";
 import { t } from "@/content/ui-strings";
-import { Container } from "@/design-system/primitives";
+import { Icon } from "@/design-system/primitives";
 import { ButtonLink } from "../Button";
 import { LanguageSwitch } from "../LanguageSwitch";
 import { HeaderShell, MenuButton, MenuPanel } from "./SiteHeader.client";
@@ -15,35 +15,46 @@ export interface NavItem {
 
 export interface SiteHeaderProps {
   locale: Locale;
+  /** Church name in the page language, shown beside the mark from 768px. */
+  name?: string;
   /** Primary links, page language. Pass only routes that exist. */
   navItems?: readonly NavItem[];
+  /** Large links of the full-screen menu. Defaults to `navItems`. */
+  menuItems?: readonly NavItem[];
+  /** Smaller links under them, e.g. Membership. */
+  moreItems?: readonly NavItem[];
+  /** One confirmed fact at the foot of the menu, e.g. the main worship time. */
+  fact?: { label: string; value: string };
   /** Path of the current page, for aria-current. */
   currentPath?: string;
-  /** Single CTA. Defaults to none until the target page exists. */
+  /** Single action at the foot of the menu. Defaults to none until the target page exists. */
   cta?: NavItem;
 }
 
 /**
- * Site header: wordmark, primary navigation (≥1280px), language switch, one pill CTA
- * (≥768px) and a disclosure menu on smaller screens. Sticky; gains shadow-1 once scrolled.
+ * Site header (minimal redesign, 24 Dec 2026): dark flat bar, white AG mark and church name,
+ * primary navigation (≥1280px), glass language switch, and below 1280px a round button that opens
+ * a full-screen menu. Sticky; gains shadow-1 once scrolled.
  */
-export function SiteHeader({ locale, navItems = [], currentPath, cta }: SiteHeaderProps) {
+export function SiteHeader({ locale, name, navItems = [], menuItems = navItems, moreItems = [], fact, currentPath, cta }: SiteHeaderProps) {
   const navLabel = t("nav.primary", locale);
-  const hasMenu = navItems.length > 0 || Boolean(cta);
+  const hasMenu = menuItems.length > 0 || Boolean(cta);
+  const current = (href: string) => (href === currentPath ? ("page" as const) : undefined);
   return (
     <HeaderShell className={styles.header}>
       <a href="#main" className="ds-skip-link">{t("nav.skipToContent", locale)}</a>
-      <Container className={styles.bar}>
-        <Link href={`/${locale}`} className={styles.wordmark} lang="en" aria-label="NLTAG — New Life Tamil AG Church">
-          {/* Church-approved AG micro mark, used as supplied; the link's name comes from aria-label. */}
+      <div className={styles.bar}>
+        <Link href={`/${locale}`} className={styles.wordmark} lang={name ? locale : "en"} aria-label={`NLTAG — ${name ?? "New Life Tamil AG Church"}`}>
+          {/* Church-approved AG micro mark, the file as supplied, shown white on the dark bar; the link's name comes from aria-label. */}
           <Image src="/brand/new-life-tamil-micro-mark-ag.svg" alt="" width={360} height={305} unoptimized className={styles.mark} />
+          {name ? <span className={styles.name}>{name}</span> : null}
         </Link>
         {navItems.length > 0 ? (
           <nav aria-label={navLabel} className={styles.nav}>
             <ul className={styles.navList} role="list">
               {navItems.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={styles.navLink} aria-current={item.href === currentPath ? "page" : undefined}>
+                  <Link href={item.href} className={styles.navLink} aria-current={current(item.href)}>
                     {item.label}
                   </Link>
                 </li>
@@ -52,35 +63,42 @@ export function SiteHeader({ locale, navItems = [], currentPath, cta }: SiteHead
           </nav>
         ) : null}
         <div className={styles.end}>
-          <LanguageSwitch locale={locale} />
-          {cta ? (
-            <ButtonLink href={cta.href} className={styles.cta}>
-              {cta.label}
-            </ButtonLink>
-          ) : null}
+          <LanguageSwitch locale={locale} tone="band" />
           {hasMenu ? (
             <MenuButton className={styles.menuButton} openLabel={t("nav.menu", locale)} closeLabel={t("nav.closeMenu", locale)} />
           ) : null}
         </div>
-      </Container>
+      </div>
       {hasMenu ? (
         <MenuPanel navLabel={navLabel} className={styles.panel}>
-          <Container>
-            <ul className={styles.panelList} role="list">
-              {navItems.map((item) => (
+          <ul className={styles.panelList} role="list">
+            {menuItems.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className={styles.panelLink} aria-current={current(item.href)}>
+                  <span>{item.label}</span>
+                  <Icon name="arrow-right" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {moreItems.length ? (
+            <ul className={styles.moreList} role="list">
+              {moreItems.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={styles.panelLink} aria-current={item.href === currentPath ? "page" : undefined}>
-                    {item.label}
-                  </Link>
+                  <Link href={item.href} className={styles.moreLink} aria-current={current(item.href)}>{item.label}</Link>
                 </li>
               ))}
             </ul>
-            {cta ? (
-              <ButtonLink href={cta.href} fullWidth>
-                {cta.label}
-              </ButtonLink>
+          ) : null}
+          <div className={styles.panelFoot}>
+            {fact ? (
+              <p className={styles.fact}>
+                <span className={styles.factLabel}>{fact.label}</span>
+                <span className={styles.factValue}>{fact.value}</span>
+              </p>
             ) : null}
-          </Container>
+            {cta ? <ButtonLink href={cta.href} variant="inverse" large className={styles.cta}>{cta.label}</ButtonLink> : null}
+          </div>
         </MenuPanel>
       ) : null}
     </HeaderShell>

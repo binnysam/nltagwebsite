@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button, CheckboxField, ConfirmButton, IsoDateField, Notice, ListboxField, TextField } from "@/design-system/components";
-import { grantRoleAction, importVersesAction, publishDraftVersesAction, scheduleVerseAction, translationPermissionAction, uploadMediaAction, versePictureAction } from "../actions";
+import { grantRoleAction, importVersesAction, publishDraftVersesAction, scheduleVerseAction, translationPermissionAction, versePictureAction } from "../actions";
 import type { ActionState } from "../_lib/staff";
 import styles from "../admin.module.css";
 import { keepValues } from "./keep-values";
@@ -83,21 +83,6 @@ export function ScheduleVerseForm({ verses, defaultDate }: { verses: { id: strin
       </div>
       <Result state={state} />
       <div><Button type="submit" variant="secondary" loading={pending} loadingLabel="Saving">Save schedule</Button></div>
-    </form>
-  );
-}
-
-export function MediaUploadForm() {
-  const [state, action, pending] = useActionState(uploadMediaAction, initial);
-  return (
-    <form action={action} className={styles.card} key={state.ok ? state.seq : "form"}>
-      <TextField id="file" name="file" type="file" label="Image" hint="JPEG, PNG or WebP, up to 2 MB. Only upload images the church has permission to use." accept="image/jpeg,image/png,image/webp" required error={state.errors?.file} />
-      <div className={styles.fieldGrid}>
-        <TextField id="altEn" name="altEn" label="Description (English)" hint="What the image shows, for people using screen readers." maxLength={300} />
-        <TextField id="altTa" name="altTa" label="Description (Tamil)" lang="ta" maxLength={300} />
-      </div>
-      <Result state={state} />
-      <div><Button type="submit" loading={pending} loadingLabel="Uploading">Upload image</Button></div>
     </form>
   );
 }

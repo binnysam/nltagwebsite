@@ -1,5 +1,6 @@
 /* Public forms: a single readable column of design-system fields (tokens only). */
-.wrap { display: flex; flex-direction: column; gap: var(--space-5); max-width: var(--measure-en); }
+.wrap { display: flex; flex-direction: column; gap: var(--space-5); max-width: var(--site-form-width); }
+.wide { max-width: none; }
 .result:focus { outline: none; }
 .result:empty { display: none; }
 .intro { color: var(--color-text-secondary); }
@@ -13,3 +14,26 @@
 .item { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: var(--space-4); border: var(--border-width-hairline) solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-surface-card); min-inline-size: 0; }
 .itemTitle { margin: 0; font-size: var(--text-body); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
 .itemActions { display: flex; justify-content: flex-end; }
+@media (min-width: 768px) {
+  .item { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; border: 0; border-radius: 0; }
+  .itemTitle { grid-column: 1; align-self: center; }
+  .itemActions { grid-column: 2; grid-row: 1; }
+  .itemActions + *, .itemTitle + * { grid-column: 1 / -1; }
+}
+
+/* Sections layout (membership): title beside the fields from 1024px, two short fields in a row from
+   768px. Long text, tick boxes and groups take the full width. */
+.section { display: grid; gap: var(--space-5); padding-block: var(--space-6) var(--space-5); border-top: var(--border-width-hairline) solid var(--color-border-subtle); }
+.section:not(.section ~ .section) { padding-top: 0; border-top: 0; }
+.section .sectionHead { padding-top: 0; border-top: 0; }
+.fields { display: grid; gap: var(--space-5) var(--space-4); align-items: start; min-width: 0; }
+.section ~ .privacy, .section ~ .actions { margin-top: var(--space-2); }
+@media (min-width: 768px) {
+  .section { padding-top: var(--space-7); }
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fields > .full, .fields > .repeat, .fields > :has(> textarea), .fields > :has(input[type="checkbox"]) { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) {
+  .section { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: var(--space-8); }
+  .wide .privacy, .wide .form > .actions { margin-inline-start: calc((100% - var(--space-8)) / 3 + var(--space-8)); }
+}

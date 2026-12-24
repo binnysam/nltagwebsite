@@ -1,0 +1,35 @@
+/* Card rail: heading in the 1200px column, cards run to the edge of the screen. */
+.head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: calc(var(--layout-content) + var(--layout-gutter) * 2);
+  margin: 0 auto var(--space-6);
+  padding-inline: var(--layout-gutter);
+}
+.arrows { display: flex; flex: none; gap: var(--space-2); }
+.arrow { background: var(--color-surface-subtle); }
+.arrow[aria-disabled="true"] { color: var(--color-text-disabled); }
+
+ul.rail {
+  --rail-edge: max(var(--layout-gutter), calc((100% - var(--layout-content)) / 2));
+  display: flex;
+  gap: var(--space-5);
+  margin: 0;
+  padding: var(--space-1) var(--rail-edge);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--rail-edge);
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar { display: none; }
+.rail > li { flex: 0 0 var(--card-width-rail); scroll-snap-align: start; }
+/* Phones: the first card, then the rest as rows (cards with `rowOnPhone`); nothing scrolls sideways. */
+@media (max-width: 767px) {
+  .arrows { display: none; }
+  ul.rail { flex-direction: column; overflow: visible; }
+  .rail > li { flex: none; }
+}

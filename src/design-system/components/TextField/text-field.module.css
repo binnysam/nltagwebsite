@@ -5,13 +5,17 @@
 .field { display: flex; flex-direction: column; gap: var(--space-2); }
 
 .label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
   font-size: var(--text-small);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-small-en);
   color: var(--color-text-primary);
 }
 .label:lang(ta) { line-height: var(--leading-small-ta); }
-.requirement { font-weight: var(--font-weight-body); color: var(--color-text-secondary); }
+.requirement { flex: none; font-weight: var(--font-weight-body); color: var(--color-text-secondary); }
 
 .control {
   width: 100%;

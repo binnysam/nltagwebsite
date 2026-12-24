@@ -1,0 +1,3 @@
+.parts { padding-top: var(--space-7); }
+.parts > * { max-width: calc(var(--site-measure-title) - var(--space-7)); margin-inline: auto; }
+.parts > * + * { margin-top: var(--space-5); }
